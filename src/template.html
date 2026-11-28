@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="pt-BR" data-tema-key="cozinheiro-tema">
+<head>
+<meta charset="UTF-8">
+<script>
+  try {
+    var tema = localStorage.getItem(document.documentElement.getAttribute('data-tema-key') || 'tema');
+    if (tema === 'light' || tema === 'dark') document.documentElement.setAttribute('data-theme', tema);
+    var ofi = localStorage.getItem('cozinheiro-oficina');
+    if (ofi === 'cozinha' || ofi === 'despensa' || ofi === 'especialidades') document.documentElement.setAttribute('data-oficina', ofi);
+  } catch (e) {}
+</script>
+<title>Cozinha do Cozinheiro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#875906">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cozinheiro">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* {{STYLES}} */
+</style>
+</head>
+<body>
+<canvas id="embers" aria-hidden="true"></canvas>
+<div class="forge-glow" aria-hidden="true"></div>
+<div class="page">
+  <header class="hero">
+    <div class="hero-text">
+      <div class="hero-title-row">
+        <span class="hero-mark" aria-hidden="true">
+          <svg class="mark-ico mark-cozinha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4z"/>
+            <path d="M2 11h2M20 11h2"/>
+            <path d="M9 7c0-1.5 1-2 1-3M14 7c0-1.5 1-2 1-3"/>
+          </svg>
+          <svg class="mark-ico mark-despensa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 11h14l-1.5 7.5A3 3 0 0 1 14.5 21h-5a3 3 0 0 1-3-2.5L5 11z"/>
+            <path d="M13 11l4.5-6.5a1.2 1.2 0 1 1 2 1.4L15.5 11"/>
+          </svg>
+          <svg class="mark-ico mark-especialidades" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="6" ry="2.5"/>
+            <path d="M6 5v14c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5"/>
+            <path d="M5.5 10.5c2 1 11 1 13 0M5.5 15.5c2 1 11 1 13 0"/>
+          </svg>
+        </span>
+        <h1 id="hero-title">Cozinha do Cozinheiro</h1>
+      </div>
+      <p class="sub" id="hero-sub">Refeições Mágicas, Petiscos, Mutações e Temperos Metamágicos do Guia de Xyleff Sualky (p. 28–42).</p>
+    </div>
+    <div class="view-bar" role="group" aria-label="Exibição">
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="Mudar para tema noturno" title="Mudar para tema noturno">
+        <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+      </button>
+      <label class="view-switch" title="Partículas animadas no fundo">
+        <span id="forja-label">Modo fogão</span>
+        <button type="button" class="switch" id="forja-switch" role="switch" aria-checked="false" aria-labelledby="forja-label">
+          <span class="knob"></span>
+        </button>
+      </label>
+    </div>
+  </header>
+
+  <nav class="oficina-nav" aria-label="Abas do Cozinheiro">
+    <div class="segmented seg-3 oficina-tabs" id="oficina-segmented" role="tablist" aria-label="Escolha a aba">
+      <button type="button" class="seg-btn active" id="tab-cozinha" data-oficina="cozinha" role="tab" aria-selected="true" aria-controls="panel-cozinha">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4z"/><path d="M2 11h2M20 11h2"/></svg>
+        <span>Cozinha</span>
+      </button>
+      <button type="button" class="seg-btn" id="tab-despensa" data-oficina="despensa" role="tab" aria-selected="false" aria-controls="panel-despensa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14l-1.5 7.5A3 3 0 0 1 14.5 21h-5a3 3 0 0 1-3-2.5L5 11z"/><path d="M13 11l4.5-6.5"/></svg>
+        <span>Temperos e Despensa</span>
+      </button>
+      <button type="button" class="seg-btn" id="tab-especialidades" data-oficina="especialidades" role="tab" aria-selected="false" aria-controls="panel-especialidades">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="6" ry="2.5"/><path d="M6 5v14c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5"/></svg>
+        <span>Especialidades</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="conteudo" id="conteudo">
+
+  <!-- Aba 1: Cozinha -->
+  <section class="panel" id="panel-cozinha" data-oficina-panel="cozinha" role="tabpanel" aria-labelledby="tab-cozinha">
+
+    <section class="form-section" aria-labelledby="coz-sec-perfil">
+      <header class="section-head">
+        <div>
+          <h2 id="coz-sec-perfil">O Cozinheiro</h2>
+          <p>Nível, Constituição, arquétipo e recursos liberados</p>
+        </div>
+      </header>
+
+      <div class="coz-grid-2">
+        <div class="field-group">
+          <label for="coz-nivel">Nível</label>
+          <input id="coz-nivel" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" />
+        </div>
+        <div class="field-group">
+          <label for="coz-con">Mod. de Constituição</label>
+          <input id="coz-con" type="number" min="-5" max="10" step="1" value="2" />
+        </div>
+      </div>
+
+      <div class="coz-grid-2" id="coz-arq-row">
+        <div class="field-group">
+          <label for="coz-arquetipo">Arquétipo Culinário (nv. 3+)</label>
+          <select id="coz-arquetipo">
+            <option value="">Nenhum / antes do 3º</option>
+            <option value="acougueiro">Açougueiro</option>
+            <option value="exotico">Exótico</option>
+            <option value="mixologista">Mixologista</option>
+            <option value="hells_kitchen">Hell's Kitchen</option>
+          </select>
+        </div>
+        <div class="field-group" id="coz-caminho7-wrap" hidden>
+          <span class="label" id="coz-caminho7-label">Buffet or Debuffet (nv. 7+)</span>
+          <div class="segmented" id="coz-caminho7-seg" role="radiogroup" aria-labelledby="coz-caminho7-label">
+            <button type="button" class="seg-btn active" data-caminho="buffet" role="radio" aria-checked="true">Buffet</button>
+            <button type="button" class="seg-btn" data-caminho="debuffet" role="radio" aria-checked="false">Debuffet</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting">
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <span class="t-name">Iniciado em Cozinha Mágica (p. 215)</span>
+              <span class="t-sub">Talento de Origem para outra classe: 1d4 petiscos fixo, só mutações Fracas e 1 tempero a partir do nv. 2</span>
+            </div>
+            <button type="button" class="switch" id="coz-iniciado-switch" role="switch" aria-checked="false" aria-label="Iniciado em Cozinha Mágica">
+              <span class="knob"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section" aria-labelledby="coz-sec-prato">
+      <header class="section-head">
+        <div>
+          <h2 id="coz-sec-prato">Prato e Criatura</h2>
+          <p>Formato de preparo, criatura usada e porções</p>
+        </div>
+      </header>
+
+      <div class="field-group">
+        <div class="label-row">
+          <span class="label" id="coz-formato-label">Formato do prato</span>
+          <button type="button" class="btn-info" data-info-toggle="coz-formato-info" aria-expanded="false" aria-controls="coz-formato-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como funciona?</button>
+        </div>
+        <div class="segmented seg-3" id="coz-formato-seg" role="radiogroup" aria-labelledby="coz-formato-label">
+          <button type="button" class="seg-btn active" data-formato="refeicao" role="radio" aria-checked="true">Refeição</button>
+          <button type="button" class="seg-btn" data-formato="petisco" role="radio" aria-checked="false">Petiscos</button>
+          <button type="button" class="seg-btn" id="coz-btn-bebida" data-formato="bebida" role="radio" aria-checked="false" hidden>Bebida</button>
+        </div>
+        <div class="tipo-info" id="coz-formato-info" role="region" hidden>
+          <p class="ti-head">Formatos de prato · p. 30–31 e 38</p>
+          <ul>
+            <li><strong>Refeição Mágica:</strong> leva 1 minuto para comer (1 ação com <em>Fast Food</em>, nv. 17), conta no limite de ativas (= BP) e não estraga enquanto mágica.</li>
+            <li><strong>Petiscos Mágicos:</strong> podem vir de uma refeição pronta ou ser feitos direto com uma ação; comem com ação bônus, duram 2 rodadas (validade 24h) e não contam no limite. Crítico no arremesso faz o alvo falhar no TR automaticamente.</li>
+            <li><strong>Bebida Mágica (Mixologista nv. 10+):</strong> consumo em ação bônus, conta no limite de ativas e pode ser replicada no barril (1 dia/compartimento).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="coz-grid-2">
+        <div class="field-group">
+          <label for="coz-criatura-nome">Criatura usada (opcional)</label>
+          <input id="coz-criatura-nome" type="text" placeholder="Ex.: Dragão Vermelho Jovem, Aranha Gigante" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label for="coz-criatura-tamanho">Tamanho da criatura (p. 31)</label>
+          <select id="coz-criatura-tamanho">
+            <option value="miudo">Miúdo (1 porção)</option>
+            <option value="pequeno">Pequeno (3 porções)</option>
+            <option value="medio" selected>Médio (8 porções)</option>
+            <option value="grande">Grande (20 porções)</option>
+            <option value="enorme">Enorme (100 porções)</option>
+            <option value="imenso">Imenso (Incontável)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group" id="coz-tipos-wrap" hidden>
+        <div class="label-row">
+          <span class="label">Tipos de criatura no prato (Exótico: Mestre das Combinações / Gororoba)</span>
+          <span class="coz-counter" id="coz-tipos-bonus"></span>
+        </div>
+        <div class="coz-tipos-chips" id="coz-tipos-chips"></div>
+      </div>
+
+      <p class="mao-obra-note">Constructos e Mortos-Vivos não servem de ingrediente; criaturas sem boca não podem comer (p. 30–31).</p>
+    </section>
+
+    <section class="form-section" aria-labelledby="coz-sec-mut">
+      <header class="section-head">
+        <div>
+          <h2 id="coz-sec-mut">Mutações</h2>
+          <p>Escolha até o limite do seu nível e temperos</p>
+        </div>
+        <span class="coz-counter" id="coz-mut-counter">0 / 1</span>
+      </header>
+
+      <div class="field-group">
+        <div class="label-row">
+          <span class="label" id="coz-mut-label">Buscar mutação (21 do Guia)</span>
+          <button type="button" class="btn-info" data-info-toggle="coz-proibidos-info" aria-expanded="false" aria-controls="coz-proibidos-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Efeitos proibidos</button>
+        </div>
+        <div id="coz-mut-combo-wrap"></div>
+        <div class="tipo-info" id="coz-proibidos-info" role="region" hidden>
+          <p class="ti-head">Efeitos Proibidos · p. 30</p>
+          <ul id="coz-proibidos-list"></ul>
+        </div>
+      </div>
+
+      <div class="coz-sel-list" id="coz-mut-sel-list"></div>
+      <div class="mods-warn" id="coz-mut-warn" role="status" hidden></div>
+
+      <details class="mods" id="coz-custom-mut-details">
+        <summary class="mods-summary">Adicionar mutação personalizada</summary>
+        <div class="mods-body">
+          <p class="magicos-note">Efeitos fora da lista precisam de aprovação do Mestre (p. 30).</p>
+          <div class="coz-grid-2">
+            <div class="field-group">
+              <label for="coz-custom-mut-nome">Nome do efeito</label>
+              <input id="coz-custom-mut-nome" type="text" placeholder="Ex.: Garras de Frango" />
+            </div>
+            <div class="field-group">
+              <label for="coz-custom-mut-grau">Grau</label>
+              <select id="coz-custom-mut-grau">
+                <option value="fraco">Fraco</option>
+                <option value="medio">Médio</option>
+                <option value="forte">Forte</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn-ghost" id="coz-add-custom-mut">Adicionar ao prato</button>
+        </div>
+      </details>
+    </section>
+
+    <section class="form-section" aria-labelledby="coz-sec-temp">
+      <header class="section-head">
+        <div>
+          <h2 id="coz-sec-temp">Temperos Metamágicos</h2>
+          <p id="coz-temp-sub">Liberado no 2º nível (até 2 com Spice Bae no 9º)</p>
+        </div>
+        <span class="coz-counter" id="coz-temp-counter">0 / 0</span>
+      </header>
+
+      <div id="coz-temp-body">
+        <div class="field-group">
+          <span class="label" id="coz-temp-label">Buscar tempero (11 do Guia)</span>
+          <div id="coz-temp-combo-wrap"></div>
+        </div>
+
+        <div class="coz-sel-list" id="coz-temp-sel-list"></div>
+
+        <div class="field-group" id="coz-nectar-wrap" hidden>
+          <span class="label">Néctar do Desejo: escolha 3 ramos diferentes</span>
+          <div class="coz-nectar-grid">
+            <select id="coz-nectar-0" aria-label="Ramo 1 do Néctar"></select>
+            <select id="coz-nectar-1" aria-label="Ramo 2 do Néctar"></select>
+            <select id="coz-nectar-2" aria-label="Ramo 3 do Néctar"></select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="label" id="coz-origem-label">Origem dos ramos</span>
+          <div class="segmented seg-3" id="coz-origem-seg" role="radiogroup" aria-labelledby="coz-origem-label">
+            <button type="button" class="seg-btn active" data-origem="comprar-ramos" role="radio" aria-checked="true">Comprar ramos</button>
+            <button type="button" class="seg-btn" data-origem="forragear" role="radio" aria-checked="false">Forrageados</button>
+            <button type="button" class="seg-btn" data-origem="estoque" role="radio" aria-checked="false">Em estoque</button>
+          </div>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting">
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <span class="t-name">Talento Artesão (−20%)</span>
+                <span class="t-sub">Desconto na compra dos ramos de Herbalismo</span>
+              </div>
+              <button type="button" class="switch" id="coz-artesao-switch" role="switch" aria-checked="true" aria-label="Talento Artesão">
+                <span class="knob"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </section>
+
+  <!-- Aba 2: Temperos e Despensa -->
+  <section class="panel" id="panel-despensa" data-oficina-panel="despensa" role="tabpanel" aria-labelledby="tab-despensa" hidden>
+    <section class="form-section" aria-labelledby="coz-sec-calc-temp">
+      <header class="section-head">
+        <div>
+          <h2 id="coz-sec-calc-temp">Calculadora de Temperos</h2>
+          <p>Os 11 Temperos Metamágicos (p. 32–33) com custo em ramos</p>
+        </div>
+      </header>
+
+      <div class="field-group">
+        <span class="label" id="coz-desp-temp-label">Escolha o tempero</span>
+        <div id="coz-desp-temp-wrap"></div>
+      </div>
+
+      <div class="field-group">
+        <label for="coz-desp-qtd">Quantidade de doses</label>
+        <input id="coz-desp-qtd" type="number" min="1" step="1" value="1" inputmode="numeric" />
+        <div class="lucro-presets" id="coz-desp-qtd-presets" role="group" aria-label="Atalhos de doses">
+          <button type="button" class="btn-chip active" data-qtd="1">1</button>
+          <button type="button" class="btn-chip" data-qtd="3">3</button>
+          <button type="button" class="btn-chip" data-qtd="5">5</button>
+          <button type="button" class="btn-chip" data-qtd="10">10</button>
+        </div>
+      </div>
+
+      <div class="field-group" id="coz-desp-nectar-wrap" hidden>
+        <span class="label">Néctar do Desejo: 3 ramos diferentes</span>
+        <div class="coz-nectar-grid">
+          <select id="coz-desp-nectar-0" aria-label="Ramo 1 do Néctar"></select>
+          <select id="coz-desp-nectar-1" aria-label="Ramo 2 do Néctar"></select>
+          <select id="coz-desp-nectar-2" aria-label="Ramo 3 do Néctar"></select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="label" id="coz-desp-origem-label">Origem dos ramos</span>
+        <div class="segmented seg-3" id="coz-desp-origem-seg" role="radiogroup" aria-labelledby="coz-desp-origem-label">
+          <button type="button" class="seg-btn active" data-origem="comprar-ramos" role="radio" aria-checked="true">Comprar ramos</button>
+          <button type="button" class="seg-btn" data-origem="forragear" role="radio" aria-checked="false">Forrageados</button>
+          <button type="button" class="seg-btn" data-origem="estoque" role="radio" aria-checked="false">Em estoque</button>
+        </div>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting">
+          <div class="toggle-row">
+            <div class="toggle-label">
+              <span class="t-name">Talento Artesão (−20%)</span>
+              <span class="t-sub">Desconto na compra dos ramos</span>
+            </div>
+            <button type="button" class="switch" id="coz-desp-artesao-switch" role="switch" aria-checked="true" aria-label="Talento Artesão nos temperos">
+              <span class="knob"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="coz-desp-temp-card"></div>
+    </section>
+
+    <section class="form-section" aria-labelledby="coz-sec-despensa">
+      <header class="section-head">
+        <div>
+          <h2 id="coz-sec-despensa">Despensa de Criaturas</h2>
+          <p>Estoque de carnes preservadas e porções restantes (p. 31)</p>
+        </div>
+      </header>
+
+      <div class="coz-grid-2">
+        <div class="field-group">
+          <label for="coz-desp-criatura">Criatura abatida</label>
+          <input id="coz-desp-criatura" type="text" placeholder="Ex.: Dragão Vermelho Jovem" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label for="coz-desp-tam">Tamanho (porções)</label>
+          <select id="coz-desp-tam">
+            <option value="miudo">Miúdo (1)</option>
+            <option value="pequeno">Pequeno (3)</option>
+            <option value="medio" selected>Médio (8)</option>
+            <option value="grande">Grande (20)</option>
+            <option value="enorme">Enorme (100)</option>
+            <option value="imenso">Imenso (Incontável)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="coz-grid-2">
+        <div class="field-group">
+          <label for="coz-desp-tipo">Tipo</label>
+          <select id="coz-desp-tipo"></select>
+        </div>
+        <div class="field-group">
+          <label for="coz-desp-notas">Características aproveitáveis</label>
+          <input id="coz-desp-notas" type="text" placeholder="Ex.: Resistência a fogo, Sopro" autocomplete="off" />
+        </div>
+      </div>
+
+      <button type="button" class="btn-ghost" id="coz-desp-add-btn">Adicionar à despensa</button>
+      <div class="coz-sel-list" id="coz-desp-list"></div>
+    </section>
+
+    <details class="magicos" id="coz-ramos-details">
+      <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
+      <div class="magicos-body">
+        <div class="ramos-grid" id="coz-ramos-grid"></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Aba 3: Especialidades -->
+  <section class="panel" id="panel-especialidades" data-oficina-panel="especialidades" role="tabpanel" aria-labelledby="tab-especialidades" hidden>
+    <section class="form-section" aria-labelledby="coz-sec-espec">
+      <header class="section-head">
+        <div>
+          <h2 id="coz-sec-espec">Arquétipo em foco</h2>
+          <p>Ferramentas interativas do seu arquétipo ou consulta rápida dos outros</p>
+        </div>
+      </header>
+
+      <div class="segmented seg-4" id="coz-espec-seg" role="radiogroup" aria-label="Escolher arquétipo">
+        <button type="button" class="seg-btn active" data-espec="mixologista" role="radio" aria-checked="true">Mixologista</button>
+        <button type="button" class="seg-btn" data-espec="exotico" role="radio" aria-checked="false">Exótico</button>
+        <button type="button" class="seg-btn" data-espec="acougueiro" role="radio" aria-checked="false">Açougueiro</button>
+        <button type="button" class="seg-btn" data-espec="hells_kitchen" role="radio" aria-checked="false">Hell's Kitchen</button>
+      </div>
+    </section>
+
+    <!-- Mixologista -->
+    <div id="coz-view-mixologista" class="coz-espec-view">
+      <section class="form-section" aria-labelledby="coz-sec-barril">
+        <header class="section-head">
+          <div>
+            <h2 id="coz-sec-barril">Barril Arcano de Destilação</h2>
+            <p>Criação: 50 PO e 1h · 8 compartimentos de 5 L (40 L) · limite 50 PO/dia (p. 37–38)</p>
+          </div>
+          <span class="coz-counter" id="coz-barril-counter">0 / 50 PO/dia</span>
+        </header>
+
+        <div class="coz-barril-bar-wrap">
+          <div class="coz-barril-bar"><span id="coz-barril-bar-fill"></span></div>
+          <p class="mao-obra-note" id="coz-barril-meta">Peso atual: 0 kg (1 kg/L) · Só replica líquidos não mágicos e não funciona em campo antimagia.</p>
+        </div>
+
+        <div class="mods-warn" id="coz-barril-warn" role="status" hidden></div>
+        <div class="coz-barril-list" id="coz-barril-list"></div>
+      </section>
+
+      <section class="form-section" aria-labelledby="coz-sec-condensado">
+        <header class="section-head">
+          <div>
+            <h2 id="coz-sec-condensado">Condensado Arcano e Mixologia</h2>
+            <p>Replicação de poções mágicas (nv. 6) e Bebidas Mágicas (nv. 10 / 14)</p>
+          </div>
+        </header>
+        <div class="field-group">
+          <label for="coz-condensado-select">Raridade da poção (1 por vez)</label>
+          <select id="coz-condensado-select"></select>
+        </div>
+        <div id="coz-condensado-info"></div>
+      </section>
+    </div>
+
+    <!-- Exótico -->
+    <div id="coz-view-exotico" class="coz-espec-view" hidden>
+      <section class="form-section" aria-labelledby="coz-sec-minichef">
+        <header class="section-head">
+          <div>
+            <h2 id="coz-sec-minichef">Mini Chef (Homúnculo Culinário)</h2>
+            <p>Escala automaticamente com o nível do Cozinheiro (p. 35–36)</p>
+          </div>
+        </header>
+        <div id="coz-minichef-card"></div>
+      </section>
+
+      <section class="form-section" aria-labelledby="coz-sec-caos">
+        <header class="section-head">
+          <div>
+            <h2 id="coz-sec-caos">Menu do Caos (1d12) e Gororoba</h2>
+            <p>Cozinha do Caos (nv. 10) e faixas de tipos de criatura (nv. 6 / 14)</p>
+          </div>
+          <button type="button" class="btn-ghost section-action" id="coz-roll-caos">Rolar 1d12</button>
+        </header>
+        <div class="coz-caos-result" id="coz-caos-result" hidden></div>
+        <div class="coz-caos-grid" id="coz-caos-grid"></div>
+      </section>
+    </div>
+
+    <!-- Açougueiro -->
+    <div id="coz-view-acougueiro" class="coz-espec-view" hidden>
+      <section class="form-section" aria-labelledby="coz-sec-acougueiro">
+        <header class="section-head">
+          <div>
+            <h2 id="coz-sec-acougueiro">Açougueiro (p. 35)</h2>
+            <p>Crítico ampliado, leitura de carne, Esquentar Metal e Arranca Pedaço</p>
+          </div>
+        </header>
+        <div id="coz-acougueiro-card"></div>
+      </section>
+    </div>
+
+    <!-- Hell's Kitchen -->
+    <div id="coz-view-hells_kitchen" class="coz-espec-view" hidden>
+      <section class="form-section" aria-labelledby="coz-sec-hells">
+        <header class="section-head">
+          <div>
+            <h2 id="coz-sec-hells">Hell's Kitchen (p. 38–39)</h2>
+            <p>Demonologia, Churrasco, Defumador e Cozinha de Mefistófeles</p>
+          </div>
+        </header>
+        <div id="coz-hells-card"></div>
+      </section>
+    </div>
+  </section>
+
+  </main>
+
+  <aside class="side" id="side">
+  <section class="result" id="result-card">
+    <div class="kpi-main">
+      <h2 class="result-label" id="result-label">CD de Degustação</h2>
+      <p class="result-value" id="result">CD 12</p>
+    </div>
+    <p class="result-empty" id="result-empty" hidden></p>
+    <div class="kpi-time">
+      <span class="kpi-time-label" id="kpi-time-label">Custo dos temperos</span>
+      <span class="kpi-time-value"><strong id="result-time">0 PO</strong> <span id="result-time-sub"></span></span>
+    </div>
+    <div class="result-props" id="result-props"></div>
+    <div class="result-actions">
+      <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar ao cardápio</button>
+      <button type="button" class="btn-ghost" id="copy-btn">Copiar prato</button>
+      <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
+    </div>
+    <div class="receipt">
+      <h3 class="receipt-title">Resumo do prato</h3>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+  </section>
+  </aside>
+
+  <section class="lista" id="lista-section" aria-labelledby="lista-title" hidden>
+    <div class="lista-head">
+      <div class="lista-title-wrap">
+        <h2 class="lista-title" id="lista-title">Cardápio da sessão</h2>
+      </div>
+      <div class="lista-actions">
+        <button type="button" class="btn-ghost" id="lista-copy-btn">Copiar cardápio</button>
+        <button type="button" class="btn-ghost" id="lista-share-btn">Copiar link</button>
+        <button type="button" class="btn-reset" id="lista-clear-done-btn" hidden>limpar consumidos</button>
+        <button type="button" class="btn-reset" id="lista-clear-btn">limpar</button>
+      </div>
+    </div>
+    <ul class="lista-items" id="lista-items"></ul>
+    <div class="lista-total" id="lista-total"></div>
+  </section>
+
+  <footer class="foot">
+    <p id="formula-note">CD = 8 + BP + mod. CON (+1 Néctar do Desejo) · Guia de Xyleff Sualky (p. 28–42)</p>
+    <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
+  </footer>
+</div>
+
+<button type="button" class="cost-bar" id="cost-bar" title="Ver o resumo do prato">
+  <span class="cb-left">
+    <span class="cb-label" id="cb-label">CD de Degustação</span>
+    <span class="cb-time" id="cb-time"></span>
+  </span>
+  <span class="cb-value" id="cb-value">CD 12</span>
+</button>
+<p class="sr-only" id="live-result" aria-live="polite"></p>
+<div class="toast" id="toast" role="status" hidden>
+  <span id="toast-msg"></span>
+  <button type="button" class="toast-btn" id="toast-undo" hidden></button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+/* {{APP_JS}} */
+})();
+/* {{CONTROLES_JS}} */
+</script>
+<script>
+/* {{TEMA_JS}} */
+</script>
+<script>
+/* {{PARTICULAS_JS}} */
+</script>
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
