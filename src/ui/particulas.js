@@ -11,8 +11,8 @@
   var oficina = document.documentElement.getAttribute('data-oficina') || 'cozinha';
 
   // Estruturas por aba
-  var steams = [], stoveSparks = [];
-  var spiceMotes = [], herbFlakes = [];
+  var utensils = [];
+  var spices = [];
   var bubbles = [], popRings = [], arcaneMotes = [];
 
   function isDark() {
@@ -22,33 +22,7 @@
   }
 
   function rgba(c, a) {
-    return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a.toFixed(3) + ')';
-  }
-
-  // Sprites pré-renderizados (mais leves que shadowBlur)
-  function makePuff(rgb) {
-    var s = document.createElement('canvas');
-    s.width = s.height = 128;
-    var g = s.getContext('2d');
-    var lobes = [
-      [64, 64, 42, 0.50],
-      [44, 58, 32, 0.38],
-      [84, 60, 32, 0.38],
-      [58, 42, 28, 0.34],
-      [70, 82, 30, 0.32]
-    ];
-    for (var i = 0; i < lobes.length; i++) {
-      var lb = lobes[i];
-      var grd = g.createRadialGradient(lb[0], lb[1], 0, lb[0], lb[1], lb[2]);
-      grd.addColorStop(0, rgba(rgb, lb[3]));
-      grd.addColorStop(0.55, rgba(rgb, lb[3] * 0.4));
-      grd.addColorStop(1, rgba(rgb, 0));
-      g.fillStyle = grd;
-      g.beginPath();
-      g.arc(lb[0], lb[1], lb[2], 0, Math.PI * 2);
-      g.fill();
-    }
-    return s;
+    return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
   }
 
   function makeHalo(rgb) {
@@ -65,102 +39,381 @@
     return s;
   }
 
-  var STEAM_LIGHT = makePuff([148, 122, 86]);
-  var STEAM_DARK = makePuff([242, 224, 192]);
-  var HALO_GOLD = makeHalo([255, 206, 98]);
-  var HALO_AMBER = makeHalo([232, 134, 34]);
   var HALO_PLUM = makeHalo([232, 138, 190]);
   var HALO_WINE = makeHalo([168, 72, 122]);
 
-  // Paleta de especiarias e ervas (Aba 2: Temperos e Despensa)
-  var SPICE_LIGHT = [
-    [156, 108, 14], // açafrão
-    [90, 108, 28],  // erva-oliva
-    [164, 64, 34],  // páprica
-    [118, 92, 54],  // cominho
-    [122, 62, 114]  // ramo roxo
-  ];
-  var SPICE_DARK = [
-    [232, 186, 74],
-    [176, 198, 86],
-    [228, 118, 76],
-    [194, 168, 116],
-    [206, 136, 194]
-  ];
+  // --- ABA 1: COZINHA (Azulejo Português limpo + 6 utensílios polidos) ---
+  function tileLight(cx, cy) {
+    var lx = W * (0.5 + 0.38 * Math.sin(t * 0.26));
+    var ly = H * (0.55 + 0.30 * Math.cos(t * 0.21));
+    var rad = Math.max(W, H) * 0.55;
+    var g = Math.max(0, 1 - Math.hypot(cx - lx, cy - ly) / rad);
+    return g * g;
+  }
 
-  // --- ABA 1: COZINHA (Vapor aromático + faíscas douradas de fogão) ---
-  function spawnSteam(anywhere) {
-    var z = 0.45 + Math.random() * 0.65;
+  function tileJitter(a, b) {
+    var h = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+    return (h - Math.floor(h)) * 0.022;
+  }
+
+  function drawPortugueseTiles(dark) {
+    var tile = W < 600 ? 86 : 114;
+    var cols = Math.ceil(W / tile) + 1;
+    var rows = Math.ceil(H / tile) + 1;
+    var col = dark ? [116, 188, 248] : [29, 84, 136];
+
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var x = c * tile, y = r * tile;
+        var g = tileLight(x + tile * 0.5, y + tile * 0.5);
+        var j = tileJitter(c, r);
+        ctx.fillStyle = rgba(col, (dark ? 0.012 : 0.018) + g * 0.038 + j * 0.7);
+        ctx.fillRect(x + 1.5, y + 1.5, tile - 3, tile - 3);
+        ctx.strokeStyle = rgba(col, (dark ? 0.055 : 0.075) + g * 0.035);
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, tile, tile);
+      }
+    }
+
+    var pr = tile * 0.115;
+    for (var r2 = 0; r2 <= rows; r2++) {
+      for (var c2 = 0; c2 <= cols; c2++) {
+        if ((r2 + c2) % 2 !== 0) continue;
+        var cx = c2 * tile, cy = r2 * tile;
+        var g2 = tileLight(cx, cy);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = rgba(col, (dark ? 0.048 : 0.062) + g2 * 0.065);
+        for (var p = 0; p < 4; p++) {
+          ctx.rotate(Math.PI * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(pr * 0.42, -pr * 0.42, 0, -pr);
+          ctx.quadraticCurveTo(-pr * 0.42, -pr * 0.42, 0, 0);
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, pr * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawUtensil(kind, x, y, sz, rot, alpha, dark) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    var stroke = dark ? '#8cc8fa' : '#1b4f82';
+    var metalHi = dark ? '#cfe8ff' : '#6aa2d4';
+    var metalLo = dark ? '#3b6fa0' : '#1b4a78';
+    var handleHi = dark ? '#7ab2e6' : '#356a9c';
+    var handleLo = dark ? '#2d5378' : '#123659';
+    var sheen = dark ? 'rgba(235,248,255,0.75)' : 'rgba(255,255,255,0.82)';
+
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = Math.max(1.1, sz * 0.055);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (kind === 0) {
+      // Faca de Chef
+      var bladeGr = ctx.createLinearGradient(-sz * 0.1, -sz * 0.24, -sz * 0.1, sz * 0.26);
+      bladeGr.addColorStop(0, metalHi);
+      bladeGr.addColorStop(0.72, metalLo);
+      bladeGr.addColorStop(1, sheen);
+      ctx.fillStyle = bladeGr;
+      ctx.beginPath();
+      ctx.moveTo(-sz * 0.18, -sz * 0.18);
+      ctx.lineTo(sz * 0.72, -sz * 0.14);
+      ctx.quadraticCurveTo(sz * 0.55, sz * 0.24, -sz * 0.18, sz * 0.22);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = sheen; ctx.lineWidth = Math.max(0.8, sz * 0.035);
+      ctx.beginPath();
+      ctx.moveTo(-sz * 0.14, sz * 0.17);
+      ctx.quadraticCurveTo(sz * 0.46, sz * 0.18, sz * 0.66, -sz * 0.10);
+      ctx.stroke();
+
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.1, sz * 0.055);
+      ctx.fillStyle = metalHi;
+      ctx.beginPath(); ctx.roundRect(-sz * 0.25, -sz * 0.19, sz * 0.10, sz * 0.40, 2); ctx.fill(); ctx.stroke();
+
+      var hGr = ctx.createLinearGradient(0, -sz * 0.18, 0, sz * 0.10);
+      hGr.addColorStop(0, handleHi); hGr.addColorStop(1, handleLo);
+      ctx.fillStyle = hGr;
+      ctx.beginPath();
+      ctx.moveTo(-sz * 0.25, -sz * 0.17);
+      ctx.lineTo(-sz * 0.74, -sz * 0.15);
+      ctx.quadraticCurveTo(-sz * 0.84, -sz * 0.04, -sz * 0.74, sz * 0.08);
+      ctx.lineTo(-sz * 0.25, sz * 0.04);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = sheen;
+      [-0.38, -0.52, -0.66].forEach(function (rx) {
+        ctx.beginPath(); ctx.arc(sz * rx, -sz * 0.05, sz * 0.038, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (kind === 1) {
+      // Panela fumegante
+      var bodyGr = ctx.createLinearGradient(-sz * 0.52, 0, sz * 0.52, 0);
+      bodyGr.addColorStop(0, metalLo); bodyGr.addColorStop(0.32, metalHi);
+      bodyGr.addColorStop(0.55, metalLo); bodyGr.addColorStop(1, handleLo);
+      ctx.fillStyle = bodyGr;
+      ctx.beginPath();
+      ctx.roundRect(-sz * 0.50, -sz * 0.04, sz * 1.00, sz * 0.56, [3, 3, sz * 0.18, sz * 0.18]);
+      ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = sheen; ctx.lineWidth = Math.max(0.9, sz * 0.045);
+      ctx.beginPath(); ctx.moveTo(-sz * 0.26, sz * 0.06); ctx.lineTo(-sz * 0.26, sz * 0.40); ctx.stroke();
+
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.2, sz * 0.06);
+      ctx.beginPath(); ctx.arc(-sz * 0.50, sz * 0.14, sz * 0.14, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.arc(sz * 0.50, sz * 0.14, sz * 0.14, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+
+      ctx.fillStyle = metalHi;
+      ctx.beginPath();
+      ctx.moveTo(-sz * 0.54, -sz * 0.06);
+      ctx.quadraticCurveTo(0, -sz * 0.32, sz * 0.54, -sz * 0.06);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -sz * 0.23, sz * 0.075, Math.PI, 0); ctx.stroke();
+
+      ctx.strokeStyle = sheen; ctx.lineWidth = Math.max(0.9, sz * 0.04);
+      [-0.22, 0, 0.22].forEach(function (vx, idx) {
+        var topY = idx === 1 ? -sz * 0.74 : -sz * 0.62;
+        ctx.beginPath();
+        ctx.moveTo(sz * vx, -sz * 0.34);
+        ctx.bezierCurveTo(sz * (vx - 0.09), -sz * 0.46, sz * (vx + 0.09), -sz * 0.54, sz * vx, topY);
+        ctx.stroke();
+      });
+    } else if (kind === 2) {
+      // Batedor (Fouet)
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(0.9, sz * 0.042);
+      [-0.34, 0.34].forEach(function (w) {
+        ctx.beginPath();
+        ctx.moveTo(0, sz * 0.16);
+        ctx.bezierCurveTo(sz * w, -sz * 0.06, sz * w * 1.1, -sz * 0.64, 0, -sz * 0.70);
+        ctx.stroke();
+      });
+      ctx.strokeStyle = metalHi; ctx.lineWidth = Math.max(1.1, sz * 0.05);
+      [-0.20, 0.20].forEach(function (w) {
+        ctx.beginPath();
+        ctx.moveTo(0, sz * 0.16);
+        ctx.bezierCurveTo(sz * w, -sz * 0.10, sz * w * 1.05, -sz * 0.62, 0, -sz * 0.70);
+        ctx.stroke();
+      });
+      ctx.beginPath(); ctx.moveTo(0, sz * 0.16); ctx.lineTo(0, -sz * 0.70); ctx.stroke();
+
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.1, sz * 0.055);
+      var hGr2 = ctx.createLinearGradient(-sz * 0.11, 0, sz * 0.11, 0);
+      hGr2.addColorStop(0, handleLo); hGr2.addColorStop(0.4, handleHi); hGr2.addColorStop(1, handleLo);
+      ctx.fillStyle = hGr2;
+      ctx.beginPath(); ctx.roundRect(-sz * 0.10, sz * 0.16, sz * 0.20, sz * 0.50, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = metalHi;
+      ctx.beginPath(); ctx.roundRect(-sz * 0.11, sz * 0.14, sz * 0.22, sz * 0.09, 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, sz * 0.72, sz * 0.07, 0, Math.PI * 2); ctx.stroke();
+    } else if (kind === 3) {
+      // Colher de pau
+      var spGr = ctx.createLinearGradient(-sz * 0.26, -sz * 0.4, sz * 0.26, -sz * 0.2);
+      spGr.addColorStop(0, handleHi); spGr.addColorStop(1, handleLo);
+      ctx.fillStyle = spGr;
+      ctx.beginPath(); ctx.ellipse(0, -sz * 0.36, sz * 0.26, sz * 0.36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      var cavGr = ctx.createRadialGradient(sz * 0.05, -sz * 0.32, sz * 0.02, 0, -sz * 0.36, sz * 0.24);
+      cavGr.addColorStop(0, handleLo); cavGr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = cavGr;
+      ctx.beginPath(); ctx.ellipse(0, -sz * 0.36, sz * 0.17, sz * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = sheen; ctx.lineWidth = Math.max(0.8, sz * 0.035);
+      ctx.beginPath(); ctx.arc(0, -sz * 0.36, sz * 0.20, Math.PI * 0.78, Math.PI * 1.28); ctx.stroke();
+
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.1, sz * 0.055);
+      ctx.fillStyle = spGr;
+      ctx.beginPath();
+      ctx.moveTo(-sz * 0.065, -sz * 0.02); ctx.lineTo(-sz * 0.09, sz * 0.66);
+      ctx.quadraticCurveTo(0, sz * 0.76, sz * 0.09, sz * 0.66);
+      ctx.lineTo(sz * 0.065, -sz * 0.02); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = dark ? '#12171e' : '#e7eef4';
+      ctx.beginPath(); ctx.arc(0, sz * 0.60, sz * 0.038, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 4) {
+      // Frigideira
+      var panGr = ctx.createRadialGradient(-sz * 0.24, -sz * 0.14, sz * 0.06, -sz * 0.12, 0, sz * 0.48);
+      panGr.addColorStop(0, metalHi); panGr.addColorStop(0.68, metalLo); panGr.addColorStop(1, handleLo);
+      ctx.fillStyle = panGr;
+      ctx.beginPath(); ctx.arc(-sz * 0.12, 0, sz * 0.46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1, sz * 0.045);
+      ctx.beginPath(); ctx.arc(-sz * 0.12, 0, sz * 0.34, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = sheen; ctx.lineWidth = Math.max(0.9, sz * 0.04);
+      ctx.beginPath(); ctx.arc(-sz * 0.12, 0, sz * 0.39, Math.PI * 1.08, Math.PI * 1.52); ctx.stroke();
+
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.1, sz * 0.055);
+      ctx.fillStyle = handleLo;
+      ctx.beginPath();
+      ctx.moveTo(sz * 0.32, -sz * 0.085); ctx.lineTo(sz * 0.82, -sz * 0.065);
+      ctx.quadraticCurveTo(sz * 0.90, 0, sz * 0.82, sz * 0.065);
+      ctx.lineTo(sz * 0.32, sz * 0.085); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = dark ? '#12171e' : '#e7eef4';
+      ctx.beginPath(); ctx.ellipse(sz * 0.74, 0, sz * 0.055, sz * 0.028, 0, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // Chapéu de Chef
+      var hatGr = ctx.createLinearGradient(-sz * 0.5, -sz * 0.6, sz * 0.5, sz * 0.5);
+      hatGr.addColorStop(0, metalHi); hatGr.addColorStop(1, metalLo);
+      ctx.fillStyle = hatGr;
+      ctx.beginPath();
+      ctx.moveTo(-sz * 0.40, sz * 0.50); ctx.lineTo(-sz * 0.40, sz * 0.10);
+      ctx.bezierCurveTo(-sz * 0.72, sz * 0.02, -sz * 0.66, -sz * 0.44, -sz * 0.28, -sz * 0.38);
+      ctx.bezierCurveTo(-sz * 0.24, -sz * 0.72, sz * 0.24, -sz * 0.72, sz * 0.28, -sz * 0.38);
+      ctx.bezierCurveTo(sz * 0.66, -sz * 0.44, sz * 0.72, sz * 0.02, sz * 0.40, sz * 0.10);
+      ctx.lineTo(sz * 0.40, sz * 0.50); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = sheen; ctx.lineWidth = Math.max(0.8, sz * 0.035);
+      [-0.18, 0, 0.18].forEach(function (px) {
+        ctx.beginPath(); ctx.moveTo(sz * px, sz * 0.10); ctx.lineTo(sz * px * 1.15, -sz * 0.24); ctx.stroke();
+      });
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.1, sz * 0.05);
+      ctx.beginPath();
+      ctx.moveTo(-sz * 0.40, sz * 0.16); ctx.lineTo(sz * 0.40, sz * 0.16);
+      ctx.moveTo(-sz * 0.40, sz * 0.38); ctx.lineTo(sz * 0.40, sz * 0.38);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // --- ABA 2: TEMPEROS E DESPENSA (Especiarias reais polidas — B1) ---
+  function drawStarAnise(x, y, r, rot, alpha, dark) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha;
+    var outer = dark ? '#b87c46' : '#5e3512', inner = dark ? '#e2ae74' : '#8a5422', seedC = dark ? '#f5d28e' : '#3a1d06';
+    for (var i = 0; i < 8; i++) {
+      ctx.save(); ctx.rotate((i / 8) * Math.PI * 2);
+      var gr = ctx.createLinearGradient(0, 0, 0, -r); gr.addColorStop(0, outer); gr.addColorStop(1, inner);
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(r * 0.34, -r * 0.32, r * 0.24, -r * 0.82, 0, -r);
+      ctx.bezierCurveTo(-r * 0.24, -r * 0.82, -r * 0.34, -r * 0.32, 0, 0); ctx.fill();
+      ctx.fillStyle = seedC; ctx.beginPath(); ctx.ellipse(0, -r * 0.52, r * 0.09, r * 0.19, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,248,225,0.55)'; ctx.beginPath(); ctx.arc(-r * 0.025, -r * 0.57, r * 0.035, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = dark ? '#8c5a2c' : '#422208';
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBayLeaf(x, y, sz, rot, flip, alpha, dark) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.scale(1, 0.36 + 0.64 * Math.abs(Math.cos(flip))); ctx.globalAlpha = alpha;
+    ctx.fillStyle = dark ? '#afc86c' : '#5e7328';
+    ctx.beginPath(); ctx.moveTo(0, -sz); ctx.bezierCurveTo(-sz * 0.58, -sz * 0.38, -sz * 0.48, sz * 0.48, 0, sz * 0.92); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = dark ? '#8aa44e' : '#46581c';
+    ctx.beginPath(); ctx.moveTo(0, -sz); ctx.bezierCurveTo(sz * 0.58, -sz * 0.38, sz * 0.48, sz * 0.48, 0, sz * 0.92); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(232,244,196,0.72)' : 'rgba(244,248,228,0.72)';
+    ctx.lineWidth = Math.max(0.7, sz * 0.065); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -sz * 0.78); ctx.lineTo(0, sz * 1.22); ctx.stroke();
+    ctx.lineWidth = Math.max(0.5, sz * 0.04);
+    for (var v = -2; v <= 2; v++) {
+      var vy = v * sz * 0.26;
+      ctx.beginPath();
+      ctx.moveTo(0, vy); ctx.lineTo(-sz * 0.28, vy - sz * 0.14);
+      ctx.moveTo(0, vy); ctx.lineTo(sz * 0.28, vy - sz * 0.14);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPepper(x, y, r, alpha, pink, dark) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    var gr = ctx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.1, x, y, r);
+    if (pink) {
+      gr.addColorStop(0, dark ? '#f2a498' : '#c85a4e');
+      gr.addColorStop(0.55, dark ? '#c25e56' : '#8c2d28');
+      gr.addColorStop(1, dark ? '#6e2e2c' : '#4a1412');
+    } else {
+      gr.addColorStop(0, dark ? '#aba292' : '#585248');
+      gr.addColorStop(0.55, dark ? '#665f54' : '#302c26');
+      gr.addColorStop(1, dark ? '#36322c' : '#181612');
+    }
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,250,240,0.55)';
+    ctx.beginPath(); ctx.arc(x - r * 0.32, y - r * 0.34, r * 0.24, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSalt(x, y, sz, rot, alpha, dark) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha;
+    ctx.fillStyle = dark ? 'rgba(232,240,218,0.42)' : 'rgba(255,255,255,0.72)';
+    ctx.beginPath();
+    ctx.moveTo(-sz * 0.58, -sz * 0.28); ctx.lineTo(sz * 0.12, -sz * 0.62);
+    ctx.lineTo(sz * 0.62, -sz * 0.10); ctx.lineTo(sz * 0.38, sz * 0.56);
+    ctx.lineTo(-sz * 0.42, sz * 0.48); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = dark ? 'rgba(255,255,250,0.55)' : 'rgba(255,255,255,0.92)';
+    ctx.beginPath();
+    ctx.moveTo(-sz * 0.58, -sz * 0.28); ctx.lineTo(sz * 0.12, -sz * 0.62);
+    ctx.lineTo(sz * 0.62, -sz * 0.10); ctx.lineTo(0, sz * 0.05); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(246,252,238,0.78)' : 'rgba(138,150,118,0.72)';
+    ctx.lineWidth = 0.85; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSaffron(x, y, len, rot, alpha, dark) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha;
+    var gr = ctx.createLinearGradient(-len * 0.5, 0, len * 0.5, 0);
+    gr.addColorStop(0, dark ? '#f2a24c' : '#c86416');
+    gr.addColorStop(0.5, dark ? '#e25832' : '#9c240c');
+    gr.addColorStop(1, dark ? '#f4c05c' : '#b84214');
+    ctx.strokeStyle = gr; ctx.lineWidth = 1.7; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-len * 0.5, len * 0.1);
+    ctx.bezierCurveTo(-len * 0.15, -len * 0.36, len * 0.2, len * 0.34, len * 0.5, -len * 0.14);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // --- ABA 3: ESPECIALIDADES (Efervescência do Barril — C1) ---
+  function drawBubble(x, y, r, alpha, col, dark) {
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.30; ctx.fillStyle = rgba(col, 1);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = alpha; ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = Math.max(0.8, r * 0.12);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = alpha * (dark ? 0.92 : 0.88);
+    ctx.strokeStyle = dark ? 'rgba(255,248,252,0.92)' : 'rgba(255,255,255,0.95)';
+    ctx.lineWidth = Math.max(0.8, r * 0.14); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(x, y, r * 0.63, Math.PI * 1.12, Math.PI * 1.48); ctx.stroke();
+    ctx.restore();
+  }
+
+  function spawnUtensil(idx, anywhere) {
+    var z = 0.45 + Math.random() * 0.6;
     return {
       x: Math.random() * W,
-      y: anywhere ? Math.random() * H : H + 60 + Math.random() * 90,
+      y: anywhere ? Math.random() * H : H + 40 + Math.random() * 40,
       vx: (Math.random() - 0.5) * 10,
-      vy: -(20 + Math.random() * 24) * z,
-      r: (46 + Math.random() * 64) * z,
-      grow: 7 + Math.random() * 8,
-      rot: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.28,
-      a: 0.055 + Math.random() * 0.055,
-      seed: Math.random() * 1000,
-      life: anywhere ? Math.random() * 5 : 0,
-      maxLife: 7.5 + Math.random() * 5.5
+      vy: -(10 + Math.random() * 14) * z,
+      z: z, kind: idx % 6, sz: (16 + Math.random() * 14) * z,
+      rot: (Math.random() - 0.5) * 0.9, spin: (Math.random() - 0.5) * 0.35,
+      seed: Math.random() * 1000, life: anywhere ? Math.random() * 5 : 0
     };
   }
 
-  function spawnStoveSpark(anywhere) {
-    var z = 0.4 + Math.random() * 0.6;
+  function spawnSpice(idx, anywhere) {
+    var z = 0.45 + Math.random() * 0.6;
+    var k = idx % 5;
     return {
       x: Math.random() * W,
-      y: anywhere ? H * (0.25 + Math.random() * 0.75) : H + 10 + Math.random() * 40,
-      vx: (Math.random() - 0.5) * 18,
-      vy: -(36 + Math.random() * 56) * z,
-      r: (1.0 + Math.random() * 1.8) * z,
-      z: z,
-      hot: Math.random() < 0.55,
-      seed: Math.random() * 1000,
-      flick: 5 + Math.random() * 10,
-      life: anywhere ? Math.random() * 3 : 0,
-      maxLife: 4.5 + Math.random() * 4.5
+      y: anywhere ? Math.random() * H : -24 - Math.random() * 40,
+      vx: 4 + Math.random() * 10,
+      vy: (12 + Math.random() * 19) * z * (k === 2 ? 1.25 : 1),
+      z: z, kind: k, pink: Math.random() < 0.32,
+      sz: (7.5 + Math.random() * 8.5) * z,
+      rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * 1.15,
+      flip: Math.random() * 6.28, fs: 0.9 + Math.random() * 1.2,
+      seed: Math.random() * 1000, life: anywhere ? Math.random() * 5 : 0
     };
   }
 
-  // --- ABA 2: TEMPEROS E DESPENSA (Poeira de especiarias + folhinhas de ervas) ---
-  function spawnSpiceMote(anywhere) {
-    var z = 0.4 + Math.random() * 0.6;
-    return {
-      x: Math.random() * W,
-      y: anywhere ? Math.random() * H : -12 - Math.random() * 40,
-      vx: 8 + Math.random() * 16,
-      vy: (12 + Math.random() * 22) * z,
-      r: (1.2 + Math.random() * 2.1) * z,
-      z: z,
-      colorIdx: Math.floor(Math.random() * SPICE_LIGHT.length),
-      seed: Math.random() * 1000,
-      life: anywhere ? Math.random() * 4 : 0
-    };
-  }
-
-  function spawnHerbFlake(anywhere) {
-    var z = 0.5 + Math.random() * 0.6;
-    return {
-      x: Math.random() * W,
-      y: anywhere ? Math.random() * H : -20 - Math.random() * 50,
-      z: z,
-      size: (5.5 + Math.random() * 7) * z,
-      vy: (18 + Math.random() * 28) * z,
-      swayAmp: (16 + Math.random() * 28) * z,
-      swayFreq: 0.9 + Math.random() * 1.1,
-      rot: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 1.6,
-      flip: Math.random() * Math.PI * 2,
-      flipSpeed: 1.4 + Math.random() * 2.0,
-      colorIdx: Math.floor(Math.random() * SPICE_LIGHT.length),
-      seed: Math.random() * 1000,
-      life: anywhere ? Math.random() * 5 : 0
-    };
-  }
-
-  // --- ABA 3: ESPECIALIDADES (Bolhas de fermentação do Barril + brilhos arcanos) ---
   function spawnBubble(anywhere) {
     var z = 0.4 + Math.random() * 0.65;
     return {
@@ -168,13 +421,9 @@
       y: anywhere ? Math.random() * H : H + 18 + Math.random() * 50,
       vy: -(24 + Math.random() * 42) * z,
       r: (3.2 + Math.random() * 9.5) * z,
-      z: z,
-      wobbleAmp: 6 + Math.random() * 14,
-      wobbleFreq: 1.2 + Math.random() * 1.8,
-      seed: Math.random() * 1000,
-      life: anywhere ? Math.random() * 4 : 0,
-      popY: H * (0.04 + Math.random() * 0.24),
-      warm: Math.random() < 0.35
+      z: z, amp: 6 + Math.random() * 14, freq: 1.2 + Math.random() * 1.8,
+      seed: Math.random() * 1000, life: anywhere ? Math.random() * 4 : 0,
+      popY: H * (0.04 + Math.random() * 0.24), warm: Math.random() < 0.35
     };
   }
 
@@ -185,9 +434,7 @@
       y: anywhere ? Math.random() * H : H + 12 + Math.random() * 40,
       vy: -(12 + Math.random() * 20) * z,
       r: (1.4 + Math.random() * 2.2) * z,
-      z: z,
-      seed: Math.random() * 1000,
-      pulse: 2.2 + Math.random() * 3.2,
+      z: z, seed: Math.random() * 1000, pulse: 2.2 + Math.random() * 3.2,
       life: anywhere ? Math.random() * 4 : 0
     };
   }
@@ -199,27 +446,19 @@
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-    var st = W < 600 ? 11 : 20;
-    while (steams.length < st) steams.push(spawnSteam(true));
-    if (steams.length > st) steams.length = st;
+    var ut = W < 600 ? 12 : 18;
+    while (utensils.length < ut) utensils.push(spawnUtensil(utensils.length, true));
+    if (utensils.length > ut) utensils.length = ut;
 
-    var sp = Math.round(Math.min(44, Math.max(18, W * H / 32000)));
-    while (stoveSparks.length < sp) stoveSparks.push(spawnStoveSpark(true));
-    if (stoveSparks.length > sp) stoveSparks.length = sp;
+    var sp = Math.round(Math.min(44, Math.max(22, W * H / 30000)));
+    while (spices.length < sp) spices.push(spawnSpice(spices.length, true));
+    if (spices.length > sp) spices.length = sp;
 
-    var sm = Math.round(Math.min(54, Math.max(22, W * H / 26000)));
-    while (spiceMotes.length < sm) spiceMotes.push(spawnSpiceMote(true));
-    if (spiceMotes.length > sm) spiceMotes.length = sm;
-
-    var hf = Math.round(Math.min(34, Math.max(14, W * H / 40000)));
-    while (herbFlakes.length < hf) herbFlakes.push(spawnHerbFlake(true));
-    if (herbFlakes.length > hf) herbFlakes.length = hf;
-
-    var bb = Math.round(Math.min(48, Math.max(20, W * H / 28000)));
+    var bb = Math.round(Math.min(46, Math.max(20, W * H / 28000)));
     while (bubbles.length < bb) bubbles.push(spawnBubble(true));
     if (bubbles.length > bb) bubbles.length = bb;
 
-    var am = Math.round(Math.min(28, Math.max(12, W * H / 52000)));
+    var am = Math.round(Math.min(26, Math.max(12, W * H / 52000)));
     while (arcaneMotes.length < am) arcaneMotes.push(spawnArcaneMote(true));
     if (arcaneMotes.length > am) arcaneMotes.length = am;
   }
@@ -229,23 +468,15 @@
     var gust = Math.sin(t * 0.25) * 0.6 + Math.sin(t * 0.09 + 1.4) * 0.4;
 
     if (oficina === 'despensa') {
-      var wind = 8 + gust * 16;
-      for (var i = 0; i < spiceMotes.length; i++) {
-        var m = spiceMotes[i];
-        m.life += dt;
-        m.x += (m.vx + wind * 0.4 + Math.sin(t * 1.1 + m.seed) * 10) * dt;
-        m.y += (m.vy + Math.cos(t * 0.8 + m.seed) * 4) * dt;
-        if (m.y > H + 16 || m.x > W + 24) spiceMotes[i] = spawnSpiceMote(false);
-      }
-      for (var j = 0; j < herbFlakes.length; j++) {
-        var f = herbFlakes[j];
-        f.life += dt;
-        var sway = Math.cos(f.life * f.swayFreq + f.seed) * f.swayAmp;
-        f.x += (sway + wind * f.z) * dt;
-        f.y += (f.vy + Math.sin(f.life * f.swayFreq * 2 + f.seed) * 5) * dt;
-        f.rot += (f.spin + sway * 0.014) * dt;
-        f.flip += f.flipSpeed * dt;
-        if (f.y > H + 28 || f.x > W + 50 || f.x < -50) herbFlakes[j] = spawnHerbFlake(false);
+      var wind = 6 + gust * 14;
+      for (var i = 0; i < spices.length; i++) {
+        var it = spices[i];
+        it.life += dt;
+        it.x += (it.vx + wind * it.z + Math.sin(t * 0.9 + it.seed) * 9) * dt;
+        it.y += it.vy * dt;
+        it.rot += it.spin * dt;
+        it.flip += it.fs * dt;
+        if (it.y > H + 28 || it.x > W + 38) spices[i] = spawnSpice(i, false);
       }
       return;
     }
@@ -255,7 +486,7 @@
         var bb = bubbles[b];
         bb.life += dt;
         bb.y += bb.vy * dt;
-        bb.x += Math.sin(bb.life * bb.wobbleFreq + bb.seed) * bb.wobbleAmp * dt;
+        bb.x += Math.sin(bb.life * bb.freq + bb.seed) * bb.amp * dt;
         if (bb.y < bb.popY || bb.y < -20) {
           if (bb.y > 0 && popRings.length < 18) {
             popRings.push({ x: bb.x, y: bb.y, r: bb.r, life: 0, warm: bb.warm });
@@ -277,24 +508,14 @@
       return;
     }
 
-    // Cozinha: vapor subindo + faíscas douradas
-    for (var s = 0; s < steams.length; s++) {
-      var sm2 = steams[s];
-      sm2.life += dt;
-      sm2.x += (sm2.vx + gust * 9 + Math.sin(t * 0.45 + sm2.seed) * 11) * dt;
-      sm2.y += sm2.vy * dt;
-      sm2.r += sm2.grow * dt;
-      sm2.rot += sm2.spin * dt;
-      if (sm2.life > sm2.maxLife || sm2.y < -sm2.r * 2) steams[s] = spawnSteam(false);
-    }
-    for (var k = 0; k < stoveSparks.length; k++) {
-      var sp2 = stoveSparks[k];
-      sp2.life += dt;
-      sp2.x += (sp2.vx + gust * 14 + Math.sin(t * 1.4 + sp2.seed) * 16) * dt;
-      sp2.y += sp2.vy * dt;
-      if (sp2.life > sp2.maxLife || sp2.y < -20 || sp2.x < -30 || sp2.x > W + 30) {
-        stoveSparks[k] = spawnStoveSpark(false);
-      }
+    // Cozinha: utensílios subindo devagar sobre o azulejo português
+    for (var u = 0; u < utensils.length; u++) {
+      var ut = utensils[u];
+      ut.life += dt;
+      ut.x += (ut.vx + Math.sin(t * 0.6 + ut.seed) * 8) * dt;
+      ut.y += ut.vy * dt;
+      ut.rot += ut.spin * dt;
+      if (ut.y < -45) utensils[u] = spawnUtensil(u, false);
     }
   }
 
@@ -303,57 +524,24 @@
     var dark = isDark();
 
     if (oficina === 'despensa') {
-      var pal = dark ? SPICE_DARK : SPICE_LIGHT;
       ctx.globalCompositeOperation = 'source-over';
-
-      // Poeira de especiarias
-      for (var i = 0; i < spiceMotes.length; i++) {
-        var m = spiceMotes[i];
-        var fIn = Math.min(1, m.life * 1.5);
-        var fOut = m.y > H - 80 ? Math.max(0, (H + 16 - m.y) / 96) : 1;
-        var alpha = fIn * fOut * (dark ? 0.42 : 0.48) * (0.55 + m.z * 0.45);
-        if (alpha <= 0.01) continue;
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = rgba(pal[m.colorIdx], 1);
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Folhinhas e flocos de ervas secas
-      for (var j = 0; j < herbFlakes.length; j++) {
-        var f = herbFlakes[j];
-        var fi = Math.min(1, f.life * 1.4);
-        var fo = f.y > H - 90 ? Math.max(0, (H + 20 - f.y) / 110) : 1;
-        var a = fi * fo * (dark ? 0.36 : 0.42) * (0.55 + f.z * 0.45);
+      for (var i = 0; i < spices.length; i++) {
+        var it = spices[i];
+        var fIn = Math.min(1, it.life * 1.4);
+        var fOut = it.y > H - 90 ? Math.max(0, (H + 24 - it.y) / 114) : 1;
+        var a = fIn * fOut * (dark ? 0.52 : 0.54) * (0.55 + it.z * 0.45);
         if (a <= 0.01) continue;
-        var sz = f.size;
-        ctx.save();
-        ctx.translate(f.x, f.y);
-        ctx.rotate(f.rot);
-        ctx.scale(1, 0.34 + 0.66 * Math.abs(Math.cos(f.flip)));
-        ctx.globalAlpha = a;
-        ctx.fillStyle = rgba(pal[f.colorIdx], 1);
-        ctx.beginPath();
-        ctx.moveTo(0, -sz);
-        ctx.quadraticCurveTo(sz * 0.68, -sz * 0.12, 0, sz);
-        ctx.quadraticCurveTo(-sz * 0.68, -sz * 0.12, 0, -sz);
-        ctx.fill();
-        ctx.globalAlpha = a * 0.5;
-        ctx.strokeStyle = dark ? 'rgba(240,248,218,0.7)' : 'rgba(255,252,240,0.65)';
-        ctx.lineWidth = Math.max(0.6, sz * 0.07);
-        ctx.beginPath();
-        ctx.moveTo(0, -sz * 0.7);
-        ctx.lineTo(0, sz * 1.05);
-        ctx.stroke();
-        ctx.restore();
+        if (it.kind === 0) drawStarAnise(it.x, it.y, it.sz * 1.05, it.rot, a, dark);
+        else if (it.kind === 1) drawBayLeaf(it.x, it.y, it.sz * 1.15, it.rot, it.flip, a, dark);
+        else if (it.kind === 2) drawPepper(it.x, it.y, it.sz * 0.36, a * 1.15, it.pink, dark);
+        else if (it.kind === 3) drawSalt(it.x, it.y, it.sz * 0.58, it.rot, a, dark);
+        else drawSaffron(it.x, it.y, it.sz * 1.5, it.rot, a, dark);
       }
       ctx.globalAlpha = 1;
       return;
     }
 
     if (oficina === 'especialidades') {
-      // Brilhos arcanos suaves ao fundo
       ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
       for (var a2 = 0; a2 < arcaneMotes.length; a2++) {
         var am = arcaneMotes[a2];
@@ -363,101 +551,39 @@
         ctx.globalAlpha = aa;
         ctx.drawImage(dark ? HALO_PLUM : HALO_WINE, am.x - hr, am.y - hr, hr * 2, hr * 2);
       }
-
-      // Bolhas efervescentes de fermentação
       ctx.globalCompositeOperation = 'source-over';
       for (var b = 0; b < bubbles.length; b++) {
         var bb = bubbles[b];
         var bfIn = Math.min(1, bb.life * 2);
-        var ba = bfIn * (dark ? 0.36 : 0.34) * (0.55 + bb.z * 0.45);
+        var ba = bfIn * (dark ? 0.38 : 0.36) * (0.55 + bb.z * 0.45);
         if (ba <= 0.01) continue;
-
-        var strokeCol = bb.warm
-          ? (dark ? [234, 194, 108] : [146, 98, 22])
-          : (dark ? [216, 128, 174] : [126, 44, 88]);
-        var fillCol = bb.warm
-          ? (dark ? [234, 194, 108] : [168, 118, 34])
-          : (dark ? [216, 128, 174] : [144, 58, 104]);
-
-        ctx.save();
-        ctx.globalAlpha = ba * 0.32;
-        ctx.fillStyle = rgba(fillCol, 1);
-        ctx.beginPath();
-        ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.globalAlpha = ba;
-        ctx.strokeStyle = rgba(strokeCol, 1);
-        ctx.lineWidth = Math.max(0.8, bb.r * 0.12);
-        ctx.beginPath();
-        ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Reflexo especular da bolha
-        ctx.globalAlpha = ba * (dark ? 0.9 : 0.85);
-        ctx.strokeStyle = dark ? 'rgba(255,244,252,0.9)' : 'rgba(255,255,255,0.92)';
-        ctx.lineWidth = Math.max(0.8, bb.r * 0.14);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(bb.x, bb.y, bb.r * 0.64, Math.PI * 1.12, Math.PI * 1.48);
-        ctx.stroke();
-        ctx.restore();
+        var col = bb.warm ? (dark ? [234, 194, 108] : [146, 98, 22]) : (dark ? [216, 128, 174] : [126, 44, 88]);
+        drawBubble(bb.x, bb.y, bb.r, ba, col, dark);
       }
-
-      // Anéis de bolhas estourando no topo
       for (var pr = 0; pr < popRings.length; pr++) {
         var ring = popRings[pr];
         var pa = (1 - ring.life) * (dark ? 0.45 : 0.38);
-        var rr = ring.r * (1 + ring.life * 1.35);
         ctx.globalAlpha = pa;
-        ctx.strokeStyle = ring.warm
-          ? (dark ? 'rgba(240,204,120,1)' : 'rgba(146,98,22,1)')
-          : (dark ? 'rgba(224,142,188,1)' : 'rgba(126,44,88,1)');
+        ctx.strokeStyle = ring.warm ? (dark ? '#e8c268' : '#926216') : (dark ? '#d47aa8' : '#7e2c58');
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(ring.x, ring.y, rr, 0, Math.PI * 2);
+        ctx.arc(ring.x, ring.y, ring.r * (1 + ring.life * 1.35), 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
       return;
     }
 
-    // Aba 1: Cozinha — vapor aromático + faíscas douradas do fogão
-    ctx.globalCompositeOperation = dark ? 'source-over' : 'multiply';
-    var puffImg = dark ? STEAM_DARK : STEAM_LIGHT;
-    for (var s = 0; s < steams.length; s++) {
-      var sm2 = steams[s];
-      var sIn = Math.min(1, sm2.life / 1.5);
-      var sOut = Math.max(0, 1 - sm2.life / sm2.maxLife);
-      ctx.save();
-      ctx.translate(sm2.x, sm2.y);
-      ctx.rotate(sm2.rot);
-      ctx.globalAlpha = sm2.a * sIn * sOut * (dark ? 1.15 : 1.55);
-      ctx.drawImage(puffImg, -sm2.r * 1.2, -sm2.r * 1.2, sm2.r * 2.4, sm2.r * 2.4);
-      ctx.restore();
-    }
-
-    ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
-    for (var k = 0; k < stoveSparks.length; k++) {
-      var sp2 = stoveSparks[k];
-      var kIn = Math.min(1, sp2.life * 2);
-      var kOut = Math.max(0, 1 - sp2.life / sp2.maxLife);
-      var fl = 0.72 + 0.28 * Math.sin(t * sp2.flick + sp2.seed);
-      var sa = kIn * kOut * fl * (dark ? 0.82 : 0.64);
-      if (sa <= 0.01) continue;
-      var sh = sp2.r * 6.5;
-      ctx.globalAlpha = sa * 0.55;
-      ctx.drawImage(sp2.hot ? HALO_GOLD : HALO_AMBER, sp2.x - sh, sp2.y - sh, sh * 2, sh * 2);
-      ctx.globalAlpha = sa;
-      ctx.fillStyle = sp2.hot
-        ? (dark ? 'rgba(255,232,154,1)' : 'rgba(182,118,12,1)')
-        : (dark ? 'rgba(242,164,58,1)' : 'rgba(148,78,10,1)');
-      ctx.beginPath();
-      ctx.arc(sp2.x, sp2.y, sp2.r, 0, Math.PI * 2);
-      ctx.fill();
+    // Aba 1: Cozinha — Azulejo Português limpo + utensílios polidos
+    ctx.globalCompositeOperation = 'source-over';
+    drawPortugueseTiles(dark);
+    for (var u = 0; u < utensils.length; u++) {
+      var ut = utensils[u];
+      var uIn = Math.min(1, ut.life * 1.4);
+      var uOut = ut.y < 100 ? Math.max(0, (ut.y + 40) / 140) : 1;
+      drawUtensil(ut.kind, ut.x, ut.y, ut.sz, ut.rot, uIn * uOut * (dark ? 0.38 : 0.40) * (0.55 + ut.z * 0.45), dark);
     }
     ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
   }
 
   function start() {
@@ -504,7 +630,7 @@
     popRings.length = 0;
     if (active) {
       resize();
-      if (reduce) draw();
+      draw();
     }
   });
 

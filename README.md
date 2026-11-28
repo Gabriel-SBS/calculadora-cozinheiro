@@ -33,7 +33,7 @@ Os dados ficam salvos no seu navegador. Dá para copiar o prato pronto para o Di
 No topo da página há dois controles:
 
 - **Tema (lua / sol):** alterna entre o modo diurno e noturno com transição em onda (instantânea se o sistema estiver com "reduzir movimento" ativado).
-- **Modo fogão / temperos / barril:** liga a animação ambiente no fundo da página, mudando conforme a aba aberta (**vapor aromático e faíscas douradas de fogão** na Cozinha, **poeira de especiarias e folhinhas de ervas** em Temperos e Despensa, e **bolhas de fermentação com brilhos arcanos** em Especialidades). Vem desligado por padrão e não altera nenhuma conta.
+- **Modo fogão / temperos / barril:** liga a animação ambiente no fundo da página, mudando conforme a aba aberta (**azulejos portugueses azuis com utensílios de cozinha flutuando** na Cozinha, **especiarias reais** como anis-estrelado, folha de louro, pimentas, sal grosso e fios de açafrão em Temperos e Despensa, e **bolhas de fermentação com brilhos arcanos** em Especialidades). Vem desligado por padrão e não altera nenhuma conta.
 
 ## Como montar o arquivo e rodar os testes
 
