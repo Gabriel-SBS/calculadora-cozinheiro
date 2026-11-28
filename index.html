@@ -17,6 +17,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cozinheiro">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5488'/%3E%3Cg fill='none' stroke='%23f6faff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 30h32v10a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10V30z'/%3E%3Cpath d='M11 30h5M48 30h5M25 22c0-3 2-4 2-6M37 22c0-3 2-4 2-6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5488'/%3E%3Cg fill='none' stroke='%23f6faff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 30h32v10a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10V30z'/%3E%3Cpath d='M11 30h5M48 30h5M25 22c0-3 2-4 2-6M37 22c0-3 2-4 2-6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Cozinha%20do%20Cozinheiro%22%2C%22short_name%22%3A%22Cozinheiro%22%2C%22description%22%3A%22Refei%C3%A7%C3%B5es%20M%C3%A1gicas%2C%20Petiscos%2C%20Temperos%20Metam%C3%A1gicos%20e%20Especialidades%20-%20Guia%20de%20Xyleff%20Sualky%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2312171e%22%2C%22theme_color%22%3A%22%231d5488%22%7D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -2248,9 +2251,19 @@
       <div class="field-group">
         <div class="label-row">
           <span class="label" id="coz-mut-label">Buscar mutação (21 do Guia)</span>
-          <button type="button" class="btn-info" data-info-toggle="coz-proibidos-info" aria-expanded="false" aria-controls="coz-proibidos-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Efeitos proibidos</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn-info" data-info-toggle="coz-mut-search-info" aria-expanded="false" aria-controls="coz-mut-search-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como pesquisar?</button>
+            <button type="button" class="btn-info" data-info-toggle="coz-proibidos-info" aria-expanded="false" aria-controls="coz-proibidos-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Efeitos proibidos</button>
+          </div>
         </div>
         <div id="coz-mut-combo-wrap"></div>
+        <div class="tipo-info" id="coz-mut-search-info" role="region" hidden>
+          <p class="ti-head">Como funciona a pesquisa</p>
+          <ul>
+            <li>Busque por nome sem acento, grau ou categoria (clique para testar): <code>Forte</code>, <code>Malefica</code>, <code>voo</code>, <code>fogo</code>, <code>cura</code>.</li>
+            <li>Use as setas do teclado para navegar, <strong>Enter</strong> para escolher e <strong>Esc</strong> para fechar.</li>
+          </ul>
+        </div>
         <div class="tipo-info" id="coz-proibidos-info" role="region" hidden>
           <p class="ti-head">Efeitos Proibidos · p. 30</p>
           <ul id="coz-proibidos-list"></ul>
@@ -2347,8 +2360,17 @@
       </header>
 
       <div class="field-group">
-        <span class="label" id="coz-desp-temp-label">Escolha o tempero</span>
+        <div class="label-row">
+          <span class="label" id="coz-desp-temp-label">Escolha o tempero</span>
+          <button type="button" class="btn-info" data-info-toggle="coz-desp-temp-search-info" aria-expanded="false" aria-controls="coz-desp-temp-search-info"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8v.5M12 11v5"/></svg> Como pesquisar?</button>
+        </div>
         <div id="coz-desp-temp-wrap"></div>
+        <div class="tipo-info" id="coz-desp-temp-search-info" role="region" hidden>
+          <p class="ti-head">Como funciona a pesquisa</p>
+          <ul>
+            <li>Busque pelo nome do tempero ou pelo efeito (clique para testar): <code>fermento</code>, <code>nectar</code>, <code>pimenta</code>, <code>curativa</code>, <code>persistente</code>.</li>
+          </ul>
+        </div>
       </div>
 
       <div class="field-group">
@@ -4665,8 +4687,62 @@
     saveState();
     update();
   });
+  function textoTemperoDiscord() {
+    var t = temperoById(state.tempId);
+    if (!t) return 'Nenhum tempero selecionado.';
+    var qtd = Math.max(1, Math.floor(num(state.tempQtd, 1)));
+    var ct = calcTempero(t.id, {
+      origem: state.tempOrigem || 'comprar-ramos',
+      artesao: state.tempArtesao !== false,
+      nectarRamos: state.tempNectarRamos
+    });
+    var custo = ct.final * qtd;
+    var ramos = ct.ramos.map(function (r) { return qtd + '× ' + r.nome; }).join(', ');
+    return [
+      '**' + t.nome + '** (' + qtd + (qtd === 1 ? ' dose' : ' doses') + ' · ' + fmtMoeda(custo) + ')',
+      '• Ramos: ' + ramos,
+      '• Em Refeição: ' + t.efeitoRefeicao,
+      '• Em Petisco: ' + t.efeitoPetisco
+    ].join('\n');
+  }
+
+  function textoEspecialidadeDiscord() {
+    if (especAtual === 'mixologista') {
+      var res = calcBarril(state.barril);
+      var cond = calcCondensado(state.condensadoRaridade || 'comum');
+      var linhas = [
+        '**Barril Arcano de Destilação** (' + fmtMoeda(res.totalPoDia) + ' / 50 PO/dia · ' + fmtKg(res.pesoKg) + ')',
+        '• Condensado Arcano (' + cond.nome + '): ' + cond.texto
+      ];
+      res.compartimentos.forEach(function (d, i) {
+        if (d.nome || d.poDiaPo > 0 || d.litros > 0) {
+          linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Sem nome') + ' — ' + fmt(d.litros) + '/5 L · ' + fmtMoeda(d.poDiaPo) + '/dia');
+        }
+      });
+      return linhas.join('\n');
+    }
+    if (especAtual === 'exotico') {
+      var mc = calcMiniChef(state.nivel);
+      return '**Mini Chef (Exótico nv. ' + clampNivel(state.nivel) + ')**\n• CA ' + mc.ca + ' · ' + mc.pv + ' PV · BP +' + mc.bp + '\n• Criação: 25 PO, 4h e 1 Refeição Mágica (libera um espaço de refeição).';
+    }
+    var arq = calcArquetipoResumo(especAtual, state.nivel);
+    return '**' + arq.arquetipo.nome + ' (nv. ' + arq.nivel + ')**\n' +
+      arq.ativas.map(function (h) { return '• Nv. ' + h.nivel + ' — ' + h.nome + ': ' + h.desc; }).join('\n');
+  }
+
+  function syncSideActions() {
+    var ofi = state.oficina || 'cozinha';
+    if (addListaBtn) addListaBtn.hidden = ofi !== 'cozinha';
+    if (copyBtn) {
+      copyBtn.textContent = ofi === 'despensa' ? 'Copiar tempero' : (ofi === 'especialidades' ? 'Copiar resumo' : 'Copiar prato');
+    }
+  }
+
   copyBtn.addEventListener('click', function () {
-    copyText(textoPratoDiscord(calcCozinha(state)), copyBtn, 'Prato copiado!');
+    var ofi = state.oficina || 'cozinha';
+    if (ofi === 'despensa') copyText(textoTemperoDiscord(), copyBtn, 'Tempero copiado!');
+    else if (ofi === 'especialidades') copyText(textoEspecialidadeDiscord(), copyBtn, 'Resumo copiado!');
+    else copyText(textoPratoDiscord(calcCozinha(state)), copyBtn, 'Prato copiado!');
   });
   shareBtn.addEventListener('click', function () {
     var base = /^https?:$/.test(location.protocol) ? (location.origin + location.pathname) : SITE_URL;
@@ -5786,6 +5862,7 @@
     });
 
     window.dispatchEvent(new CustomEvent('oficina-change', { detail: { oficina: ofi } }));
+    if (typeof syncSideActions === 'function') syncSideActions();
     if (!silent) { saveState(); update(); }
   }
 
@@ -5874,6 +5951,33 @@
   }
   costBar.addEventListener('click', function () {
     if (resultCard) resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Exemplos clicáveis dentro de "Como pesquisar?"
+  var SEARCH_INFO_TARGET = {
+    'coz-mut-search-info': '#coz-mut-combo-wrap .mat-search',
+    'coz-desp-temp-search-info': '#coz-desp-temp-wrap .mat-search'
+  };
+  Object.keys(SEARCH_INFO_TARGET).forEach(function (infoId) {
+    var box = document.getElementById(infoId);
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('code'), function (codeEl) {
+      codeEl.classList.add('search-ex');
+      codeEl.setAttribute('role', 'button');
+      codeEl.setAttribute('tabindex', '0');
+      codeEl.title = 'Clique para buscar "' + codeEl.textContent + '"';
+      function runExample() {
+        var target = document.querySelector(SEARCH_INFO_TARGET[infoId]);
+        if (!target) return;
+        target.value = codeEl.textContent;
+        target.focus();
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      codeEl.addEventListener('click', runExample);
+      codeEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); runExample(); }
+      });
+    });
   });
 
   // Atalho '/' foca a busca principal da aba ativa

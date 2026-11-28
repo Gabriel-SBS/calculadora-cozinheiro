@@ -44,6 +44,7 @@
     });
 
     window.dispatchEvent(new CustomEvent('oficina-change', { detail: { oficina: ofi } }));
+    if (typeof syncSideActions === 'function') syncSideActions();
     if (!silent) { saveState(); update(); }
   }
 

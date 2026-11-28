@@ -265,3 +265,29 @@ test('Mini Chef, escalas, formatos, mínimo de 1 PC e recusa de link de outro ap
   assert.equal(app.linkDesteApp({ app: 'forjador', v: 1 }), false);
   assert.equal(app.linkDesteApp({ app: 'cozinheiro', v: 1 }), true);
 });
+
+test('Núcleo compartilhado não cita nada específico de Cozinheiro nem de Forjador', () => {
+  const compartilhados = [
+    'src/core/util.js',
+    'src/core/icones.js',
+    'src/core/combo.js',
+    'src/core/campo-moeda.js',
+    'src/data/ramos.js',
+    'src/regras/comum.js',
+    'src/ui/controles.js',
+    'src/ui/tema.js',
+  ];
+  for (const rel of compartilhados) {
+    const raw = fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+    const code = raw.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '');
+    assert.equal(/cozinheiro|forjador/i.test(code), false, `${rel} não deve citar nome de app específico no código`);
+  }
+});
+
+test('Links compartilhados (?s= / ?l=) fazem round-trip de encode/decode com APP_ID', () => {
+  const payload = { app: app.APP_ID, v: app.APP_LINK_V, nivel: 11, arquetipo: 'exotico' };
+  const b64 = app.encodeJsonB64(payload);
+  const back = app.decodeJsonB64(b64);
+  assert.deepEqual({ ...back }, payload);
+  assert.equal(app.linkDesteApp(back), true);
+});

@@ -705,8 +705,62 @@
     saveState();
     update();
   });
+  function textoTemperoDiscord() {
+    var t = temperoById(state.tempId);
+    if (!t) return 'Nenhum tempero selecionado.';
+    var qtd = Math.max(1, Math.floor(num(state.tempQtd, 1)));
+    var ct = calcTempero(t.id, {
+      origem: state.tempOrigem || 'comprar-ramos',
+      artesao: state.tempArtesao !== false,
+      nectarRamos: state.tempNectarRamos
+    });
+    var custo = ct.final * qtd;
+    var ramos = ct.ramos.map(function (r) { return qtd + '× ' + r.nome; }).join(', ');
+    return [
+      '**' + t.nome + '** (' + qtd + (qtd === 1 ? ' dose' : ' doses') + ' · ' + fmtMoeda(custo) + ')',
+      '• Ramos: ' + ramos,
+      '• Em Refeição: ' + t.efeitoRefeicao,
+      '• Em Petisco: ' + t.efeitoPetisco
+    ].join('\n');
+  }
+
+  function textoEspecialidadeDiscord() {
+    if (especAtual === 'mixologista') {
+      var res = calcBarril(state.barril);
+      var cond = calcCondensado(state.condensadoRaridade || 'comum');
+      var linhas = [
+        '**Barril Arcano de Destilação** (' + fmtMoeda(res.totalPoDia) + ' / 50 PO/dia · ' + fmtKg(res.pesoKg) + ')',
+        '• Condensado Arcano (' + cond.nome + '): ' + cond.texto
+      ];
+      res.compartimentos.forEach(function (d, i) {
+        if (d.nome || d.poDiaPo > 0 || d.litros > 0) {
+          linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Sem nome') + ' — ' + fmt(d.litros) + '/5 L · ' + fmtMoeda(d.poDiaPo) + '/dia');
+        }
+      });
+      return linhas.join('\n');
+    }
+    if (especAtual === 'exotico') {
+      var mc = calcMiniChef(state.nivel);
+      return '**Mini Chef (Exótico nv. ' + clampNivel(state.nivel) + ')**\n• CA ' + mc.ca + ' · ' + mc.pv + ' PV · BP +' + mc.bp + '\n• Criação: 25 PO, 4h e 1 Refeição Mágica (libera um espaço de refeição).';
+    }
+    var arq = calcArquetipoResumo(especAtual, state.nivel);
+    return '**' + arq.arquetipo.nome + ' (nv. ' + arq.nivel + ')**\n' +
+      arq.ativas.map(function (h) { return '• Nv. ' + h.nivel + ' — ' + h.nome + ': ' + h.desc; }).join('\n');
+  }
+
+  function syncSideActions() {
+    var ofi = state.oficina || 'cozinha';
+    if (addListaBtn) addListaBtn.hidden = ofi !== 'cozinha';
+    if (copyBtn) {
+      copyBtn.textContent = ofi === 'despensa' ? 'Copiar tempero' : (ofi === 'especialidades' ? 'Copiar resumo' : 'Copiar prato');
+    }
+  }
+
   copyBtn.addEventListener('click', function () {
-    copyText(textoPratoDiscord(calcCozinha(state)), copyBtn, 'Prato copiado!');
+    var ofi = state.oficina || 'cozinha';
+    if (ofi === 'despensa') copyText(textoTemperoDiscord(), copyBtn, 'Tempero copiado!');
+    else if (ofi === 'especialidades') copyText(textoEspecialidadeDiscord(), copyBtn, 'Resumo copiado!');
+    else copyText(textoPratoDiscord(calcCozinha(state)), copyBtn, 'Prato copiado!');
   });
   shareBtn.addEventListener('click', function () {
     var base = /^https?:$/.test(location.protocol) ? (location.origin + location.pathname) : SITE_URL;

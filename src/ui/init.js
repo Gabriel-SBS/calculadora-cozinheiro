@@ -72,6 +72,33 @@
     if (resultCard) resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
+  // Exemplos clicáveis dentro de "Como pesquisar?"
+  var SEARCH_INFO_TARGET = {
+    'coz-mut-search-info': '#coz-mut-combo-wrap .mat-search',
+    'coz-desp-temp-search-info': '#coz-desp-temp-wrap .mat-search'
+  };
+  Object.keys(SEARCH_INFO_TARGET).forEach(function (infoId) {
+    var box = document.getElementById(infoId);
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('code'), function (codeEl) {
+      codeEl.classList.add('search-ex');
+      codeEl.setAttribute('role', 'button');
+      codeEl.setAttribute('tabindex', '0');
+      codeEl.title = 'Clique para buscar "' + codeEl.textContent + '"';
+      function runExample() {
+        var target = document.querySelector(SEARCH_INFO_TARGET[infoId]);
+        if (!target) return;
+        target.value = codeEl.textContent;
+        target.focus();
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      codeEl.addEventListener('click', runExample);
+      codeEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); runExample(); }
+      });
+    });
+  });
+
   // Atalho '/' foca a busca principal da aba ativa
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
