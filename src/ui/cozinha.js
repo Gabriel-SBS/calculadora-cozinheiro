@@ -538,6 +538,10 @@
     var calc = calcCozinha(state);
     var podeBebida = !state.iniciado && state.arquetipo === 'mixologista' && calc.prog.nivel >= 10;
     btnBebida.hidden = !podeBebida;
+    if (btnBebida.parentElement) {
+      btnBebida.parentElement.classList.toggle('seg-3', podeBebida);
+      btnBebida.parentElement.classList.toggle('seg-2', !podeBebida);
+    }
     if (!podeBebida && state.formato === 'bebida') {
       state.formato = 'refeicao';
     }

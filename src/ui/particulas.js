@@ -385,10 +385,25 @@
     ctx.restore();
   }
 
+  // Distribuição com viés para as margens em telas largas (melhor enquadramento ao redor dos cartões)
+  function spawnX(marginBias) {
+    if (!marginBias || W < 1020) return Math.random() * W;
+    if (Math.random() < 0.68) {
+      var gutter = Math.max(80, (W - 960) * 0.52);
+      return Math.random() < 0.5 ? Math.random() * gutter : W - Math.random() * gutter;
+    }
+    return Math.random() * W;
+  }
+
+  // Suaviza elementos que passam atrás do cabeçalho para manter leitura nítida
+  function headerFade(y) {
+    return y < 145 ? 0.52 + 0.48 * Math.max(0, y / 145) : 1;
+  }
+
   function spawnUtensil(idx, anywhere) {
     var z = 0.45 + Math.random() * 0.6;
     return {
-      x: Math.random() * W,
+      x: spawnX(true),
       y: anywhere ? Math.random() * H : H + 40 + Math.random() * 40,
       vx: (Math.random() - 0.5) * 10,
       vy: -(10 + Math.random() * 14) * z,
@@ -402,12 +417,12 @@
     var z = 0.45 + Math.random() * 0.6;
     var k = idx % 5;
     return {
-      x: Math.random() * W,
+      x: spawnX(true),
       y: anywhere ? Math.random() * H : -24 - Math.random() * 40,
       vx: 4 + Math.random() * 10,
       vy: (12 + Math.random() * 19) * z * (k === 2 ? 1.25 : 1),
       z: z, kind: k, pink: Math.random() < 0.32,
-      sz: (7.5 + Math.random() * 8.5) * z,
+      sz: (8 + Math.random() * 9) * z,
       rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * 1.15,
       flip: Math.random() * 6.28, fs: 0.9 + Math.random() * 1.2,
       seed: Math.random() * 1000, life: anywhere ? Math.random() * 5 : 0
@@ -417,10 +432,10 @@
   function spawnBubble(anywhere) {
     var z = 0.4 + Math.random() * 0.65;
     return {
-      x: Math.random() * W,
+      x: spawnX(true),
       y: anywhere ? Math.random() * H : H + 18 + Math.random() * 50,
       vy: -(24 + Math.random() * 42) * z,
-      r: (3.2 + Math.random() * 9.5) * z,
+      r: (3.4 + Math.random() * 9.8) * z,
       z: z, amp: 6 + Math.random() * 14, freq: 1.2 + Math.random() * 1.8,
       seed: Math.random() * 1000, life: anywhere ? Math.random() * 4 : 0,
       popY: H * (0.04 + Math.random() * 0.24), warm: Math.random() < 0.35
@@ -430,7 +445,7 @@
   function spawnArcaneMote(anywhere) {
     var z = 0.4 + Math.random() * 0.6;
     return {
-      x: Math.random() * W,
+      x: spawnX(true),
       y: anywhere ? Math.random() * H : H + 12 + Math.random() * 40,
       vy: -(12 + Math.random() * 20) * z,
       r: (1.4 + Math.random() * 2.2) * z,
@@ -446,19 +461,19 @@
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-    var ut = W < 600 ? 12 : 18;
+    var ut = W < 600 ? 12 : 22;
     while (utensils.length < ut) utensils.push(spawnUtensil(utensils.length, true));
     if (utensils.length > ut) utensils.length = ut;
 
-    var sp = Math.round(Math.min(44, Math.max(22, W * H / 30000)));
+    var sp = Math.round(Math.min(58, Math.max(26, W * H / 22000)));
     while (spices.length < sp) spices.push(spawnSpice(spices.length, true));
     if (spices.length > sp) spices.length = sp;
 
-    var bb = Math.round(Math.min(46, Math.max(20, W * H / 28000)));
+    var bb = Math.round(Math.min(56, Math.max(24, W * H / 22000)));
     while (bubbles.length < bb) bubbles.push(spawnBubble(true));
     if (bubbles.length > bb) bubbles.length = bb;
 
-    var am = Math.round(Math.min(26, Math.max(12, W * H / 52000)));
+    var am = Math.round(Math.min(30, Math.max(14, W * H / 44000)));
     while (arcaneMotes.length < am) arcaneMotes.push(spawnArcaneMote(true));
     if (arcaneMotes.length > am) arcaneMotes.length = am;
   }
@@ -529,7 +544,7 @@
         var it = spices[i];
         var fIn = Math.min(1, it.life * 1.4);
         var fOut = it.y > H - 90 ? Math.max(0, (H + 24 - it.y) / 114) : 1;
-        var a = fIn * fOut * (dark ? 0.52 : 0.54) * (0.55 + it.z * 0.45);
+        var a = fIn * fOut * headerFade(it.y) * (dark ? 0.56 : 0.58) * (0.55 + it.z * 0.45);
         if (a <= 0.01) continue;
         if (it.kind === 0) drawStarAnise(it.x, it.y, it.sz * 1.05, it.rot, a, dark);
         else if (it.kind === 1) drawBayLeaf(it.x, it.y, it.sz * 1.15, it.rot, it.flip, a, dark);
@@ -546,7 +561,7 @@
       for (var a2 = 0; a2 < arcaneMotes.length; a2++) {
         var am = arcaneMotes[a2];
         var pulse = 0.55 + 0.45 * Math.sin(t * am.pulse + am.seed);
-        var aa = pulse * (dark ? 0.45 : 0.32) * am.z;
+        var aa = pulse * headerFade(am.y) * (dark ? 0.48 : 0.34) * am.z;
         var hr = am.r * 5.5;
         ctx.globalAlpha = aa;
         ctx.drawImage(dark ? HALO_PLUM : HALO_WINE, am.x - hr, am.y - hr, hr * 2, hr * 2);
@@ -555,14 +570,14 @@
       for (var b = 0; b < bubbles.length; b++) {
         var bb = bubbles[b];
         var bfIn = Math.min(1, bb.life * 2);
-        var ba = bfIn * (dark ? 0.38 : 0.36) * (0.55 + bb.z * 0.45);
+        var ba = bfIn * headerFade(bb.y) * (dark ? 0.42 : 0.38) * (0.55 + bb.z * 0.45);
         if (ba <= 0.01) continue;
         var col = bb.warm ? (dark ? [234, 194, 108] : [146, 98, 22]) : (dark ? [216, 128, 174] : [126, 44, 88]);
         drawBubble(bb.x, bb.y, bb.r, ba, col, dark);
       }
       for (var pr = 0; pr < popRings.length; pr++) {
         var ring = popRings[pr];
-        var pa = (1 - ring.life) * (dark ? 0.45 : 0.38);
+        var pa = (1 - ring.life) * (dark ? 0.48 : 0.40);
         ctx.globalAlpha = pa;
         ctx.strokeStyle = ring.warm ? (dark ? '#e8c268' : '#926216') : (dark ? '#d47aa8' : '#7e2c58');
         ctx.lineWidth = 1;
@@ -581,7 +596,7 @@
       var ut = utensils[u];
       var uIn = Math.min(1, ut.life * 1.4);
       var uOut = ut.y < 100 ? Math.max(0, (ut.y + 40) / 140) : 1;
-      drawUtensil(ut.kind, ut.x, ut.y, ut.sz, ut.rot, uIn * uOut * (dark ? 0.38 : 0.40) * (0.55 + ut.z * 0.45), dark);
+      drawUtensil(ut.kind, ut.x, ut.y, ut.sz, ut.rot, uIn * uOut * headerFade(ut.y) * (dark ? 0.40 : 0.42) * (0.55 + ut.z * 0.45), dark);
     }
     ctx.globalAlpha = 1;
   }
