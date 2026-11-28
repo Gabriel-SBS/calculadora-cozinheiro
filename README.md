@@ -2,6 +2,8 @@
 
 Fiz esta calculadora para mesas de D&D 5e que usam a classe **O Cozinheiro**, do *Guia de Xyleff Sualky para Coisas Impensáveis*, de Felix Klaus (p. 28–42). Na hora de preparar um prato no meio do descanso, conferir limite de mutações por nível, somar ramos dos Temperos Metamágicos, calcular a CD de Degustação e controlar o teto diário do Barril Arcano toma tempo demais. A calculadora resolve essas contas direto no navegador e mostra a página do livro para cada regra.
 
+**Usar online:** https://gabriel-sbs.github.io/calculadora-cozinheiro/
+
 É um único arquivo `index.html`, sem instalação e sem dependências externas. Dá para abrir direto do computador ou hospedar no GitHub Pages; depois da primeira visita, o `sw.js` guarda a página para abrir mesmo sem internet.
 
 ## Como usar
