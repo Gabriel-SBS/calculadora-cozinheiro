@@ -81,3 +81,45 @@
       ramosAgregados: ramosAgregados
     };
   }
+
+  // Kit inicial de ramos do Cozinheiro nv. 1 (p. 29)
+  var RAMOS_KIT_INICIAL = {
+    amarelo: 2,
+    verde: 2,
+    laranja: 2,
+    roxo: 2
+  };
+
+  function estoqueRamosVazio() {
+    var est = {};
+    RAMOS_DB.forEach(function (r) { est[r.id] = 0; });
+    return est;
+  }
+
+  function descontarRamosEstoque(estoque, ramosAgregados) {
+    var base = estoqueRamosVazio();
+    if (estoque && typeof estoque === 'object') {
+      Object.keys(base).forEach(function (k) {
+        base[k] = Math.max(0, Math.floor(num(estoque[k], 0)));
+      });
+    }
+    var req = ramosAgregados && typeof ramosAgregados === 'object' ? ramosAgregados : {};
+    var faltando = [];
+    var novo = Object.assign({}, base);
+    Object.keys(req).forEach(function (id) {
+      var precisa = Math.max(0, Math.floor(num(req[id], 0)));
+      if (!precisa) return;
+      var tem = novo[id] || 0;
+      if (tem < precisa) {
+        faltando.push({ id: id, falta: precisa - tem, precisa: precisa, tem: tem });
+        novo[id] = 0;
+      } else {
+        novo[id] = tem - precisa;
+      }
+    });
+    return {
+      ok: faltando.length === 0,
+      faltando: faltando,
+      novoEstoque: novo
+    };
+  }

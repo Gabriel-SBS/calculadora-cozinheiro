@@ -291,3 +291,174 @@ test('Links compartilhados (?s= / ?l=) fazem round-trip de encode/decode com APP
   assert.deepEqual({ ...back }, payload);
   assert.equal(app.linkDesteApp(back), true);
 });
+
+test('Compatibilidade de tempero com formato, Cozinha do Caos (0 PO) e Iniciado em Magia', () => {
+  // Aerodinâmico em Refeição gera aviso; em Petisco não
+  const av1 = app.avaliarTemperosFormato(estado({ nivel: 5, formato: 'refeicao', temperos: ['condimento_aerodinamico'] }));
+  assert.equal(av1.length, 1);
+  const av2 = app.avaliarTemperosFormato(estado({ nivel: 5, formato: 'petisco', temperos: ['condimento_aerodinamico'] }));
+  assert.equal(av2.length, 0);
+  // Fartura em Petisco gera aviso; em Refeição não
+  const av3 = app.avaliarTemperosFormato(estado({ nivel: 5, formato: 'petisco', temperos: ['tempero_fartura'] }));
+  assert.equal(av3.length, 1);
+
+  // Cozinha do Caos (Exótico nv. 10, 2 tipos, Refeição): Néctar grátis dá +1 CD sem custo
+  const sCaos = estado({
+    nivel: 10,
+    modCon: 3,
+    arquetipo: 'exotico',
+    formato: 'refeicao',
+    criaturaTipos: ['Dragão', 'Besta'],
+    caosAtivo: true,
+    caosTemperoId: 'nectar_desejo'
+  });
+  const cCaos = app.calcCozinha(sCaos);
+  assert.equal(cCaos.caosElegivel, true);
+  assert.equal(cCaos.cd, 8 + 4 + 3 + 1);
+  assert.equal(cCaos.custoTemperos.final, 0);
+
+  // Iniciado em Magia (nv. 5, BP +3, SAB +2 -> CD 13, ataque +5)
+  const mag = app.calcIniciadoMagia(estado({ nivel: 5, magiaAtrib: 'sab', magiaMod: 2 }));
+  assert.equal(mag.atributo, 'SAB');
+  assert.equal(mag.cd, 13);
+  assert.equal(mag.ataque, 5);
+  assert.equal(app.calcIniciadoMagia(estado({ nivel: 5, iniciado: true })), null);
+});
+
+test('Downtime no Barril Arcano, Condensado Arcano e Estoque de Ramos', () => {
+  const s = estado();
+  s.barril[0] = { nome: 'Cerveja', preco: app.paraPo(4, 'pc'), precoMoeda: 'pc', litros: 1, volumeUnidade: 1, poDia: 1, poDiaMoeda: 'po', barato: true };
+  // 1 dia produz 3 L (teto barato) -> vai de 1 L para 4 L
+  const d1 = app.avancarDiasBarril(s.barril, 1);
+  approx(d1.compartimentos[0].litros, 4);
+  approx(d1.litrosProduzidos, 3);
+  assert.equal(d1.cheiosNovos.length, 0);
+  // Mais 1 dia trava em 5 L e marca como cheio
+  const d2 = app.avancarDiasBarril(d1.compartimentos, 1);
+  approx(d2.compartimentos[0].litros, 5);
+  approx(d2.litrosProduzidos, 1);
+  assert.equal(d2.cheiosNovos.length, 1);
+
+  // Condensado Arcano Incomum (7 dias)
+  const c1 = app.avancarDiasCondensado('incomum', 2, 3);
+  assert.equal(c1.diasDepois, 5);
+  assert.equal(c1.restante, 2);
+  assert.equal(c1.pronto, false);
+  const c2 = app.avancarDiasCondensado('incomum', 5, 4);
+  assert.equal(c2.diasDepois, 7);
+  assert.equal(c2.pronto, true);
+
+  // Estoque de ramos com Kit inicial (2 amarelo, 2 verde, 2 laranja, 2 roxo)
+  const est = Object.assign(app.estoqueRamosVazio(), app.RAMOS_KIT_INICIAL);
+  const rOk = app.descontarRamosEstoque(est, { amarelo: 1, verde: 1, laranja: 1, roxo: 1 });
+  assert.equal(rOk.ok, true);
+  assert.equal(rOk.novoEstoque.amarelo, 1);
+  const rFail = app.descontarRamosEstoque(rOk.novoEstoque, { vermelho: 1 });
+  assert.equal(rFail.ok, false);
+  assert.equal(rFail.faltando[0].id, 'vermelho');
+});
+
+test('Barril: PO acumulado para líquidos caros, Bebida Mágica (1d/comp.) e Economia de Ação', () => {
+  const s = estado();
+  // Veneno de Verme-Púrpura (2000 PO, sem volume definido, 50 PO/dia)
+  s.barril[0] = { nome: 'Veneno de Verme-Púrpura', preco: 2000, precoMoeda: 'po', litros: 0, poAcumulado: 0, volumeUnidade: '', poDia: 50, poDiaMoeda: 'po', barato: false, bebidaMagica: false, diasBebida: 0 };
+  // Bebida Mágica no comp. 1 (não consome 50 PO/dia, pronta em 1 dia)
+  s.barril[1] = { nome: 'Suco de Dragão', preco: 0, precoMoeda: 'po', litros: 0, poAcumulado: 0, volumeUnidade: '', poDia: 20, poDiaMoeda: 'po', barato: false, bebidaMagica: true, diasBebida: 0 };
+
+  const b0 = app.calcBarril(s.barril);
+  approx(b0.totalPoDia, 50); // comp. 1 é bebida mágica -> não soma no teto de 50 PO/dia
+  assert.equal(b0.excedeuLimite, false);
+
+  const av = app.avancarDiasBarril(s.barril, 10);
+  approx(av.compartimentos[0].poAcumulado, 500);
+  assert.equal(av.compartimentos[1].diasBebida, 1);
+
+  const b1 = app.calcBarril(av.compartimentos);
+  approx(b1.compartimentos[0].poFaltamUnidade, 1500);
+  assert.equal(b1.compartimentos[0].diasFaltamUnidade, 30);
+  assert.equal(b1.compartimentos[1].bebidaPronta, true);
+
+  // Economia de Ação: Açougueiro nv. 14 + Buffet
+  const eco = app.calcEconomiaAcao(estado({ nivel: 14, arquetipo: 'acougueiro', caminho7: 'buffet' }));
+  assert.ok(eco.acao.some(t => /Ataque Extra/.test(t)));
+  assert.ok(eco.bonus.some(t => /Especial do Chef/.test(t)));
+  assert.ok(eco.livre.some(t => /Buffet/.test(t)));
+  assert.ok(eco.passivo.some(t => /18–20/.test(t)));
+  assert.ok(app.LIQUIDOS_PRESETS.length >= 8);
+});
+
+test('Talentos de Arquétipo: Extra (p. 211), Versátil (p. 211) e Duplo (p. 214)', () => {
+  // Nível 2 não tem nenhum arquétipo ativo
+  const h2 = app.habilidadesArquetipoAtivas(estado({ nivel: 2, arquetipo: 'mixologista' }));
+  assert.deepEqual([...h2.arquetipos], []);
+
+  // Arquétipo Extra (nv. 4+): Açougueiro nv. 6 pega Mixologista e Exótico como extras -> só nv. 3 de cada
+  const sExtra = estado({ nivel: 6, arquetipo: 'acougueiro', arquetiposExtras: ['mixologista', 'exotico'] });
+  const hExtra = app.habilidadesArquetipoAtivas(sExtra);
+  assert.equal(hExtra.tem('acougueiro', 3), true);
+  assert.equal(hExtra.tem('acougueiro', 6), true);
+  assert.equal(hExtra.tem('mixologista', 3), true);
+  assert.equal(hExtra.tem('mixologista', 6), false); // Extra só dá nv. 3
+  assert.equal(hExtra.tem('exotico', 3), true);
+  assert.equal(hExtra.tem('exotico', 6), false);
+  assert.deepEqual([...hExtra.arquetipos], ['acougueiro', 'exotico', 'mixologista']);
+
+  // Arquétipo Versátil (nv. 6+): Exótico nv. 14 troca Gororoba (nv. 14) por Mixologia/Bebidas Mágicas (nv. 10)
+  const sVers = estado({
+    nivel: 14,
+    arquetipo: 'exotico',
+    formato: 'bebida',
+    criaturaTipos: ['Dragão', 'Besta', 'Fada', 'Planta', 'Elemental', 'Gigante'],
+    arquetipoVersatil: { '6': '', '10': '', '14': 'mixologista:10' }
+  });
+  const hVers = app.habilidadesArquetipoAtivas(sVers);
+  assert.equal(hVers.tem('exotico', 14), false); // perdeu Gororoba
+  assert.equal(hVers.tem('exotico', 6), true);   // manteve Mestre das Combinações (+1)
+  assert.equal(hVers.tem('mixologista', 10), true); // ganhou Bebidas Mágicas
+  assert.equal(app.bonusExoticoTipos(sVers), 1); // só Mestre das Combinações (+1), não +3 de Gororoba
+  assert.equal(app.infoFormato(sVers).formato, 'bebida'); // Bebida Mágica liberada!
+
+  // Dádiva Épica: Arquétipo Duplo (nv. 19+): Mixologista pega Exótico completo
+  const sDuplo = estado({
+    nivel: 19,
+    arquetipo: 'mixologista',
+    arquetipoDuplo: 'exotico',
+    formato: 'refeicao',
+    criaturaTipos: ['Dragão', 'Besta', 'Fada', 'Planta', 'Elemental', 'Gigante'],
+    caosAtivo: true,
+    caosTemperoId: 'nectar_desejo'
+  });
+  const hDuplo = app.habilidadesArquetipoAtivas(sDuplo);
+  assert.equal(hDuplo.tem('mixologista', 14), true);
+  assert.equal(hDuplo.tem('exotico', 14), true);
+  assert.equal(app.bonusExoticoTipos(sDuplo), 3);
+  assert.equal(app.caosElegivel(sDuplo), true);
+  const ecoDuplo = app.calcEconomiaAcao(sDuplo);
+  assert.ok(ecoDuplo.passivo.some(t => /Sommelier/.test(t)));
+  assert.ok(ecoDuplo.passivo.some(t => /Mini Chef/.test(t)));
+});
+
+test('Catálogo de criaturas, Kit nv. 1 da Despensa, Defumador e Alimento Comum/Poção', () => {
+  // Todas as mutações sugeridas no catálogo de criaturas existem em MUTACOES_DB
+  assert.ok(app.CRIATURAS_SUGESTOES.length >= 15);
+  for (const cr of app.CRIATURAS_SUGESTOES) {
+    assert.ok(app.tamanhoById(cr.tamanho), `tamanho inválido em ${cr.id}`);
+    for (const s of cr.mutacoes) {
+      assert.ok(app.mutacaoById(s.id), `mutação sugerida inexistente: ${s.id}`);
+    }
+  }
+  assert.equal(app.DESPENSA_KIT_INICIAL.length, 3);
+
+  // Defumador (Hell's Kitchen nv. 10+ em Refeição Mágica)
+  assert.equal(app.defumadorElegivel(estado({ nivel: 9, arquetipo: 'hells_kitchen', formato: 'refeicao' })), false);
+  assert.equal(app.defumadorElegivel(estado({ nivel: 10, arquetipo: 'hells_kitchen', formato: 'refeicao' })), true);
+  assert.equal(app.defumadorElegivel(estado({ nivel: 10, arquetipo: 'hells_kitchen', formato: 'petisco' })), false);
+
+  // Alimento Comum / Poção (p. 32): aceita os 5 temperos gerais, avisa nos de prato mágico
+  const fComum = app.infoFormato(estado({ nivel: 5, formato: 'comum' }));
+  assert.equal(fComum.formato, 'comum');
+  assert.equal(fComum.semMutacoes, true);
+  assert.equal(fComum.contaLimiteAtivas, false);
+  assert.equal(app.avaliarTemperosFormato(estado({ nivel: 5, formato: 'comum', temperos: ['pimenta_ardida'] })).length, 0);
+  assert.equal(app.avaliarTemperosFormato(estado({ nivel: 5, formato: 'comum', temperos: ['essencia_mutagenica'] })).length, 1);
+});

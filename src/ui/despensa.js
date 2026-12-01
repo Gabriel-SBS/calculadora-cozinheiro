@@ -1,5 +1,7 @@
   var DESPENSA_KEY = 'cozinheiro-despensa-v1';
+  var RAMOS_ESTOQUE_KEY = 'cozinheiro-ramos-estoque-v1';
   var despensa = [];
+  var estoqueRamos = estoqueRamosVazio();
 
   var despTempWrap = document.getElementById('coz-desp-temp-wrap');
   var despQtdInput = document.getElementById('coz-desp-qtd');
@@ -13,12 +15,21 @@
   var despOrigemBtns = Array.prototype.slice.call(document.querySelectorAll('#coz-desp-origem-seg .seg-btn'));
   var despArtesaoSwitch = document.getElementById('coz-desp-artesao-switch');
   var despTempCard = document.getElementById('coz-desp-temp-card');
+  var despTempActions = document.getElementById('coz-desp-temp-actions');
+  var despDescontarBtn = document.getElementById('coz-desp-descontar-btn');
+  var despTempLockedEl = document.getElementById('coz-desp-temp-locked');
+  var despCalcTempBox = document.getElementById('coz-sec-calc-temp-box');
+  var ramosKitBtn = document.getElementById('coz-ramos-kit-btn');
+  var estoqueRamosGrid = document.getElementById('coz-estoque-ramos-grid');
 
   var despCriaturaInput = document.getElementById('coz-desp-criatura');
   var despTamSelect = document.getElementById('coz-desp-tam');
   var despTipoSelect = document.getElementById('coz-desp-tipo');
   var despNotasInput = document.getElementById('coz-desp-notas');
   var despAddBtn = document.getElementById('coz-desp-add-btn');
+  var despKitBtn = document.getElementById('coz-desp-kit-btn');
+  var despFiltroTipo = document.getElementById('coz-desp-filtro-tipo');
+  var despOcultarZero = document.getElementById('coz-desp-ocultar-zero');
   var despListEl = document.getElementById('coz-desp-list');
   var cozRamosGrid = document.getElementById('coz-ramos-grid');
 
@@ -28,7 +39,15 @@
     opt.value = tp;
     opt.textContent = tp;
     despTipoSelect.appendChild(opt);
+    if (despFiltroTipo) {
+      var optF = document.createElement('option');
+      optF.value = tp;
+      optF.textContent = tp;
+      despFiltroTipo.appendChild(optF);
+    }
   });
+  if (despFiltroTipo) despFiltroTipo.addEventListener('change', function () { renderDespensaLista(); });
+  if (despOcultarZero) despOcultarZero.addEventListener('change', function () { renderDespensaLista(); });
 
   despNectarSelects.forEach(function (sel, idx) {
     RAMOS_DB.forEach(function (r) {
@@ -131,7 +150,13 @@
       despListEl.appendChild(empty);
       return;
     }
+    var filtroTipo = despFiltroTipo ? despFiltroTipo.value : '';
+    var ocultarZero = !!(despOcultarZero && despOcultarZero.checked);
+    var visiveis = 0;
     despensa.forEach(function (it, idx) {
+      if (filtroTipo && it.tipo !== filtroTipo) return;
+      if (ocultarZero && it.porcoes != null && it.porcoes <= 0) return;
+      visiveis++;
       var card = document.createElement('div');
       card.className = 'coz-sel-card';
       var head = document.createElement('div');
@@ -160,6 +185,7 @@
       usarBtn.addEventListener('click', function () {
         state.criaturaNome = it.nome;
         state.criaturaTamanho = it.tamanho;
+        state.despensaOrigemId = it.id || '';
         if (it.tipo && state.criaturaTipos.indexOf(it.tipo) === -1) {
           state.criaturaTipos = [it.tipo];
         }
@@ -228,14 +254,25 @@
       head.appendChild(actions);
       card.appendChild(head);
 
-      if (it.notas) {
-        var desc = document.createElement('p');
-        desc.className = 'coz-sel-desc';
-        desc.textContent = it.notas;
-        card.appendChild(desc);
-      }
+      var notaIn = document.createElement('input');
+      notaIn.type = 'text';
+      notaIn.className = 'coz-mut-detalhe';
+      notaIn.placeholder = 'Anotar características, resistências ou vulnerabilidades...';
+      notaIn.value = it.notas || '';
+      notaIn.setAttribute('aria-label', 'Notas de ' + it.nome);
+      notaIn.addEventListener('input', function () {
+        despensa[idx].notas = notaIn.value;
+        saveDespensa();
+      });
+      card.appendChild(notaIn);
       despListEl.appendChild(card);
     });
+    if (!visiveis) {
+      var none = document.createElement('p');
+      none.className = 'mao-obra-note';
+      none.textContent = 'Nenhuma criatura encontrada com os filtros atuais.';
+      despListEl.appendChild(none);
+    }
   }
 
   function syncDespPresets() {
@@ -249,6 +286,26 @@
 
   function updateDespensa() {
     syncDespPresets();
+    var isProg = state.modoProgressao !== false;
+    var progAtual = progressoNivel(state.nivel, state.iniciado);
+    var tempBloqueado = isProg && progAtual.maxTemperos === 0;
+    if (despTempLockedEl) despTempLockedEl.hidden = !tempBloqueado;
+    if (despCalcTempBox) despCalcTempBox.hidden = tempBloqueado;
+    if (tempBloqueado) {
+      resultLabel.textContent = 'Temperos Metamágicos';
+      resultEl.textContent = 'Nv. 2+';
+      cbLabel.textContent = 'Temperos';
+      cbValue.textContent = 'Nv. 2+';
+      kpiTimeLabelEl.textContent = 'Modo';
+      resultTimeEl.textContent = 'Progressão';
+      resultTimeSubEl.textContent = '· libera no 2º nível';
+      cbTime.textContent = 'Libera no 2º nível';
+      resultPropsEl.innerHTML = '';
+      resultPropsEl.hidden = true;
+      breakdownEl.innerHTML = '';
+      breakdownEl.appendChild(bRow('Temperos Metamágicos', 'Disponível no 2º nível (p. 32)'));
+      return;
+    }
     var c = calcTempero(state.tempId, {
       qtd: state.tempQtd || 1,
       origem: state.tempOrigem || 'comprar-ramos',
@@ -263,6 +320,7 @@
     }
 
     despTempCard.innerHTML = '';
+    if (despTempActions) despTempActions.hidden = !c;
     if (!c) {
       resultLabel.textContent = 'Custo dos temperos';
       resultEl.textContent = '0 PO';
@@ -389,3 +447,140 @@
     renderDespensaLista();
     showToast('Adicionado à despensa: ' + nome);
   });
+
+  if (despKitBtn && typeof DESPENSA_KIT_INICIAL !== 'undefined') {
+    despKitBtn.addEventListener('click', function () {
+      var prev = despensa.slice();
+      var baseId = Date.now().toString(36);
+      DESPENSA_KIT_INICIAL.forEach(function (item, i) {
+        despensa.push(Object.assign({ id: baseId + '-k' + i }, item));
+      });
+      saveDespensa();
+      renderDespensaLista();
+      showToast('Kit inicial de carnes nv. 1 adicionado (3 refeições · p. 29).', 'Desfazer', function () {
+        despensa = prev;
+        saveDespensa();
+        renderDespensaLista();
+      });
+    });
+  }
+
+  // Estoque pessoal dos 8 Ramos (p. 29 e 148)
+  function loadEstoqueRamos() {
+    var base = estoqueRamosVazio();
+    try {
+      var raw = localStorage.getItem(RAMOS_ESTOQUE_KEY);
+      if (!raw) return base;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return base;
+      Object.keys(base).forEach(function (k) {
+        base[k] = Math.max(0, Math.floor(num(parsed[k], 0)));
+      });
+    } catch (e) {}
+    return base;
+  }
+
+  function saveEstoqueRamos() {
+    try { localStorage.setItem(RAMOS_ESTOQUE_KEY, JSON.stringify(estoqueRamos)); } catch (e) {}
+  }
+
+  function renderEstoqueRamos() {
+    if (!estoqueRamosGrid) return;
+    estoqueRamosGrid.innerHTML = '';
+    RAMOS_DB.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'coz-estoque-row';
+
+      var nm = document.createElement('span');
+      nm.className = 'coz-estoque-name';
+      var dot = document.createElement('span');
+      dot.className = 'ramo-dot ramo-' + r.id;
+      nm.appendChild(dot);
+      nm.appendChild(document.createTextNode(r.nome));
+
+      var ctrl = document.createElement('span');
+      ctrl.className = 'li-qty';
+      var cur = estoqueRamos[r.id] || 0;
+      var minus = document.createElement('button');
+      minus.type = 'button';
+      minus.className = 'li-qty-btn';
+      minus.textContent = '−';
+      minus.disabled = cur <= 0;
+      minus.setAttribute('aria-label', 'Remover 1 ramo ' + r.nome);
+      minus.addEventListener('click', function () {
+        if ((estoqueRamos[r.id] || 0) > 0) {
+          estoqueRamos[r.id]--;
+          saveEstoqueRamos();
+          renderEstoqueRamos();
+        }
+      });
+      var val = document.createElement('span');
+      val.className = 'li-qty-val';
+      val.textContent = String(cur);
+      var plus = document.createElement('button');
+      plus.type = 'button';
+      plus.className = 'li-qty-btn';
+      plus.textContent = '+';
+      plus.setAttribute('aria-label', 'Adicionar 1 ramo ' + r.nome);
+      plus.addEventListener('click', function () {
+        estoqueRamos[r.id] = (estoqueRamos[r.id] || 0) + 1;
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+      });
+      ctrl.appendChild(minus);
+      ctrl.appendChild(val);
+      ctrl.appendChild(plus);
+
+      row.appendChild(nm);
+      row.appendChild(ctrl);
+      estoqueRamosGrid.appendChild(row);
+    });
+  }
+
+  if (ramosKitBtn) {
+    ramosKitBtn.addEventListener('click', function () {
+      var prev = Object.assign({}, estoqueRamos);
+      Object.keys(RAMOS_KIT_INICIAL).forEach(function (id) {
+        estoqueRamos[id] = (estoqueRamos[id] || 0) + RAMOS_KIT_INICIAL[id];
+      });
+      saveEstoqueRamos();
+      renderEstoqueRamos();
+      showToast('Kit inicial somado (+2 Amarelo, +2 Verde, +2 Laranja, +2 Roxo).', 'Desfazer', function () {
+        estoqueRamos = prev;
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+      });
+    });
+  }
+
+  if (despDescontarBtn) {
+    despDescontarBtn.addEventListener('click', function () {
+      var c = calcTempero(state.tempId, {
+        qtd: state.tempQtd || 1,
+        origem: state.tempOrigem || 'comprar-ramos',
+        artesao: state.tempArtesao !== false,
+        nectarRamos: state.tempNectarRamos
+      });
+      if (!c) return;
+      var req = {};
+      c.ramos.forEach(function (rm) { req[rm.id] = (req[rm.id] || 0) + rm.qtd * c.qtd; });
+      var prev = Object.assign({}, estoqueRamos);
+      var res = descontarRamosEstoque(estoqueRamos, req);
+      if (!res.ok) {
+        var faltas = res.faltando.map(function (f) {
+          var r = RAMOS_MAP[f.id];
+          return f.falta + '× ' + (r ? r.nome : f.id);
+        }).join(', ');
+        showToast('Faltam ramos no estoque: ' + faltas);
+        return;
+      }
+      estoqueRamos = res.novoEstoque;
+      saveEstoqueRamos();
+      renderEstoqueRamos();
+      showToast('Ramos descontados para ' + c.qtd + '× ' + c.tempero.nome + '.', 'Desfazer', function () {
+        estoqueRamos = prev;
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+      });
+    });
+  }

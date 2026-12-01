@@ -4,6 +4,7 @@
   var listaSection = document.getElementById('lista-section');
   var listaItemsEl = document.getElementById('lista-items');
   var listaTotalEl = document.getElementById('lista-total');
+  var listaAtivasBadge = document.getElementById('lista-ativas-badge');
   var addListaBtn = document.getElementById('add-lista-btn');
   var listaCopyBtn = document.getElementById('lista-copy-btn');
   var listaShareBtn = document.getElementById('lista-share-btn');
@@ -27,20 +28,35 @@
     var nome = calc.formatoInfo.nome + (state.criaturaNome ? ' de ' + state.criaturaNome : '');
     var muts = (state.mutacoes || []).map(function (x) {
       var m = x.id ? mutacaoById(x.id) : null;
-      return m ? m.nome : (x.customNome || 'Personalizada');
+      var base = m ? m.nome : (x.customNome || 'Personalizada');
+      return x.detalhe && x.detalhe.trim() ? base + ' (' + x.detalhe.trim() + ')' : base;
     });
     var temps = calc.custoTemperos.itens.map(function (ct) { return ct.tempero.nome; });
+    if (calc.caosTempero) temps.push(calc.caosTempero.nome + ' [Caos]');
+    var partes = [muts.length ? 'Mutações: ' + muts.join(', ') : 'Sem mutações'];
+    if (temps.length) partes.push('Temperos: ' + temps.join(', '));
+    if (calc.buffetInfo && calc.buffetInfo.ativoNoFormato && calc.buffetInfo.infusao) {
+      partes.push((calc.buffetInfo.caminho === 'debuffet' ? 'Debuffet: ' : 'Buffet: ') + calc.buffetInfo.infusao);
+    }
     return {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       nome: nome,
+      formato: calc.formatoInfo.formato,
+      contaAtiva: !!calc.formatoInfo.contaLimiteAtivas,
       cd: calc.cd,
       valor: calc.custoTemperos.final,
       rende: calc.formatoInfo.quantidade,
-      detalhes: (muts.length ? 'Mutações: ' + muts.join(', ') : 'Sem mutações') + (temps.length ? ' · Temperos: ' + temps.join(', ') : ''),
+      detalhes: partes.join(' · '),
       qtd: 1,
       feito: false,
       snapshot: JSON.parse(JSON.stringify(state))
     };
+  }
+
+  function itemContaAtiva(it) {
+    if (typeof it.contaAtiva === 'boolean') return it.contaAtiva;
+    if (it.formato) return it.formato !== 'petisco';
+    return !/^Petiscos/i.test(it.nome || '');
   }
 
   function renderCardapio() {
@@ -48,12 +64,17 @@
     if (!cardapio.length) return;
     listaItemsEl.innerHTML = '';
 
-    var totalPo = 0, pendPo = 0, feitos = 0;
+    var totalPo = 0, pendPo = 0, feitos = 0, ativas = 0;
+    var progAtual = progressoNivel(state ? state.nivel : 1, state ? state.iniciado : false);
     cardapio.forEach(function (it, idx) {
       var q = it.qtd || 1;
       var sub = (it.valor || 0) * q;
       totalPo += sub;
-      if (it.feito) feitos++; else pendPo += sub;
+      if (it.feito) feitos++;
+      else {
+        pendPo += sub;
+        if (itemContaAtiva(it)) ativas += q;
+      }
 
       var li = document.createElement('li');
       li.className = 'lista-item' + (it.feito ? ' is-done' : '');
@@ -86,6 +107,72 @@
           showToast('Prato carregado: ' + it.nome);
         });
         top.appendChild(openBtn);
+      }
+      var isRefeicaoAtiva = !it.feito && (it.formato === 'refeicao' || (!it.formato && /^Refeição/i.test(it.nome || '')));
+      if (isRefeicaoAtiva) {
+        var fracBtn = document.createElement('button');
+        fracBtn.type = 'button';
+        fracBtn.className = 'btn-ghost li-open-btn';
+        fracBtn.textContent = 'Fracionar em petiscos';
+        fracBtn.title = 'Transforma esta Refeição Mágica em Petiscos e libera 1 espaço de refeição ativa (p. 31)';
+        fracBtn.addEventListener('click', function () {
+          var prevItem = JSON.parse(JSON.stringify(cardapio[idx]));
+          var snap = it.snapshot || state;
+          var pInfo = progressoNivel(snap.nivel || state.nivel, snap.iniciado);
+          var tempsSnap = Array.isArray(snap.temperos) ? snap.temperos : [];
+          var temFart = tempsSnap.indexOf('tempero_fartura') !== -1 || (snap.caosAtivo && snap.caosTemperoId === 'tempero_fartura');
+          var dados = pInfo.dadosPetiscos + (temFart ? 1 : 0);
+          cardapio[idx].formato = 'petisco';
+          cardapio[idx].contaAtiva = false;
+          cardapio[idx].nome = (cardapio[idx].nome || '').replace(/^Refeição Mágica/i, 'Petiscos Mágicos');
+          cardapio[idx].rende = dados + 'd4 petiscos (validade 24h)';
+          cardapio[idx].petiscosRestantes = dados * 2;
+          if (cardapio[idx].snapshot) cardapio[idx].snapshot.formato = 'petisco';
+          saveCardapio();
+          renderCardapio();
+          showToast('Fracionada em ' + dados + 'd4 petiscos (ajuste o total rolado na mesa; 1 espaço liberado).', 'Desfazer', function () {
+            cardapio[idx] = prevItem;
+            saveCardapio();
+            renderCardapio();
+          });
+        });
+        top.appendChild(fracBtn);
+      }
+      var isPetiscoItem = !it.feito && (it.formato === 'petisco' || /^Petiscos/i.test(it.nome || ''));
+      if (isPetiscoItem) {
+        var ammoWrap = document.createElement('span');
+        ammoWrap.className = 'coz-petisco-ammo';
+        ammoWrap.title = 'Petiscos restantes (digite o total rolado na mesa e clique − ao usar)';
+        var aMinus = document.createElement('button');
+        aMinus.type = 'button';
+        aMinus.className = 'li-qty-btn';
+        aMinus.textContent = '−';
+        aMinus.setAttribute('aria-label', 'Usar 1 petisco');
+        var aIn = document.createElement('input');
+        aIn.type = 'number';
+        aIn.min = '0';
+        aIn.step = '1';
+        aIn.placeholder = 'qtd';
+        aIn.value = it.petiscosRestantes != null ? String(it.petiscosRestantes) : '';
+        aIn.setAttribute('aria-label', 'Petiscos restantes');
+        aMinus.addEventListener('click', function () {
+          var cur = Math.max(0, Math.floor(num(cardapio[idx].petiscosRestantes, 1)));
+          cardapio[idx].petiscosRestantes = Math.max(0, cur - 1);
+          if (cardapio[idx].petiscosRestantes === 0) cardapio[idx].feito = true;
+          saveCardapio();
+          renderCardapio();
+        });
+        aIn.addEventListener('change', function () {
+          var v = Math.max(0, Math.floor(num(aIn.value, 0)));
+          cardapio[idx].petiscosRestantes = v;
+          saveCardapio();
+        });
+        var aLbl = document.createElement('span');
+        aLbl.textContent = 'un.';
+        ammoWrap.appendChild(aMinus);
+        ammoWrap.appendChild(aIn);
+        ammoWrap.appendChild(aLbl);
+        top.appendChild(ammoWrap);
       }
       var subEl = document.createElement('div');
       subEl.className = 'li-sub';
@@ -149,6 +236,11 @@
       listaItemsEl.appendChild(li);
     });
 
+    if (listaAtivasBadge) {
+      listaAtivasBadge.textContent = 'Ativas: ' + ativas + ' / ' + progAtual.bp + ' (limite BP)';
+      listaAtivasBadge.classList.toggle('is-over', ativas > progAtual.bp);
+    }
+
     listaClearDoneBtn.hidden = feitos === 0;
     listaTotalEl.innerHTML = '';
     var tLbl = document.createElement('span');
@@ -172,7 +264,27 @@
     renderCardapio();
     addListaBtn.classList.add('is-confirmed');
     setTimeout(function () { addListaBtn.classList.remove('is-confirmed'); }, 900);
-    showToast('Prato adicionado ao cardápio da sessão.');
+    var origemDesp = null;
+    if (state.despensaOrigemId && Array.isArray(despensa)) {
+      for (var i = 0; i < despensa.length; i++) {
+        if (despensa[i].id === state.despensaOrigemId && despensa[i].porcoes != null && despensa[i].porcoes > 0) {
+          origemDesp = despensa[i];
+          break;
+        }
+      }
+    }
+    if (origemDesp) {
+      showToast('Prato adicionado. Descontar 1 porção de ' + origemDesp.nome + '?', '−1 porção', function () {
+        if (origemDesp.porcoes > 0) {
+          origemDesp.porcoes--;
+          saveDespensa();
+          renderDespensaLista();
+          showToast(origemDesp.nome + ': restam ' + origemDesp.porcoes + ' porção(ões) na despensa.');
+        }
+      }, 7000);
+    } else {
+      showToast('Prato adicionado ao cardápio da sessão.');
+    }
   });
 
   listaCopyBtn.addEventListener('click', function () {

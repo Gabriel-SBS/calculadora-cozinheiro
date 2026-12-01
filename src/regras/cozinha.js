@@ -47,38 +47,169 @@
     };
   }
 
-  // CD de Degustação = 8 + BP + mod. CON (+1 com Néctar do Desejo, p. 30 e 32)
-  function cdDegustacao(s) {
-    var prog = progressoNivel(s.nivel, s.iniciado);
-    var con = Math.floor(num(s.modCon, 0));
-    var temps = Array.isArray(s.temperos) ? s.temperos : [];
-    var bonusNectar = prog.maxTemperos > 0 && temps.indexOf('nectar_desejo') !== -1 ? 1 : 0;
-    return 8 + prog.bp + con + bonusNectar;
+  var MARCOS_ARQUETIPO = [3, 6, 10, 14];
+
+  // Resolve quais habilidades de arquétipo o personagem realmente possui,
+  // combinando arquétipo principal + Arquétipo Extra (p. 211) + Arquétipo Versátil (p. 211) + Arquétipo Duplo (p. 214)
+  function habilidadesArquetipoAtivas(s) {
+    var mapa = {};
+    var trocados = {};
+    var origens = {};
+    var nv = clampNivel(s && s.nivel);
+    if (!s || s.iniciado || nv < 3) {
+      return {
+        mapa: mapa,
+        trocados: trocados,
+        origens: origens,
+        arquetipos: [],
+        tem: function () { return false; },
+        temAlguma: function () { return false; }
+      };
+    }
+
+    var principal = s.arquetipo && arquetipoById(s.arquetipo) ? s.arquetipo : '';
+    if (principal) {
+      MARCOS_ARQUETIPO.forEach(function (m) {
+        if (nv >= m) {
+          mapa[principal + ':' + m] = true;
+          origens[principal + ':' + m] = 'principal';
+        }
+      });
+    }
+
+    // Arquétipo Versátil (nv. 6+, p. 211): troca 1 habilidade de nv. 6, 10 ou 14 por uma de nível inferior de outro arquétipo
+    if (principal && nv >= 6 && s.arquetipoVersatil && typeof s.arquetipoVersatil === 'object') {
+      [6, 10, 14].forEach(function (marco) {
+        if (nv < marco) return;
+        var val = String(s.arquetipoVersatil[String(marco)] || '');
+        if (!val) return;
+        var parts = val.split(':');
+        var outroId = parts[0];
+        var outroNv = Number(parts[1]);
+        if (!outroId || outroId === principal || !arquetipoById(outroId)) return;
+        if (MARCOS_ARQUETIPO.indexOf(outroNv) === -1 || outroNv >= marco) return;
+        delete mapa[principal + ':' + marco];
+        trocados[principal + ':' + marco] = val;
+        mapa[outroId + ':' + outroNv] = true;
+        if (!origens[outroId + ':' + outroNv]) origens[outroId + ':' + outroNv] = 'versatil';
+      });
+    }
+
+    // Arquétipo Extra (nv. 4+, repetível, p. 211): libera a habilidade de nv. 3 de outro(s) arquétipo(s)
+    if (nv >= 4 && Array.isArray(s.arquetiposExtras)) {
+      s.arquetiposExtras.forEach(function (ex) {
+        if (ex && ex !== principal && arquetipoById(ex)) {
+          mapa[ex + ':3'] = true;
+          if (!origens[ex + ':3']) origens[ex + ':3'] = 'extra';
+        }
+      });
+    }
+
+    // Dádiva Épica: Arquétipo Duplo (nv. 19+, p. 214): adquire todas as habilidades de um segundo arquétipo
+    if (nv >= 19 && s.arquetipoDuplo && s.arquetipoDuplo !== principal && arquetipoById(s.arquetipoDuplo)) {
+      MARCOS_ARQUETIPO.forEach(function (m) {
+        mapa[s.arquetipoDuplo + ':' + m] = true;
+        if (!origens[s.arquetipoDuplo + ':' + m]) origens[s.arquetipoDuplo + ':' + m] = 'duplo';
+      });
+    }
+
+    var arquetipos = [];
+    function hasAny(id) {
+      return MARCOS_ARQUETIPO.some(function (m) { return !!mapa[id + ':' + m]; });
+    }
+    if (principal && hasAny(principal)) arquetipos.push(principal);
+    ARQUETIPOS_DB.forEach(function (a) {
+      if (a.id !== principal && hasAny(a.id)) arquetipos.push(a.id);
+    });
+
+    return {
+      mapa: mapa,
+      trocados: trocados,
+      origens: origens,
+      arquetipos: arquetipos,
+      tem: function (arqId, marco) { return !!mapa[arqId + ':' + marco]; },
+      temAlguma: function (arqId) { return arquetipos.indexOf(arqId) !== -1; }
+    };
   }
 
-  // Bônus de mutações Fracas/Médias do Exótico (Mestre das Combinações nv. 6 e Gororoba nv. 14, p. 36)
-  // As faixas não somam entre si: vale a maior.
-  function bonusExoticoTipos(s) {
-    if (s.iniciado || s.arquetipo !== 'exotico') return 0;
-    var nv = clampNivel(s.nivel);
-    if (nv < 6) return 0;
-    var tipos = Array.isArray(s.criaturaTipos) ? s.criaturaTipos : [];
+  function contarTiposUnicos(criaturaTipos) {
+    var tipos = Array.isArray(criaturaTipos) ? criaturaTipos : [];
     var unicos = {};
     var qtd = 0;
     tipos.forEach(function (t) {
       var k = normalizeSearch(t);
       if (k && !unicos[k]) { unicos[k] = 1; qtd++; }
     });
-    if (nv >= 14 && qtd >= 6) return 3;
-    if (nv >= 14 && qtd >= 4) return 2;
-    if (qtd >= 2) return 1;
+    return qtd;
+  }
+
+  // Defumador (Hell's Kitchen nv. 10+, Refeição Mágica de carne de corruptor, p. 38)
+  function defumadorElegivel(s) {
+    var hab = habilidadesArquetipoAtivas(s);
+    if (!hab.tem('hells_kitchen', 10)) return false;
+    return (s.formato || 'refeicao') === 'refeicao';
+  }
+
+  // Cozinha do Caos (Exótico nv. 10+, Refeição Mágica com 2+ criaturas, p. 36)
+  function caosElegivel(s) {
+    var hab = habilidadesArquetipoAtivas(s);
+    if (!hab.tem('exotico', 10)) return false;
+    if ((s.formato || 'refeicao') !== 'refeicao') return false;
+    return contarTiposUnicos(s.criaturaTipos) >= 2;
+  }
+
+  // Lista efetiva de temperos (pagos + tempero gratuito da Cozinha do Caos)
+  function temperosEfetivos(s) {
+    var prog = progressoNivel(s.nivel, s.iniciado);
+    var pagos = prog.maxTemperos > 0 && Array.isArray(s.temperos) ? s.temperos.slice(0, prog.maxTemperos) : [];
+    var lista = pagos.slice();
+    if (caosElegivel(s) && s.caosAtivo && s.caosTemperoId && temperoById(s.caosTemperoId)) {
+      if (lista.indexOf(s.caosTemperoId) === -1) lista.push(s.caosTemperoId);
+    }
+    return lista;
+  }
+
+  // CD de Degustação = 8 + BP + mod. CON (+1 com Néctar do Desejo, p. 30 e 32)
+  function cdDegustacao(s) {
+    var prog = progressoNivel(s.nivel, s.iniciado);
+    var con = Math.floor(num(s.modCon, 0));
+    var temps = temperosEfetivos(s);
+    var bonusNectar = temps.indexOf('nectar_desejo') !== -1 ? 1 : 0;
+    return 8 + prog.bp + con + bonusNectar;
+  }
+
+  // Iniciado em Magia (nv. 1, p. 30): 3 truques + 1 magia de 1º nível (INT ou SAB)
+  function calcIniciadoMagia(s) {
+    if (s.iniciado) return null;
+    var prog = progressoNivel(s.nivel, false);
+    var atrib = s.magiaAtrib === 'sab' ? 'SAB' : 'INT';
+    var mod = Math.floor(num(s.magiaMod, 0));
+    return {
+      atributo: atrib,
+      mod: mod,
+      cd: 8 + prog.bp + mod,
+      ataque: prog.bp + mod
+    };
+  }
+
+  // Bônus de mutações Fracas/Médias do Exótico (Mestre das Combinações nv. 6 e Gororoba nv. 14, p. 36)
+  // As faixas não somam entre si: vale a maior.
+  function bonusExoticoTipos(s) {
+    var hab = habilidadesArquetipoAtivas(s);
+    var temMestre = hab.tem('exotico', 6);
+    var temGororoba = hab.tem('exotico', 14);
+    if (!temMestre && !temGororoba) return 0;
+    var qtd = contarTiposUnicos(s.criaturaTipos);
+    if (temGororoba && qtd >= 6) return 3;
+    if (temGororoba && qtd >= 4) return 2;
+    if ((temMestre || temGororoba) && qtd >= 2) return 1;
     return 0;
   }
 
   // Limites de mutações no prato (seção 1.3 do plano; p. 30, 34 e 36)
   function limitesMutacoes(s) {
     var prog = progressoNivel(s.nivel, s.iniciado);
-    var temps = prog.maxTemperos > 0 && Array.isArray(s.temperos) ? s.temperos : [];
+    var temps = temperosEfetivos(s);
     var temMutagenica = temps.indexOf('essencia_mutagenica') !== -1;
     var temFermento = temps.indexOf('fermento_arcanogastrico') !== -1;
     var bonusExotico = bonusExoticoTipos(s);
@@ -169,15 +300,52 @@
     };
   }
 
-  // Regras do formato escolhido (seções 1.4 e 1.5)
+  // Avisa quando um tempero escolhido não combina com o formato do prato (p. 32–33)
+  function avaliarTemperosFormato(s) {
+    var formato = s.formato || 'refeicao';
+    var hab = habilidadesArquetipoAtivas(s);
+    var podeBebida = hab.tem('mixologista', 10);
+    if (formato === 'bebida' && !podeBebida) formato = 'refeicao';
+    var temps = temperosEfetivos(s);
+    var avisos = [];
+    temps.forEach(function (id) {
+      var t = temperoById(id);
+      if (!t) return;
+      if (formato === 'comum' && t.escopo !== 'qualquer') {
+        avisos.push(t.nome + ' exige Refeição ou Petisco Mágico; em alimento comum/poção valem apenas os 5 temperos gerais (p. 32–33).');
+      } else if (t.escopo === 'petisco' && formato !== 'petisco') {
+        avisos.push(t.nome + ' só funciona em Petiscos Mágicos (p. 33).');
+      } else if (t.escopo === 'refeicao' && formato !== 'refeicao') {
+        avisos.push(t.nome + ' só ativa ao fracionar uma Refeição Mágica em petiscos (p. 33).');
+      }
+    });
+    return avisos;
+  }
+
+  // Regras do formato escolhido (seções 1.4 e 1.5; p. 30–33 e 38)
   function infoFormato(s) {
     var prog = progressoNivel(s.nivel, s.iniciado);
-    var temps = prog.maxTemperos > 0 && Array.isArray(s.temperos) ? s.temperos : [];
+    var hab = habilidadesArquetipoAtivas(s);
+    var temps = temperosEfetivos(s);
     var temPersistente = temps.indexOf('condimento_persistente') !== -1;
     var temFartura = temps.indexOf('tempero_fartura') !== -1;
     var temAero = temps.indexOf('condimento_aerodinamico') !== -1;
-    var podeBebida = !s.iniciado && s.arquetipo === 'mixologista' && prog.nivel >= 10;
+    var podeBebida = hab.tem('mixologista', 10);
     var formato = s.formato === 'bebida' && !podeBebida ? 'refeicao' : (s.formato || 'refeicao');
+
+    if (formato === 'comum') {
+      return {
+        formato: 'comum',
+        nome: 'Alimento Comum / Poção',
+        consumo: 'Conforme o item (trata como refeição para o tempero)',
+        quantidade: '1 alimento, bebida ou poção',
+        contaLimiteAtivas: false,
+        alcance: null,
+        validade: 'Conforme o item',
+        duracao: 'Apenas efeito dos temperos gerais (p. 32–33)',
+        semMutacoes: true
+      };
+    }
 
     if (formato === 'petisco') {
       var dados = prog.dadosPetiscos + (temFartura ? 1 : 0);
@@ -206,7 +374,7 @@
         alcance: null,
         validade: 'Enquanto mágica',
         duracao: temPersistente ? 'Dobrada (+1 uso em efeitos com usos)' : 'Benéfica 1h · Maléfica até 10 min · Forte até fim da próxima rodada',
-        sommelier: prog.nivel >= 14
+        sommelier: hab.tem('mixologista', 14)
       };
     }
 
@@ -238,6 +406,17 @@
       artesao: s.artesao !== false,
       nectarRamos: s.nectarRamos
     });
+    var elegivelCaos = caosElegivel(s);
+    var caosTempero = (elegivelCaos && s.caosAtivo && s.caosTemperoId) ? temperoById(s.caosTemperoId) : null;
+    var elegivelDefumador = defumadorElegivel(s);
+    var defumadorAtivo = !!(elegivelDefumador && s.defumadorAtivo);
+    var temperosAvisos = avaliarTemperosFormato(s);
+    var iniciadoMagia = calcIniciadoMagia(s);
+    var buffetInfo = prog.buffetDebuffet ? {
+      caminho: s.caminho7 === 'debuffet' ? 'debuffet' : 'buffet',
+      infusao: (s.buffetInfusao || '').trim(),
+      ativoNoFormato: formatoInfo.formato === 'petisco'
+    } : null;
 
     return {
       prog: prog,
@@ -248,6 +427,65 @@
       escalas: escalas,
       formatoInfo: formatoInfo,
       tamanho: tam,
-      custoTemperos: custoTemperos
+      custoTemperos: custoTemperos,
+      caosElegivel: elegivelCaos,
+      caosTempero: caosTempero,
+      defumadorElegivel: elegivelDefumador,
+      defumadorAtivo: defumadorAtivo,
+      temperosAvisos: temperosAvisos,
+      iniciadoMagia: iniciadoMagia,
+      buffetInfo: buffetInfo
     };
+  }
+
+  // Resumo de Economia de Ação em combate pelo nível e arquétipo (p. 29–39)
+  function calcEconomiaAcao(s) {
+    var prog = progressoNivel(s.nivel, s.iniciado);
+    var hab = habilidadesArquetipoAtivas(s);
+    var nv = prog.nivel;
+    var acao = [
+      'Transformar comida em Refeição Mágica ou criar Petiscos Mágicos (1,5 m)'
+    ];
+    if (!s.iniciado && nv >= 5) {
+      acao.push('Ataque Extra: 2 ataques por ação de Ataque (arremesso de petisco: ' + (prog.garcom ? '2 por ataque · Garçom' : '1 por ataque') + ')');
+    } else {
+      acao.push('Arremessar ' + (prog.garcom ? '2 petiscos' : '1 petisco') + ' (9 m · 18 m com Aerodinâmico; crítico = falha automática no TR)');
+    }
+    if (prog.maxTemperos > 0) acao.push('Preparar 1 Tempero Metamágico (Kit de Herbalismo)');
+    if (prog.fastFood) acao.push('Fast Food: consumir Refeição Mágica em 1 ação (em vez de 1 min)');
+
+    var bonus = [
+      'Consumir 1 Petisco Mágico'
+    ];
+    if (prog.especialDoChef) {
+      bonus.push('Especial do Chef: comer ou arremessar ' + (prog.garcom ? '2 petiscos (Garçom)' : '1 petisco'));
+    }
+    if (prog.maxTemperos > 0) bonus.push('Aplicar 1 Tempero Metamágico em um prato ou petisco');
+    if (hab.tem('mixologista', 3)) {
+      bonus.push('Barril Arcano: abrir tampa, manifestar torneira ou esvaziar compartimento');
+    }
+    if (hab.tem('mixologista', 10)) {
+      bonus.push('Consumir 1 Bebida Mágica');
+    }
+
+    var livre = [];
+    if (prog.buffetDebuffet) {
+      var cam = s.caminho7 === 'debuffet' ? 'Debuffet (poção maléfica ou veneno)' : 'Buffet (poção benéfica)';
+      livre.push('1×/rodada: infundir 1 petisco com ' + cam);
+    }
+    livre.push('Aliado voluntário abocanha petisco arremessado como ação livre');
+
+    var passivo = [];
+    if (hab.tem('acougueiro', 3)) {
+      passivo.push('Crítico natural ' + (hab.tem('acougueiro', 10) ? '18–20' : '19–20') + ' · ao acertar crítico corpo a corpo, arremessa 1 petisco como parte da ação');
+    }
+    if (hab.tem('acougueiro', 6)) passivo.push('Conhecimento da Carne: crítico revela 1 resistência/imunidade/vulnerabilidade');
+    if (hab.tem('acougueiro', 10)) passivo.push('Esquentar Metal (3×/DL) e resistência a fogo');
+    if (hab.tem('acougueiro', 14)) passivo.push('Arranca Pedaço: crítico com Esquentar Metal gera petisco ou refeição pronta');
+    if (hab.tem('hells_kitchen', 6)) passivo.push('Churrasco: resistência a fogo e +' + prog.bp + ' de dano de fogo em ataques');
+    if (hab.tem('hells_kitchen', 14)) passivo.push('Cozinha de Mefistófeles (1×/DC): 10d10 psíquico ao acertar ataque');
+    if (hab.tem('mixologista', 14)) passivo.push('Sommelier: alvo pode ter 1 Refeição/Petisco e 1 Bebida Mágica seus ao mesmo tempo');
+    if (hab.tem('exotico', 3)) passivo.push('Mini Chef age logo após seu turno e pode cozinhar usando sua CD e limite compartilhado');
+
+    return { acao: acao, bonus: bonus, livre: livre, passivo: passivo };
   }

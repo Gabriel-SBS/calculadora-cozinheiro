@@ -10,9 +10,9 @@ Ferramenta web offline para a classe **O Cozinheiro** do *Guia de Xyleff Sualky 
 
 ---
 
-## 0. Andamento (atualizado em 27/11/2026)
+## 0. Andamento (atualizado em 01/12/2026)
 
-O código do Cozinheiro ainda não começou. Até aqui o trabalho foi revisar este plano e preparar a calculadora do Forjador para emprestar o núcleo dela. Esta é a ordem do que já foi feito.
+Todas as etapas do plano foram concluídas e publicadas no GitHub Pages (`index.html` único gerado pelo `build.py`), junto com uma segunda rodada de melhorias de mesa (Cardápio com limite de refeições ativas e fracionamento em petiscos, Buffet/Debuffet no prato, avisos de compatibilidade de temperos, Cozinha do Caos a 0 PO, detalhe por mutação, Iniciado em Magia, estoque dos 8 ramos, downtime no Barril e Condensado Arcano, ficha completa do Mini Chef vinculada ao prato e controle de usos por descanso nos arquétipos — sem rolagens automáticas de dados). O registro abaixo fica mantido como histórico do que foi feito antes do início do código.
 
 ### Revisão do plano contra o Guia completo
 

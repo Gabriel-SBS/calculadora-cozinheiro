@@ -8,9 +8,12 @@
       precoMoeda: 'po',
       volumeUnidade: '',
       litros: 0,
+      poAcumulado: 0,
       poDia: '',
       poDiaMoeda: 'po',
-      barato: false
+      barato: false,
+      bebidaMagica: false,
+      diasBebida: 0
     };
   }
 
@@ -20,13 +23,24 @@
     nivel: 1,
     modCon: 2,
     arquetipo: '',
+    arquetiposExtras: [],
+    arquetipoVersatil: { '6': '', '10': '', '14': '' },
+    arquetipoDuplo: '',
+    modoProgressao: true,
     caminho7: 'buffet',
     iniciado: false,
+    magiaAtrib: 'int',
+    magiaMod: 0,
     // Prato (Aba 1)
     formato: 'refeicao',
     criaturaNome: '',
     criaturaTamanho: 'medio',
     criaturaTipos: ['Besta'],
+    despensaOrigemId: '',
+    buffetInfusao: '',
+    defumadorAtivo: false,
+    caosAtivo: false,
+    caosTemperoId: '',
     mutacoes: [],
     temperos: [],
     nectarRamos: ['amarelo', 'verde', 'laranja'],
@@ -44,7 +58,15 @@
       compartimentoVazio(), compartimentoVazio(), compartimentoVazio(), compartimentoVazio()
     ],
     condensadoRaridade: 'comum',
-    miniChefMutacoes: []
+    condensadoDias: 0,
+    miniChefMutacoes: [],
+    miniChefPrato: null,
+    usosArquetipo: {
+      esquentarMetal: 0,
+      demonologia: false,
+      defumador: false,
+      mefistofeles: false
+    }
   };
 
   function estadoPadrao() {

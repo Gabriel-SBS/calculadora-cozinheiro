@@ -15,24 +15,33 @@
 
     for (var i = 0; i < BARRIL_COMPARTIMENTOS; i++) {
       var c = lista[i] || compartimentoVazio();
+      var bebidaMagica = !!c.bebidaMagica;
+      var diasBebida = Math.max(0, Math.floor(num(c.diasBebida, 0)));
       var precoPo = Math.max(0, num(c.preco, 0));
-      var poDiaPo = Math.max(0, num(c.poDia, 0));
+      var poDiaPo = bebidaMagica ? 0 : Math.max(0, num(c.poDia, 0));
+      var poAcumulado = Math.max(0, num(c.poAcumulado, 0));
       var litros = Math.max(0, Math.min(BARRIL_LITROS_COMP, num(c.litros, 0)));
       var volUn = num(c.volumeUnidade, 0);
-      var cheio = litros >= BARRIL_LITROS_COMP;
+      var cheio = bebidaMagica ? (diasBebida >= 1 || litros >= BARRIL_LITROS_COMP) : (litros >= BARRIL_LITROS_COMP);
 
       totalPoDia += poDiaPo;
       litrosTotais += litros;
 
-      var diasUnidade = (precoPo > 0 && poDiaPo > 0) ? Math.ceil(precoPo / poDiaPo) : null;
+      var diasUnidade = (!bebidaMagica && precoPo > 0 && poDiaPo > 0) ? Math.ceil(precoPo / poDiaPo) : null;
+      var poFaltamUnidade = (!bebidaMagica && precoPo > 0) ? Math.max(0, Math.round((precoPo - poAcumulado) * 100) / 100) : null;
+      var diasFaltamUnidade = (!bebidaMagica && precoPo > 0 && poDiaPo > 0) ? (poFaltamUnidade <= 0 ? 0 : Math.ceil(poFaltamUnidade / poDiaPo)) : null;
+      var unidadesProntas = (!bebidaMagica && precoPo > 0 && poAcumulado >= precoPo) ? Math.floor(poAcumulado / precoPo) : 0;
+
       var litrosPorDia = null;
-      if (volUn > 0 && precoPo > 0 && poDiaPo > 0) {
-        litrosPorDia = (poDiaPo / precoPo) * volUn;
-        if (c.barato && litrosPorDia > BARRIL_LIMITE_LITROS_DIA_BARATO) {
+      if (!bebidaMagica) {
+        if (volUn > 0 && precoPo > 0 && poDiaPo > 0) {
+          litrosPorDia = (poDiaPo / precoPo) * volUn;
+          if (c.barato && litrosPorDia > BARRIL_LIMITE_LITROS_DIA_BARATO) {
+            litrosPorDia = BARRIL_LIMITE_LITROS_DIA_BARATO;
+          }
+        } else if (c.barato && poDiaPo > 0) {
           litrosPorDia = BARRIL_LIMITE_LITROS_DIA_BARATO;
         }
-      } else if (c.barato && poDiaPo > 0) {
-        litrosPorDia = BARRIL_LIMITE_LITROS_DIA_BARATO;
       }
 
       var litrosFaltam = Math.max(0, BARRIL_LITROS_COMP - litros);
@@ -41,9 +50,16 @@
       detalhes.push({
         indice: i,
         nome: c.nome || '',
+        bebidaMagica: bebidaMagica,
+        diasBebida: diasBebida,
+        bebidaPronta: bebidaMagica && diasBebida >= 1,
         precoPo: precoPo,
         precoMinimoPc: minimoPc(precoPo),
         poDiaPo: poDiaPo,
+        poAcumulado: Math.round(poAcumulado * 100) / 100,
+        poFaltamUnidade: poFaltamUnidade,
+        diasFaltamUnidade: diasFaltamUnidade,
+        unidadesProntas: unidadesProntas,
         litros: litros,
         litrosFaltam: litrosFaltam,
         cheio: cheio,
@@ -70,11 +86,69 @@
     };
   }
 
+  function avancarDiasBarril(compartimentos, dias) {
+    var nDias = Math.max(1, Math.floor(num(dias, 1)));
+    var res = calcBarril(compartimentos);
+    var orig = Array.isArray(compartimentos) ? compartimentos : [];
+    var novos = [];
+    var litrosProduzidos = 0;
+    var poProduzido = 0;
+    var cheiosNovos = [];
+
+    for (var i = 0; i < BARRIL_COMPARTIMENTOS; i++) {
+      var c = Object.assign(compartimentoVazio(), orig[i] || {});
+      var d = res.compartimentos[i];
+      if (d.bebidaMagica) {
+        if (!d.bebidaPronta) {
+          c.diasBebida = Math.min(1, d.diasBebida + nDias);
+          if (c.diasBebida >= 1) cheiosNovos.push((c.nome || ('Comp. ' + (i + 1))) + ' (Bebida Mágica pronta)');
+        }
+      } else if (!d.cheio && d.poDiaPo > 0) {
+        var ganhoPo = d.poDiaPo * nDias;
+        poProduzido += ganhoPo;
+        c.poAcumulado = Math.round((d.poAcumulado + ganhoPo) * 100) / 100;
+        if (d.litrosPorDia != null && d.litrosPorDia > 0) {
+          var ganho = Math.min(d.litrosFaltam, d.litrosPorDia * nDias);
+          c.litros = Math.round((d.litros + ganho) * 100) / 100;
+          litrosProduzidos += ganho;
+          if (c.litros >= BARRIL_LITROS_COMP) {
+            c.litros = BARRIL_LITROS_COMP;
+            cheiosNovos.push(c.nome || ('Compartimento ' + (i + 1)));
+          }
+        }
+      }
+      novos.push(c);
+    }
+
+    return {
+      compartimentos: novos,
+      dias: nDias,
+      litrosProduzidos: Math.round(litrosProduzidos * 100) / 100,
+      poProduzido: Math.round(poProduzido * 100) / 100,
+      cheiosNovos: cheiosNovos
+    };
+  }
+
   function calcCondensado(raridadeId) {
     for (var i = 0; i < CONDENSADO_TABELA.length; i++) {
       if (CONDENSADO_TABELA[i].id === raridadeId) return CONDENSADO_TABELA[i];
     }
     return CONDENSADO_TABELA[0];
+  }
+
+  function avancarDiasCondensado(raridadeId, diasAtual, diasAvancar) {
+    var cond = calcCondensado(raridadeId);
+    var antes = Math.max(0, Math.floor(num(diasAtual, 0)));
+    var add = Math.max(0, Math.floor(num(diasAvancar, 0)));
+    var depois = Math.min(cond.dias, antes + add);
+    return {
+      raridade: cond,
+      diasAntes: antes,
+      diasDepois: depois,
+      alvo: cond.dias,
+      restante: Math.max(0, cond.dias - depois),
+      pronto: depois >= cond.dias
+    };
   }
 
   // Ficha dinâmica do Mini Chef (Exótico nv. 3, p. 35–36)
@@ -84,39 +158,57 @@
       ca: 10 + prog.bp,
       pv: 5 * prog.nivel,
       bp: prog.bp,
+      deslocamento: '9 m',
+      atributos: {
+        FOR: '4 (−3)',
+        DES: '15 (+2)',
+        CON: '11 (+0)',
+        INT: '10 (+0)',
+        SAB: '10 (+0)',
+        CAR: '7 (−2)'
+      },
+      imunidadesDano: 'Veneno',
+      imunidadesCondicao: 'Enfeitiçado, envenenado',
+      sentidos: 'Visão no escuro 18 m, Percepção passiva 10',
+      mordida: '+4 para atingir, alcance 1,5 m, 1 de dano perfurante',
+      vinculo: 'Comunicação telepática e compartilhamento de sentidos no mesmo plano',
       custoPo: 25,
       horas: 4,
       liberaEspacoRefeicao: true,
-      notaTamanho: 'O texto da habilidade chama o Mini Chef de Pequeno, mas a ficha indica Miúdo (p. 35).'
+      notaTamanho: 'O texto da habilidade chama o Mini Chef de Pequeno, mas a ficha indica Miúdo (p. 35–36).'
     };
   }
 
-  function calcArquetipoResumo(arquetipoId, nivel) {
+  function calcArquetipoResumo(arquetipoId, nivel, s) {
     var arq = arquetipoById(arquetipoId);
     if (!arq) return null;
     var prog = progressoNivel(nivel, false);
     var nv = prog.nivel;
-    var ativas = arq.niveis.filter(function (h) { return nv >= h.nivel; });
+    var hab = s ? habilidadesArquetipoAtivas(s) : null;
+    function tem(marco) {
+      return hab ? hab.tem(arquetipoId, marco) : nv >= marco;
+    }
+    var ativas = arq.niveis.filter(function (h) { return tem(h.nivel); });
     var numeros = {};
 
     if (arquetipoId === 'acougueiro') {
-      numeros.critico = nv >= 10 ? '18–20' : (nv >= 3 ? '19–20' : '20');
-      numeros.esquentarMetalUsos = nv >= 10 ? 3 : 0;
-      numeros.resistenciaFogo = nv >= 10;
+      numeros.critico = tem(10) ? '18–20' : (tem(3) ? '19–20' : '20');
+      numeros.esquentarMetalUsos = tem(10) ? 3 : 0;
+      numeros.resistenciaFogo = tem(10);
     } else if (arquetipoId === 'hells_kitchen') {
-      numeros.demonologiaRecarga = nv >= 6 ? '1 vez por dia' : (nv >= 3 ? '1 vez a cada 7 dias' : null);
-      numeros.danoFogoChurrasco = nv >= 6 ? '+' + prog.bp : null;
-      numeros.defumador = nv >= 10 ? '1×/DL · 6 m · 8h' : null;
-      numeros.mefistofeles = nv >= 14 ? '10d10 psíquico · 1×/descanso curto' : null;
+      numeros.demonologiaRecarga = tem(6) ? '1 vez por dia' : (tem(3) ? '1 vez a cada 7 dias' : null);
+      numeros.danoFogoChurrasco = tem(6) ? '+' + prog.bp : null;
+      numeros.defumador = tem(10) ? '1×/DL · 6 m · 8h' : null;
+      numeros.mefistofeles = tem(14) ? '10d10 psíquico · 1×/descanso curto' : null;
     } else if (arquetipoId === 'exotico') {
-      numeros.miniChef = nv >= 3 ? calcMiniChef(nv) : null;
-      numeros.menuCaos = nv >= 10;
-      numeros.gororoba = nv >= 14;
+      numeros.miniChef = tem(3) ? calcMiniChef(nv) : null;
+      numeros.menuCaos = tem(10);
+      numeros.gororoba = tem(14);
     } else if (arquetipoId === 'mixologista') {
-      numeros.barril = nv >= 3;
-      numeros.condensado = nv >= 6;
-      numeros.bebidasMagicas = nv >= 10;
-      numeros.sommelier = nv >= 14;
+      numeros.barril = tem(3);
+      numeros.condensado = tem(6);
+      numeros.bebidasMagicas = tem(10);
+      numeros.sommelier = tem(14);
     }
 
     return {
@@ -124,6 +216,8 @@
       nivel: nv,
       bp: prog.bp,
       ativas: ativas,
+      trocados: hab ? hab.trocados : {},
+      origens: hab ? hab.origens : {},
       numeros: numeros
     };
   }

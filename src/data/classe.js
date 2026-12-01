@@ -99,6 +99,49 @@
     { id: 'lendaria', nome: 'Lendária', dias: 30, texto: '1 mês (30 dias)' }
   ];
 
+  // Predefinições de líquidos oficiais (D&D 5e) para o Barril Arcano (volume fica a combinar com o Mestre)
+  var LIQUIDOS_PRESETS = [
+    { id: 'agua', nome: 'Água pura', preco: 0, moeda: 'pc', barato: true },
+    { id: 'cerveja', nome: 'Cerveja (caneca/jarro)', preco: 4, moeda: 'pc', barato: true },
+    { id: 'vinho_comum', nome: 'Vinho comum', preco: 2, moeda: 'pp', barato: true },
+    { id: 'vinho_fino', nome: 'Vinho fino', preco: 10, moeda: 'po', barato: false },
+    { id: 'oleo', nome: 'Óleo (frasco)', preco: 1, moeda: 'pp', barato: true },
+    { id: 'acido', nome: 'Ácido (frasco)', preco: 25, moeda: 'po', barato: false },
+    { id: 'fogo_alquimico', nome: 'Fogo Alquímico (frasco)', preco: 50, moeda: 'po', barato: false },
+    { id: 'veneno_basico', nome: 'Veneno Básico (frasco)', preco: 100, moeda: 'po', barato: false },
+    { id: 'sangue_assassino', nome: 'Sangue de Assassino (ingestão)', preco: 150, moeda: 'po', barato: false },
+    { id: 'verme_purpura', nome: 'Veneno de Verme-Púrpura', preco: 2000, moeda: 'po', barato: false }
+  ];
+
+  // Kit inicial de carnes preservadas do Cozinheiro nv. 1 (p. 29 — 1 opção de cada grupo, 1 refeição cada)
+  var DESPENSA_KIT_INICIAL = [
+    { nome: 'Salmão cru preservado (kit nv. 1)', tamanho: 'miudo', tipo: 'Besta', porcoes: 1, notas: 'Grupo A (p. 29: ou Galinha / Perna de Porco). Respiração aquática ou natação.' },
+    { nome: 'Coelho abatido (kit nv. 1)', tamanho: 'miudo', tipo: 'Besta', porcoes: 1, notas: 'Grupo B (p. 29: ou Pato gordo / Perna de Cabra). Percepção ou agilidade.' },
+    { nome: 'Truta defumada (kit nv. 1)', tamanho: 'miudo', tipo: 'Besta', porcoes: 1, notas: 'Grupo C (p. 29: ou Pombo assado / Costeleta de Javali). Respiração aquática.' }
+  ];
+
+  // Catálogo opcional de criaturas clássicas + carnes iniciais para sugerir tamanho, tipo e mutações (p. 29–42)
+  var CRIATURAS_SUGESTOES = [
+    { id: 'salmao', nome: 'Salmão (kit nv. 1)', tamanho: 'miudo', tipo: 'Besta', mutacoes: [{ id: 'respiracao_adaptativa', detalhe: 'Aquática' }, { id: 'deslocamentos_selvagens', detalhe: 'Natação' }] },
+    { id: 'galinha', nome: 'Galinha / Pombo (kit nv. 1)', tamanho: 'miudo', tipo: 'Besta', mutacoes: [{ id: 'pericia_selvagem', detalhe: 'Percepção' }] },
+    { id: 'javali', nome: 'Javali / Porco (kit nv. 1)', tamanho: 'medio', tipo: 'Besta', mutacoes: [{ id: 'forca_superior', detalhe: 'Carga dobrada' }, { id: 'armas_naturais', detalhe: 'Presas' }] },
+    { id: 'aguia', nome: 'Águia Gigante', tamanho: 'grande', tipo: 'Besta', mutacoes: [{ id: 'pericia_selvagem', detalhe: 'Percepção' }, { id: 'deslocamentos_selvagens', detalhe: 'Voo 24 m' }] },
+    { id: 'aranha_gigante', nome: 'Aranha Gigante', tamanho: 'grande', tipo: 'Besta', mutacoes: [{ id: 'deslocamentos_selvagens', detalhe: 'Escalada 9 m' }, { id: 'sentidos_selvagens', detalhe: 'Percepção às Cegas 3 m' }] },
+    { id: 'morcego_gigante', nome: 'Morcego Gigante', tamanho: 'grande', tipo: 'Besta', mutacoes: [{ id: 'sentidos_selvagens', detalhe: 'Percepção às Cegas 18 m' }, { id: 'deslocamentos_selvagens', detalhe: 'Voo 18 m' }] },
+    { id: 'lobo_atroz', nome: 'Lobo Atroz', tamanho: 'grande', tipo: 'Besta', mutacoes: [{ id: 'pericia_selvagem', detalhe: 'Percepção (olfato/audição)' }, { id: 'armas_naturais', detalhe: 'Mordida' }] },
+    { id: 'tubarao', nome: 'Tubarão de Recife', tamanho: 'medio', tipo: 'Besta', mutacoes: [{ id: 'respiracao_adaptativa', detalhe: 'Aquática' }, { id: 'deslocamentos_selvagens', detalhe: 'Natação 12 m' }, { id: 'armas_naturais', detalhe: 'Mordida' }] },
+    { id: 'urso_polar', nome: 'Urso-Polar', tamanho: 'grande', tipo: 'Besta', mutacoes: [{ id: 'homeostase_adaptativa', detalhe: 'Frio extremo' }, { id: 'resistencia_dano', detalhe: 'Frio' }, { id: 'armas_naturais', detalhe: 'Garras' }] },
+    { id: 'besouro', nome: 'Besouro-Rinoceronte', tamanho: 'pequeno', tipo: 'Besta', mutacoes: [{ id: 'forca_superior', detalhe: 'Carga dobrada' }, { id: 'pele_escamosa', detalhe: 'Carapaça (CA 12 + DES)' }] },
+    { id: 'gamba', nome: 'Gambá / Criatura Odorífera', tamanho: 'miudo', tipo: 'Besta', mutacoes: [{ id: 'marcado_cheiro', detalhe: 'Glândula odorífera' }] },
+    { id: 'toupeira', nome: 'Toupeira Gigante', tamanho: 'medio', tipo: 'Besta', mutacoes: [{ id: 'sentidos_selvagens', detalhe: 'Sismoconsciência 3 m' }, { id: 'deslocamentos_selvagens', detalhe: 'Escavação' }, { id: 'impedimento', detalhe: 'Ofuscado (cego)' }] },
+    { id: 'serpente_fogo', nome: 'Serpente de Fogo', tamanho: 'medio', tipo: 'Elemental', mutacoes: [{ id: 'imunidade_elemental', detalhe: 'Fogo' }, { id: 'vulnerabilidade_induzida', detalhe: 'Frio' }] },
+    { id: 'anomalia_agua', nome: 'Anomalia da Água', tamanho: 'grande', tipo: 'Elemental', mutacoes: [{ id: 'imunidade_elemental', detalhe: 'Veneno' }, { id: 'respiracao_adaptativa', detalhe: 'Aquática' }] },
+    { id: 'diabrete', nome: 'Diabrete (Corruptor)', tamanho: 'miudo', tipo: 'Corruptor', mutacoes: [{ id: 'resistencia_dano', detalhe: 'Fogo ou Frio' }, { id: 'sentidos_selvagens', detalhe: 'Visão no Escuro 36 m' }, { id: 'imunidade_elemental', detalhe: 'Fogo ou Veneno' }] },
+    { id: 'quimera', nome: 'Quimera', tamanho: 'grande', tipo: 'Monstruosidade', mutacoes: [{ id: 'efeito_area_ofensivo', detalhe: 'Sopro de Fogo · Cone 4,5 m · TR DES' }, { id: 'deslocamentos_selvagens', detalhe: 'Voo 18 m' }] },
+    { id: 'dragao_vermelho', nome: 'Dragão Vermelho Jovem', tamanho: 'grande', tipo: 'Dragão', mutacoes: [{ id: 'resistencia_dano', detalhe: 'Fogo' }, { id: 'imunidade_elemental', detalhe: 'Fogo' }, { id: 'efeito_area_ofensivo', detalhe: 'Sopro de Fogo · Cone 9 m · TR DES' }, { id: 'deslocamentos_selvagens', detalhe: 'Voo 24 m' }, { id: 'pele_escamosa', detalhe: 'Escamas (CA 12 + DES)' }] },
+    { id: 'dragao_anciao', nome: 'Dragão Ancião (Lendário)', tamanho: 'imenso', tipo: 'Dragão', mutacoes: [{ id: 'creme_de_la_creme', detalhe: 'Resistência Lendária ou Ataque com Cauda' }, { id: 'imunidade_elemental', detalhe: 'Elemental do dragão' }, { id: 'efeito_area_ofensivo', detalhe: 'Sopro · TR DES/CON' }] }
+  ];
+
   // Efeitos proibidos em Gastronomia Monstruosa (p. 30)
   var EFEITOS_PROIBIDOS = [
     'Ações extras',

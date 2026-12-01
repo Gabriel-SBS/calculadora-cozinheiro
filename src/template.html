@@ -59,6 +59,12 @@
         <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
       </button>
+      <label class="view-switch" title="Mostra apenas habilidades, mutações, temperos e arquétipos liberados no seu nível">
+        <span id="prog-label">Progressão</span>
+        <button type="button" class="switch" id="prog-switch" role="switch" aria-checked="true" aria-labelledby="prog-label">
+          <span class="knob"></span>
+        </button>
+      </label>
       <label class="view-switch" title="Partículas animadas no fundo">
         <span id="forja-label">Modo fogão</span>
         <button type="button" class="switch" id="forja-switch" role="switch" aria-checked="false" aria-labelledby="forja-label">
@@ -129,6 +135,35 @@
         </div>
       </div>
 
+      <details class="mods" id="coz-talentos-arq-details" hidden>
+        <summary class="mods-summary">Talentos de Arquétipo (p. 211 e 214) <span class="mods-total" id="coz-talentos-arq-badge">nenhum</span></summary>
+        <div class="mods-body">
+          <div class="field-group" id="coz-arq-extras-wrap">
+            <span class="label">Arquétipo Extra (nv. 4+ · repetível · p. 211)</span>
+            <p class="magicos-note">Concede apenas a primeira habilidade (nv. 3) de cada arquétipo extra marcado.</p>
+            <div class="coz-tipos-chips" id="coz-arq-extras-chips"></div>
+          </div>
+
+          <div class="field-group" id="coz-arq-versatil-wrap" hidden>
+            <span class="label">Arquétipo Versátil (nv. 6+ · repetível · p. 211)</span>
+            <p class="magicos-note">Troque uma habilidade do seu arquétipo (nv. 6, 10 ou 14) por uma de nível inferior de outro arquétipo.</p>
+            <div class="coz-versatil-list" id="coz-arq-versatil-list"></div>
+          </div>
+
+          <div class="field-group" id="coz-arq-duplo-wrap" hidden>
+            <label for="coz-arq-duplo">Dádiva Épica: Arquétipo Duplo (nv. 19+ · p. 214)</label>
+            <p class="magicos-note">Adquire todas as habilidades (nv. 3, 6, 10 e 14) de um segundo arquétipo completo.</p>
+            <select id="coz-arq-duplo">
+              <option value="">Nenhum</option>
+              <option value="acougueiro">Açougueiro (completo)</option>
+              <option value="exotico">Exótico (completo)</option>
+              <option value="mixologista">Mixologista (completo)</option>
+              <option value="hells_kitchen">Hell's Kitchen (completo)</option>
+            </select>
+          </div>
+        </div>
+      </details>
+
       <div class="settings-list">
         <div class="setting">
           <div class="toggle-row">
@@ -142,6 +177,26 @@
           </div>
         </div>
       </div>
+
+      <details class="mods" id="coz-magia-details">
+        <summary class="mods-summary">Iniciado em Magia (nv. 1 · p. 30) <span class="mods-total" id="coz-magia-badge">CD 10 · +2</span></summary>
+        <div class="mods-body">
+          <p class="magicos-note">3 truques + 1 magia de 1º nível (1×/dia sem espaço), usando Inteligência ou Sabedoria.</p>
+          <div class="coz-grid-2">
+            <div class="field-group">
+              <span class="label" id="coz-magia-atrib-label">Atributo de conjuração</span>
+              <div class="segmented" id="coz-magia-atrib-seg" role="radiogroup" aria-labelledby="coz-magia-atrib-label">
+                <button type="button" class="seg-btn active" data-atrib="int" role="radio" aria-checked="true">Inteligência</button>
+                <button type="button" class="seg-btn" data-atrib="sab" role="radio" aria-checked="false">Sabedoria</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="coz-magia-mod">Modificador (INT/SAB)</label>
+              <input id="coz-magia-mod" type="number" min="-5" max="10" step="1" value="0" />
+            </div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="form-section" aria-labelledby="coz-sec-prato">
@@ -161,15 +216,25 @@
           <button type="button" class="seg-btn active" data-formato="refeicao" role="radio" aria-checked="true">Refeição</button>
           <button type="button" class="seg-btn" data-formato="petisco" role="radio" aria-checked="false">Petiscos</button>
           <button type="button" class="seg-btn" id="coz-btn-bebida" data-formato="bebida" role="radio" aria-checked="false" hidden>Bebida</button>
+          <button type="button" class="seg-btn" id="coz-btn-comum" data-formato="comum" role="radio" aria-checked="false">Comum / Poção</button>
         </div>
         <div class="tipo-info" id="coz-formato-info" role="region" hidden>
-          <p class="ti-head">Formatos de prato · p. 30–31 e 38</p>
+          <p class="ti-head">Formatos de prato · p. 30–33 e 38</p>
           <ul>
             <li><strong>Refeição Mágica:</strong> leva 1 minuto para comer (1 ação com <em>Fast Food</em>, nv. 17), conta no limite de ativas (= BP) e não estraga enquanto mágica.</li>
             <li><strong>Petiscos Mágicos:</strong> podem vir de uma refeição pronta ou ser feitos direto com uma ação; comem com ação bônus, duram 2 rodadas (validade 24h) e não contam no limite. Crítico no arremesso faz o alvo falhar no TR automaticamente.</li>
             <li><strong>Bebida Mágica (Mixologista nv. 10+):</strong> consumo em ação bônus, conta no limite de ativas e pode ser replicada no barril (1 dia/compartimento).</li>
+            <li><strong>Comum / Poção (p. 32):</strong> tempera qualquer alimento comum, bebida ou poção com os 5 temperos gerais (sem mutações, não conta no limite de ativas; trata o item como refeição para o efeito do tempero).</li>
           </ul>
         </div>
+      </div>
+
+      <div id="coz-criatura-block">
+      <div class="field-group">
+        <label for="coz-criatura-preset">Sugestões de criatura / kit nv. 1 (opcional)</label>
+        <select id="coz-criatura-preset">
+          <option value="">Escolher criatura do catálogo (preenche tamanho, tipo e sugere mutações)...</option>
+        </select>
       </div>
 
       <div class="coz-grid-2">
@@ -190,6 +255,12 @@
         </div>
       </div>
 
+      <div class="field-group" id="coz-criatura-sug-wrap" hidden>
+        <span class="label">Mutações sugeridas para esta criatura (clique para adicionar)</span>
+        <div class="coz-tipos-chips" id="coz-criatura-sug-chips"></div>
+      </div>
+      </div>
+
       <div class="field-group" id="coz-tipos-wrap" hidden>
         <div class="label-row">
           <span class="label">Tipos de criatura no prato (Exótico: Mestre das Combinações / Gororoba)</span>
@@ -198,10 +269,44 @@
         <div class="coz-tipos-chips" id="coz-tipos-chips"></div>
       </div>
 
+      <div class="field-group" id="coz-buffet-wrap" hidden>
+        <label for="coz-buffet-infusao" id="coz-buffet-label">Infusão de Buffet (poção benéfica · ação livre 1×/rodada)</label>
+        <input id="coz-buffet-infusao" type="text" placeholder="Ex.: Poção de Cura Maior, Poção de Velocidade" autocomplete="off" />
+        <p class="mao-obra-note" id="coz-buffet-note">Infusão em petisco permanece ativa enquanto mágico (p. 34). Venenos em comida exigem tipo Ingestão (p. 31).</p>
+      </div>
+
+      <div class="coz-caos-box" id="coz-caos-wrap" hidden>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <span class="t-name">Cozinha do Caos (Exótico nv. 10 · p. 36)</span>
+            <span class="t-sub">Refeição com 2+ tipos: role 1d12 na mesa/Discord e escolha o tempero grátis abaixo</span>
+          </div>
+          <button type="button" class="switch" id="coz-caos-switch" role="switch" aria-checked="false" aria-label="Ativar Refeição Caótica">
+            <span class="knob"></span>
+          </button>
+        </div>
+        <div class="field-group" id="coz-caos-select-wrap" hidden>
+          <label for="coz-caos-select">Resultado do Menu do Caos (custo 0 PO)</label>
+          <select id="coz-caos-select"></select>
+        </div>
+      </div>
+
+      <div class="coz-caos-box" id="coz-defumador-wrap" hidden>
+        <div class="toggle-row">
+          <div class="toggle-label">
+            <span class="t-name">Defumador (Hell's Kitchen nv. 10 · p. 38)</span>
+            <span class="t-sub">1×/DL (1h, exige carne de Corruptor): emana fumaça por 8h em 6 m (não carrega venenos nem poções)</span>
+          </div>
+          <button type="button" class="switch" id="coz-defumador-switch" role="switch" aria-checked="false" aria-label="Ativar Defumador">
+            <span class="knob"></span>
+          </button>
+        </div>
+      </div>
+
       <p class="mao-obra-note">Constructos e Mortos-Vivos não servem de ingrediente; criaturas sem boca não podem comer (p. 30–31).</p>
     </section>
 
-    <section class="form-section" aria-labelledby="coz-sec-mut">
+    <section class="form-section" id="coz-sec-mut-box" aria-labelledby="coz-sec-mut">
       <header class="section-head">
         <div>
           <h2 id="coz-sec-mut">Mutações</h2>
@@ -258,7 +363,7 @@
       </details>
     </section>
 
-    <section class="form-section" aria-labelledby="coz-sec-temp">
+    <section class="form-section" id="coz-sec-temp-box" aria-labelledby="coz-sec-temp">
       <header class="section-head">
         <div>
           <h2 id="coz-sec-temp">Temperos Metamágicos</h2>
@@ -274,6 +379,7 @@
         </div>
 
         <div class="coz-sel-list" id="coz-temp-sel-list"></div>
+        <div class="mods-warn" id="coz-temp-warn" role="status" hidden></div>
 
         <div class="field-group" id="coz-nectar-wrap" hidden>
           <span class="label">Néctar do Desejo: escolha 3 ramos diferentes</span>
@@ -306,14 +412,51 @@
             </div>
           </div>
         </div>
+
+        <div class="coz-estoque-bar" id="coz-temp-estoque-bar" hidden>
+          <span id="coz-temp-estoque-msg"></span>
+          <button type="button" class="btn-ghost" id="coz-temp-descontar-btn">Descontar ramos do estoque</button>
+        </div>
       </div>
     </section>
+
+    <details class="mods" id="coz-economia-details">
+      <summary class="mods-summary">Economia de Ação em Combate <span class="mods-total" id="coz-economia-badge">Ação · Bônus · Livre</span></summary>
+      <div class="mods-body" id="coz-economia-body"></div>
+    </details>
+
+    <details class="mods" id="coz-receitas-details">
+      <summary class="mods-summary">Livro de Receitas (Favoritos) <span class="mods-total" id="coz-receitas-count">0 salvas</span></summary>
+      <div class="mods-body">
+        <p class="magicos-note">Modelos de pratos recorrentes para recarregar na Cozinha em 1 clique (não contam como preparados agora).</p>
+        <div class="coz-inline-form">
+          <input id="coz-receita-nome" type="text" placeholder="Nome da receita (ex.: Caldo de Dragão Jovem)" autocomplete="off" />
+          <button type="button" class="btn-ghost" id="coz-receita-save-btn">Salvar prato atual</button>
+        </div>
+        <div class="coz-sel-list" id="coz-receitas-list"></div>
+      </div>
+    </details>
+
+    <details class="mods" id="coz-grupo-details">
+      <summary class="mods-summary">Efeitos Ativos no Grupo <span class="mods-total" id="coz-grupo-count">0 aliados</span></summary>
+      <div class="mods-body">
+        <p class="magicos-note" id="coz-grupo-note">Quem está sob efeito de qual prato agora — a 2ª refeição substitui a 1ª (p. 31).</p>
+        <div class="coz-inline-form">
+          <input id="coz-grupo-nome" type="text" placeholder="Nome do aliado (ex.: Guerreiro, Mago)" autocomplete="off" />
+          <button type="button" class="btn-ghost" id="coz-grupo-add-btn">Adicionar aliado</button>
+        </div>
+        <div class="coz-sel-list" id="coz-grupo-list"></div>
+      </div>
+    </details>
 
   </section>
 
   <!-- Aba 2: Temperos e Despensa -->
   <section class="panel" id="panel-despensa" data-oficina-panel="despensa" role="tabpanel" aria-labelledby="tab-despensa" hidden>
-    <section class="form-section" aria-labelledby="coz-sec-calc-temp">
+    <div class="coz-placeholder-box" id="coz-desp-temp-locked" hidden>
+      <p style="margin:0"><strong>Temperos Metamágicos</strong> liberam a partir do <strong>2º nível</strong> (p. 32). Desative o modo <em>Progressão</em> no topo se quiser consultar os 11 temperos antes disso.</p>
+    </div>
+    <section class="form-section" id="coz-sec-calc-temp-box" aria-labelledby="coz-sec-calc-temp">
       <header class="section-head">
         <div>
           <h2 id="coz-sec-calc-temp">Calculadora de Temperos</h2>
@@ -379,6 +522,20 @@
       </div>
 
       <div id="coz-desp-temp-card"></div>
+      <div class="coz-inline-actions" id="coz-desp-temp-actions" hidden>
+        <button type="button" class="btn-ghost" id="coz-desp-descontar-btn">Descontar ramos do estoque</button>
+      </div>
+    </section>
+
+    <section class="form-section" aria-labelledby="coz-sec-estoque-ramos">
+      <header class="section-head">
+        <div>
+          <h2 id="coz-sec-estoque-ramos">Estoque dos 8 Ramos</h2>
+          <p>Controle pessoal de Herbalismo (p. 29 e 148) · salve os ramos comprados ou forrageados na mesa</p>
+        </div>
+        <button type="button" class="btn-ghost section-action" id="coz-ramos-kit-btn">Kit nv. 1</button>
+      </header>
+      <div class="coz-estoque-grid" id="coz-estoque-ramos-grid"></div>
     </section>
 
     <section class="form-section" aria-labelledby="coz-sec-despensa">
@@ -387,6 +544,7 @@
           <h2 id="coz-sec-despensa">Despensa de Criaturas</h2>
           <p>Estoque de carnes preservadas e porções restantes (p. 31)</p>
         </div>
+        <button type="button" class="btn-ghost section-action" id="coz-desp-kit-btn">Kit nv. 1</button>
       </header>
 
       <div class="coz-grid-2">
@@ -419,6 +577,15 @@
       </div>
 
       <button type="button" class="btn-ghost" id="coz-desp-add-btn">Adicionar à despensa</button>
+      <div class="coz-desp-filtros" id="coz-desp-filtros">
+        <select id="coz-desp-filtro-tipo" aria-label="Filtrar despensa por tipo">
+          <option value="">Todos os tipos</option>
+        </select>
+        <label class="coz-check-inline">
+          <input type="checkbox" id="coz-desp-ocultar-zero" />
+          <span>Ocultar 0 porções</span>
+        </label>
+      </div>
       <div class="coz-sel-list" id="coz-desp-list"></div>
     </section>
 
@@ -436,7 +603,7 @@
       <header class="section-head">
         <div>
           <h2 id="coz-sec-espec">Arquétipo em foco</h2>
-          <p>Ferramentas interativas do seu arquétipo ou consulta rápida dos outros</p>
+          <p id="coz-espec-sub">Exibe apenas os recursos liberados do seu arquétipo e nível atual (use o switch Progressão no topo para ver tudo)</p>
         </div>
       </header>
 
@@ -446,15 +613,20 @@
         <button type="button" class="seg-btn" data-espec="acougueiro" role="radio" aria-checked="false">Açougueiro</button>
         <button type="button" class="seg-btn" data-espec="hells_kitchen" role="radio" aria-checked="false">Hell's Kitchen</button>
       </div>
+
+      <div class="coz-placeholder-box" id="coz-espec-vazio" hidden>
+        <p style="margin:0 0 8px" id="coz-espec-vazio-msg">Nenhum arquétipo desbloqueado ainda. Escolha um Arquétipo Culinário na aba Cozinha a partir do 3º nível.</p>
+        <button type="button" class="btn-ghost" id="coz-espec-ver-tudo-btn">Desativar Progressão (ver todos os arquétipos)</button>
+      </div>
     </section>
 
     <!-- Mixologista -->
     <div id="coz-view-mixologista" class="coz-espec-view">
-      <section class="form-section" aria-labelledby="coz-sec-barril">
+      <section class="form-section" id="coz-sec-barril-box" aria-labelledby="coz-sec-barril">
         <header class="section-head">
           <div>
             <h2 id="coz-sec-barril">Barril Arcano de Destilação</h2>
-            <p>Criação: 50 PO e 1h · 8 compartimentos de 5 L (40 L) · limite 50 PO/dia (p. 37–38)</p>
+            <p>Criação: 50 PO e 1h · até 8 compartimentos de 5 L (40 L) · limite 50 PO/dia (p. 37–38)</p>
           </div>
           <span class="coz-counter" id="coz-barril-counter">0 / 50 PO/dia</span>
         </header>
@@ -464,20 +636,36 @@
           <p class="mao-obra-note" id="coz-barril-meta">Peso atual: 0 kg (1 kg/L) · Só replica líquidos não mágicos e não funciona em campo antimagia.</p>
         </div>
 
+        <div class="coz-downtime-bar" id="coz-barril-avancar-bar">
+          <span class="coz-downtime-lbl">Downtime:</span>
+          <button type="button" class="btn-chip" data-avancar-dias="1">+1 dia</button>
+          <button type="button" class="btn-chip" data-avancar-dias="7">+7 dias</button>
+          <input id="coz-barril-dias-input" type="number" min="1" max="365" step="1" value="1" aria-label="Dias para avançar" />
+          <button type="button" class="btn-ghost" id="coz-barril-avancar-btn">Avançar dias</button>
+        </div>
+
         <div class="mods-warn" id="coz-barril-warn" role="status" hidden></div>
         <div class="coz-barril-list" id="coz-barril-list"></div>
+        <div class="coz-inline-actions">
+          <button type="button" class="btn-ghost" id="coz-barril-add-comp">+ Adicionar compartimento (1 / 8)</button>
+        </div>
       </section>
 
-      <section class="form-section" aria-labelledby="coz-sec-condensado">
+      <section class="form-section" id="coz-sec-condensado-box" aria-labelledby="coz-sec-condensado">
         <header class="section-head">
           <div>
             <h2 id="coz-sec-condensado">Condensado Arcano e Mixologia</h2>
             <p>Replicação de poções mágicas (nv. 6) e Bebidas Mágicas (nv. 10 / 14)</p>
           </div>
+          <span class="coz-counter" id="coz-condensado-counter">0 / 3 dias</span>
         </header>
         <div class="field-group">
           <label for="coz-condensado-select">Raridade da poção (1 por vez)</label>
           <select id="coz-condensado-select"></select>
+        </div>
+        <div class="coz-inline-actions">
+          <button type="button" class="btn-ghost" id="coz-cond-add-1">+1 dia</button>
+          <button type="button" class="btn-reset" id="coz-cond-reset">zerar progresso</button>
         </div>
         <div id="coz-condensado-info"></div>
       </section>
@@ -485,23 +673,27 @@
 
     <!-- Exótico -->
     <div id="coz-view-exotico" class="coz-espec-view" hidden>
-      <section class="form-section" aria-labelledby="coz-sec-minichef">
+      <section class="form-section" id="coz-sec-minichef-box" aria-labelledby="coz-sec-minichef">
         <header class="section-head">
           <div>
             <h2 id="coz-sec-minichef">Mini Chef (Homúnculo Culinário)</h2>
             <p>Escala automaticamente com o nível do Cozinheiro (p. 35–36)</p>
           </div>
         </header>
+        <div class="coz-inline-actions">
+          <button type="button" class="btn-ghost" id="coz-minichef-vincular">Vincular prato atual</button>
+          <button type="button" class="btn-ghost" id="coz-minichef-copiar">Copiar ficha</button>
+          <button type="button" class="btn-reset" id="coz-minichef-limpar" hidden>desvincular prato</button>
+        </div>
         <div id="coz-minichef-card"></div>
       </section>
 
-      <section class="form-section" aria-labelledby="coz-sec-caos">
+      <section class="form-section" id="coz-sec-caos-box" aria-labelledby="coz-sec-caos">
         <header class="section-head">
           <div>
             <h2 id="coz-sec-caos">Menu do Caos (1d12) e Gororoba</h2>
-            <p>Cozinha do Caos (nv. 10) e faixas de tipos de criatura (nv. 6 / 14)</p>
+            <p>Clique no número rolado no d12 na mesa/Discord para consultar o tempero grátis (p. 36)</p>
           </div>
-          <button type="button" class="btn-ghost section-action" id="coz-roll-caos">Rolar 1d12</button>
         </header>
         <div class="coz-caos-result" id="coz-caos-result" hidden></div>
         <div class="coz-caos-grid" id="coz-caos-grid"></div>
@@ -517,6 +709,7 @@
             <p>Crítico ampliado, leitura de carne, Esquentar Metal e Arranca Pedaço</p>
           </div>
         </header>
+        <div id="coz-acougueiro-usos"></div>
         <div id="coz-acougueiro-card"></div>
       </section>
     </div>
@@ -530,6 +723,7 @@
             <p>Demonologia, Churrasco, Defumador e Cozinha de Mefistófeles</p>
           </div>
         </header>
+        <div id="coz-hells-usos"></div>
         <div id="coz-hells-card"></div>
       </section>
     </div>
@@ -565,6 +759,8 @@
     <div class="lista-head">
       <div class="lista-title-wrap">
         <h2 class="lista-title" id="lista-title">Cardápio da sessão</h2>
+        <span class="coz-counter" id="lista-ativas-badge">Ativas: 0 / 2</span>
+        <span class="mao-obra-note" style="margin:0">Pratos preparados agora na mochila</span>
       </div>
       <div class="lista-actions">
         <button type="button" class="btn-ghost" id="lista-copy-btn">Copiar cardápio</button>
@@ -579,7 +775,12 @@
 
   <footer class="foot">
     <p id="formula-note">CD = 8 + BP + mod. CON (+1 Néctar do Desejo) · Guia de Xyleff Sualky (p. 28–42)</p>
-    <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
+    <div class="foot-actions">
+      <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
+      <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
+      <input type="file" id="backup-file-input" accept=".json,application/json" hidden />
+      <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
+    </div>
   </footer>
 </div>
 

@@ -3,9 +3,19 @@
     conInput.value = Math.floor(num(state.modCon, 2));
     arqSelect.value = state.arquetipo || '';
     iniciadoSwitch.setAttribute('aria-checked', state.iniciado ? 'true' : 'false');
+    if (typeof progSwitch !== 'undefined' && progSwitch) {
+      progSwitch.setAttribute('aria-checked', state.modoProgressao !== false ? 'true' : 'false');
+    }
     criaturaNomeInput.value = state.criaturaNome || '';
     criaturaTamSelect.value = state.criaturaTamanho || 'medio';
     artesaoSwitch.setAttribute('aria-checked', state.artesao !== false ? 'true' : 'false');
+    if (magiaModInput) magiaModInput.value = Math.floor(num(state.magiaMod, 0));
+    if (buffetInput) buffetInput.value = state.buffetInfusao || '';
+    magiaAtribBtns.forEach(function (x) {
+      var on = x.dataset.atrib === (state.magiaAtrib === 'sab' ? 'sab' : 'int');
+      x.classList.toggle('active', on);
+      x.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
 
     caminho7Btns.forEach(function (x) {
       var on = x.dataset.caminho === (state.caminho7 || 'buffet');
@@ -36,10 +46,88 @@
   state = loadState();
   cardapio = loadCardapio();
   despensa = loadDespensa();
+  estoqueRamos = loadEstoqueRamos();
+  receitas = loadReceitas();
+  grupo = loadGrupo();
   hydrateForm();
   renderCardapio();
   renderDespensaLista();
+  renderEstoqueRamos();
+  renderReceitas();
+  renderGrupo();
   checkSharedCardapio();
+
+  // Exportar / Importar backup completo (.json)
+  var backupExportBtn = document.getElementById('backup-export-btn');
+  var backupImportBtn = document.getElementById('backup-import-btn');
+  var backupFileInput = document.getElementById('backup-file-input');
+
+  if (backupExportBtn) {
+    backupExportBtn.addEventListener('click', function () {
+      var payload = {
+        app: APP_ID,
+        v: APP_LINK_V,
+        exportadoEm: new Date().toISOString(),
+        state: state,
+        cardapio: cardapio,
+        despensa: despensa,
+        estoqueRamos: estoqueRamos,
+        receitas: receitas,
+        grupo: grupo
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'cozinheiro-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('Backup JSON exportado com sucesso.');
+    });
+  }
+
+  if (backupImportBtn && backupFileInput) {
+    backupImportBtn.addEventListener('click', function () { backupFileInput.click(); });
+    backupFileInput.addEventListener('change', function () {
+      var file = backupFileInput.files && backupFileInput.files[0];
+      backupFileInput.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var data = JSON.parse(String(reader.result || ''));
+          if (!data || data.app !== APP_ID) {
+            showToast('Arquivo inválido ou não pertence à Cozinha do Cozinheiro.');
+            return;
+          }
+          if (data.state && typeof data.state === 'object') {
+            state = Object.assign(estadoPadrao(), data.state);
+            saveState();
+          }
+          if (Array.isArray(data.cardapio)) { cardapio = data.cardapio; saveCardapio(); }
+          if (Array.isArray(data.despensa)) { despensa = data.despensa; saveDespensa(); }
+          if (data.estoqueRamos && typeof data.estoqueRamos === 'object') {
+            estoqueRamos = Object.assign(estoqueRamosVazio(), data.estoqueRamos);
+            saveEstoqueRamos();
+          }
+          if (Array.isArray(data.receitas)) { receitas = data.receitas; saveReceitas(); }
+          if (Array.isArray(data.grupo)) { grupo = data.grupo; saveGrupo(); }
+          hydrateForm();
+          renderCardapio();
+          renderDespensaLista();
+          renderEstoqueRamos();
+          renderReceitas();
+          renderGrupo();
+          showToast('Backup importado com sucesso!');
+        } catch (e) {
+          showToast('Não foi possível ler o arquivo JSON de backup.');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
 
   if (loadedFromShare) {
     showToast('Prato carregado do link compartilhado.');
