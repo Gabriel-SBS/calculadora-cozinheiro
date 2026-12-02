@@ -108,6 +108,52 @@
         });
         top.appendChild(openBtn);
       }
+      var copyRowBtn = document.createElement('button');
+      copyRowBtn.type = 'button';
+      copyRowBtn.className = 'btn-ghost li-open-btn';
+      copyRowBtn.textContent = 'Copiar';
+      copyRowBtn.addEventListener('click', function () {
+        var txt = '**' + it.nome + '** (CD ' + it.cd + ') · ' + it.rende + '\n• ' + it.detalhes;
+        copyText(txt, copyRowBtn, 'Copiado!');
+      });
+      top.appendChild(copyRowBtn);
+      if (!it.feito && typeof grupo !== 'undefined' && Array.isArray(grupo) && grupo.length > 0 && typeof servirPratoNoGrupo === 'function') {
+        if (grupo.length === 1) {
+          var srvBtn = document.createElement('button');
+          srvBtn.type = 'button';
+          srvBtn.className = 'btn-ghost li-open-btn';
+          srvBtn.textContent = 'Servir a ' + grupo[0].nome;
+          srvBtn.addEventListener('click', function () {
+            var dur = it.snapshot ? infoFormato(it.snapshot).duracao : '';
+            servirPratoNoGrupo(0, it.nome + ' — ' + it.detalhes, dur, it.formato || 'refeicao');
+          });
+          top.appendChild(srvBtn);
+        } else {
+          var srvSel = document.createElement('select');
+          srvSel.className = 'coz-comp-preset';
+          srvSel.style.maxWidth = '130px';
+          srvSel.style.height = '24px';
+          srvSel.style.marginLeft = '6px';
+          srvSel.setAttribute('aria-label', 'Servir ' + it.nome + ' a um aliado');
+          var o0 = document.createElement('option');
+          o0.value = '';
+          o0.textContent = 'Servir a...';
+          srvSel.appendChild(o0);
+          grupo.forEach(function (al, gIdx) {
+            var o = document.createElement('option');
+            o.value = String(gIdx);
+            o.textContent = al.nome;
+            srvSel.appendChild(o);
+          });
+          srvSel.addEventListener('change', function () {
+            if (srvSel.value === '') return;
+            var dur = it.snapshot ? infoFormato(it.snapshot).duracao : '';
+            servirPratoNoGrupo(Number(srvSel.value), it.nome + ' — ' + it.detalhes, dur, it.formato || 'refeicao');
+            srvSel.value = '';
+          });
+          top.appendChild(srvSel);
+        }
+      }
       var isRefeicaoAtiva = !it.feito && (it.formato === 'refeicao' || (!it.formato && /^Refeição/i.test(it.nome || '')));
       if (isRefeicaoAtiva) {
         var fracBtn = document.createElement('button');
@@ -256,9 +302,11 @@
       pend.textContent = 'Pendente: ' + fmtMoeda(pendPo);
       listaTotalEl.appendChild(pend);
     }
+    if (typeof renderListaComprasRamos === 'function') renderListaComprasRamos();
   }
 
   addListaBtn.addEventListener('click', function () {
+    var calcAtual = calcCozinha(state);
     cardapio.push(pratoAtualResumo());
     saveCardapio();
     renderCardapio();
@@ -273,7 +321,24 @@
         }
       }
     }
-    if (origemDesp) {
+    var temRamosEst = state.origemRamos === 'estoque' && calcAtual.custoTemperos.itens.length > 0 && typeof estoqueRamos !== 'undefined';
+    var checkEst = temRamosEst ? descontarRamosEstoque(estoqueRamos, calcAtual.custoTemperos.ramosAgregados) : null;
+    var podeDescontarRamos = !!(checkEst && checkEst.ok);
+
+    if (origemDesp && podeDescontarRamos) {
+      showToast('Prato adicionado. Descontar 1 porção de ' + origemDesp.nome + ' e os ramos do estoque?', 'Descontar tudo', function () {
+        if (origemDesp.porcoes > 0) {
+          origemDesp.porcoes--;
+          saveDespensa();
+          renderDespensaLista();
+        }
+        estoqueRamos = checkEst.novoEstoque;
+        if (typeof saveEstoqueRamos === 'function') saveEstoqueRamos();
+        if (typeof renderEstoqueRamos === 'function') renderEstoqueRamos();
+        update();
+        showToast('Descontado: 1 porção e ramos do estoque.');
+      }, 7500);
+    } else if (origemDesp) {
       showToast('Prato adicionado. Descontar 1 porção de ' + origemDesp.nome + '?', '−1 porção', function () {
         if (origemDesp.porcoes > 0) {
           origemDesp.porcoes--;
@@ -281,6 +346,14 @@
           renderDespensaLista();
           showToast(origemDesp.nome + ': restam ' + origemDesp.porcoes + ' porção(ões) na despensa.');
         }
+      }, 7000);
+    } else if (podeDescontarRamos) {
+      showToast('Prato adicionado. Descontar os ramos usados do estoque?', 'Descontar ramos', function () {
+        estoqueRamos = checkEst.novoEstoque;
+        if (typeof saveEstoqueRamos === 'function') saveEstoqueRamos();
+        if (typeof renderEstoqueRamos === 'function') renderEstoqueRamos();
+        update();
+        showToast('Ramos do prato descontados do estoque.');
       }, 7000);
     } else {
       showToast('Prato adicionado ao cardápio da sessão.');

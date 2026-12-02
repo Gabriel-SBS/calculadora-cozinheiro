@@ -102,6 +102,10 @@
           <h2 id="coz-sec-perfil">O Cozinheiro</h2>
           <p>Nível, Constituição, arquétipo e recursos liberados</p>
         </div>
+        <div class="coz-inline-actions">
+          <button type="button" class="btn-ghost section-action" id="coz-descanso-curto-btn" title="Recupera Cozinha de Mefistófeles e usos do Mini Chef">Descanso curto</button>
+          <button type="button" class="btn-ghost section-action" id="coz-descanso-longo-btn" title="Recupera usos diários, avança +1 dia no Barril/Condensado e avisa sobre petiscos de 24h">Descanso longo</button>
+        </div>
       </header>
 
       <div class="coz-grid-2">
@@ -254,6 +258,8 @@
           </select>
         </div>
       </div>
+
+      <p class="coz-desp-nota-view" id="coz-desp-notas-view" hidden></p>
 
       <div class="field-group" id="coz-criatura-sug-wrap" hidden>
         <span class="label">Mutações sugeridas para esta criatura (clique para adicionar)</span>
@@ -444,8 +450,23 @@
         <div class="coz-inline-form">
           <input id="coz-grupo-nome" type="text" placeholder="Nome do aliado (ex.: Guerreiro, Mago)" autocomplete="off" />
           <button type="button" class="btn-ghost" id="coz-grupo-add-btn">Adicionar aliado</button>
+          <button type="button" class="btn-reset" id="coz-grupo-clear-all" hidden>limpar todos</button>
         </div>
         <div class="coz-sel-list" id="coz-grupo-list"></div>
+      </div>
+    </details>
+
+    <details class="mods" id="coz-ref-classe-details">
+      <summary class="mods-summary">Referência Rápida da Classe (p. 29) <span class="mods-total">1d8 · CON / INT</span></summary>
+      <div class="mods-body">
+        <p class="coz-sel-desc"><strong>Dado de Vida:</strong> 1d8 por nível (8 + CON no 1º; 1d8 ou 5 + CON nos seguintes).</p>
+        <p class="coz-sel-desc"><strong>Proficiências:</strong> Armaduras leves · Armas simples · Utensílios de Cozinha, Kit de Envenenamento e Kit de Herbalismo · <strong>TR:</strong> Constituição e Inteligência · <strong>Perícias (2):</strong> Acrobacia, História, Arcanismo, Intuição, Medicina, Natureza, Percepção ou Sobrevivência.</p>
+        <div class="coz-ref-table-wrap">
+          <table class="coz-ref-table" id="coz-ref-table">
+            <thead><tr><th>Nv.</th><th>BP</th><th>Petiscos</th><th>Recursos</th></tr></thead>
+            <tbody id="coz-ref-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </details>
 
@@ -536,6 +557,13 @@
         <button type="button" class="btn-ghost section-action" id="coz-ramos-kit-btn">Kit nv. 1</button>
       </header>
       <div class="coz-estoque-grid" id="coz-estoque-ramos-grid"></div>
+      <div class="coz-compras-box" id="coz-compras-wrap">
+        <div class="coz-sel-head">
+          <span class="coz-sel-title">Lista de compras para o Cardápio</span>
+          <button type="button" class="btn-ghost li-open-btn" id="coz-compras-copy-btn" hidden>Copiar lista</button>
+        </div>
+        <div id="coz-compras-body"></div>
+      </div>
     </section>
 
     <section class="form-section" aria-labelledby="coz-sec-despensa">
@@ -578,6 +606,7 @@
 
       <button type="button" class="btn-ghost" id="coz-desp-add-btn">Adicionar à despensa</button>
       <div class="coz-desp-filtros" id="coz-desp-filtros">
+        <input id="coz-desp-busca" type="search" placeholder="Buscar criatura ou característica (ex.: fogo, voo)" aria-label="Buscar na despensa" />
         <select id="coz-desp-filtro-tipo" aria-label="Filtrar despensa por tipo">
           <option value="">Todos os tipos</option>
         </select>

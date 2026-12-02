@@ -37,6 +37,7 @@
     criaturaTamanho: 'medio',
     criaturaTipos: ['Besta'],
     despensaOrigemId: '',
+    despensaOrigemNotas: '',
     buffetInfusao: '',
     defumadorAtivo: false,
     caosAtivo: false,

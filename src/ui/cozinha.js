@@ -153,6 +153,10 @@
   var criaturaPresetSel = document.getElementById('coz-criatura-preset');
   var criaturaSugWrap = document.getElementById('coz-criatura-sug-wrap');
   var criaturaSugChips = document.getElementById('coz-criatura-sug-chips');
+  var despNotasViewEl = document.getElementById('coz-desp-notas-view');
+  var descansoCurtoBtn = document.getElementById('coz-descanso-curto-btn');
+  var descansoLongoBtn = document.getElementById('coz-descanso-longo-btn');
+  var refTbodyEl = document.getElementById('coz-ref-tbody');
   var secMutBox = document.getElementById('coz-sec-mut-box');
   var defumadorWrapEl = document.getElementById('coz-defumador-wrap');
   var defumadorSwitchEl = document.getElementById('coz-defumador-switch');
@@ -887,6 +891,16 @@
 
     renderEconomiaAcao();
     renderGrupo();
+    renderRefTabela();
+    if (despNotasViewEl) {
+      var nt = (state.despensaOrigemNotas || '').trim();
+      despNotasViewEl.hidden = !nt || isComum;
+      if (nt) {
+        despNotasViewEl.innerHTML = '<strong>Notas da Despensa:</strong> ';
+        despNotasViewEl.appendChild(document.createTextNode(nt));
+      }
+    }
+    if (criaturaSugAtual) renderSugestoesCriatura(criaturaSugAtual);
 
     // Painel lateral
     resultLabel.textContent = 'CD de Degustação';
@@ -1002,6 +1016,7 @@
   criaturaNomeInput.addEventListener('input', function () {
     state.criaturaNome = criaturaNomeInput.value;
     state.despensaOrigemId = '';
+    state.despensaOrigemNotas = '';
     saveState();
     update();
   });
@@ -1069,11 +1084,19 @@
       criaturaSugChips.innerHTML = '';
       return;
     }
+    var isProg = state && state.modoProgressao !== false;
+    var lim = isProg ? limitesMutacoes(state) : null;
     criaturaSugWrap.hidden = false;
     criaturaSugChips.innerHTML = '';
+    var ocultas = 0;
     cr.mutacoes.forEach(function (sug) {
       var m = mutacaoById(sug.id);
       if (!m) return;
+      if (lim) {
+        if (m.grau === 'incalculavel' && !lim.permiteCreme) { ocultas++; return; }
+        var g = m.grau === 'variavel' ? 'fraco' : m.grau;
+        if (g !== 'incalculavel' && (GRAU_ORDEM[g] || 1) > (GRAU_ORDEM[lim.grauMax] || 1)) { ocultas++; return; }
+      }
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn-chip';
@@ -1089,6 +1112,13 @@
       });
       criaturaSugChips.appendChild(btn);
     });
+    if (ocultas > 0) {
+      var note = document.createElement('span');
+      note.className = 'mao-obra-note';
+      note.style.margin = '4px 0 0';
+      note.textContent = '+' + ocultas + (ocultas === 1 ? ' mutação de grau superior oculta no modo Progressão.' : ' mutações de grau superior ocultas no modo Progressão.');
+      criaturaSugChips.appendChild(note);
+    }
   }
   if (criaturaPresetSel && typeof CRIATURAS_SUGESTOES !== 'undefined') {
     CRIATURAS_SUGESTOES.forEach(function (cr) {
@@ -1110,8 +1140,15 @@
       state.criaturaNome = cr.nome;
       state.criaturaTamanho = cr.tamanho;
       state.despensaOrigemId = '';
-      if (cr.tipo && state.criaturaTipos.indexOf(cr.tipo) === -1) {
-        state.criaturaTipos = state.criaturaTipos.concat([cr.tipo]);
+      state.despensaOrigemNotas = '';
+      if (cr.tipo) {
+        var hab = habilidadesArquetipoAtivas(state);
+        var multiExotico = (hab.tem('exotico', 6) || hab.tem('exotico', 10) || hab.tem('exotico', 14)) && state.criaturaTipos.length > 1;
+        if (multiExotico) {
+          if (state.criaturaTipos.indexOf(cr.tipo) === -1) state.criaturaTipos = state.criaturaTipos.concat([cr.tipo]);
+        } else {
+          state.criaturaTipos = [cr.tipo];
+        }
       }
       criaturaNomeInput.value = cr.nome;
       criaturaTamSelect.value = cr.tamanho;
@@ -1173,14 +1210,21 @@
   function textoEspecialidadeDiscord() {
     if (especAtual === 'mixologista') {
       var res = calcBarril(state.barril);
-      var cond = calcCondensado(state.condensadoRaridade || 'comum');
+      var condProg = avancarDiasCondensado(state.condensadoRaridade || 'comum', state.condensadoDias || 0, 0);
+      var cond = condProg.raridade;
+      var condTxt = condProg.pronto ? 'Pronta! (' + cond.dias + '/' + cond.dias + ' dias)' : (condProg.diasDepois + '/' + cond.dias + ' dias');
       var linhas = [
         '**Barril Arcano de Destilação** (' + fmtMoeda(res.totalPoDia) + ' / 50 PO/dia · ' + fmtKg(res.pesoKg) + ')',
-        '• Condensado Arcano (' + cond.nome + '): ' + cond.texto
+        '• Condensado Arcano (' + cond.nome + '): ' + condTxt
       ];
       res.compartimentos.forEach(function (d, i) {
-        if (d.nome || d.poDiaPo > 0 || d.litros > 0) {
-          linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Sem nome') + ' — ' + fmt(d.litros) + '/5 L · ' + fmtMoeda(d.poDiaPo) + '/dia');
+        if (d.nome || d.poDiaPo > 0 || d.litros > 0 || d.poAcumulado > 0 || d.bebidaMagica) {
+          if (d.bebidaMagica) {
+            linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Bebida Mágica') + ' — ' + (d.bebidaPronta ? 'Bebida Mágica pronta!' : 'Bebida Mágica (' + d.diasBebida + '/1 dia)'));
+          } else {
+            var extraAc = d.poAcumulado > 0 ? (' · Acumulado: ' + fmtMoeda(d.poAcumulado) + (d.precoPo > 0 ? '/' + fmtMoeda(d.precoPo) : '')) : '';
+            linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Sem nome') + ' — ' + fmt(d.litros) + '/5 L · ' + fmtMoeda(d.poDiaPo) + '/dia' + extraAc);
+          }
         }
       });
       return linhas.join('\n');
@@ -1242,8 +1286,60 @@
   var grupoNoteEl = document.getElementById('coz-grupo-note');
   var grupoNomeInput = document.getElementById('coz-grupo-nome');
   var grupoAddBtn = document.getElementById('coz-grupo-add-btn');
+  var grupoClearAllBtn = document.getElementById('coz-grupo-clear-all');
   var grupoListEl = document.getElementById('coz-grupo-list');
   var grupoCountEl = document.getElementById('coz-grupo-count');
+
+  function renderRefTabela() {
+    if (!refTbodyEl || !state) return;
+    var nvAtual = clampNivel(state.nivel);
+    refTbodyEl.innerHTML = '';
+    COZINHEIRO_NIVEIS.forEach(function (lin) {
+      var tr = document.createElement('tr');
+      if (lin.nivel === nvAtual) tr.className = 'is-cur';
+      tr.innerHTML = '<td>' + lin.nivel + 'º</td><td>+' + lin.bp + '</td><td>' + lin.petiscos + '</td><td>' + (lin.recursos || '—') + '</td>';
+      refTbodyEl.appendChild(tr);
+    });
+  }
+
+  function executarDescanso(tipo) {
+    var prevState = JSON.stringify(state);
+    var prevGrupo = JSON.stringify(grupo);
+    var res = aplicarDescanso(state, tipo);
+    state = res.estado;
+    var notas = res.resumo.slice();
+    if (tipo === 'longo') {
+      var limpouGrupo = false;
+      grupo.forEach(function (al) {
+        if (al.prato || al.bebida) {
+          al.prato = '';
+          al.pratoDuracao = '';
+          al.bebida = '';
+          al.bebidaDuracao = '';
+          limpouGrupo = true;
+        }
+      });
+      if (limpouGrupo) { saveGrupo(); notas.push('efeitos do grupo limpos'); }
+      if (Array.isArray(cardapio)) {
+        var petAtivos = cardapio.filter(function (it) { return !it.feito && (it.formato === 'petisco' || /^Petiscos/i.test(it.nome || '')); }).length;
+        if (petAtivos > 0) notas.push(petAtivos + ' lote(s) de petiscos no Cardápio (lembre da validade de 24h)');
+      }
+    }
+    saveState();
+    hydrateForm();
+    renderGrupo();
+    var titulo = tipo === 'curto' ? 'Descanso curto aplicado' : 'Descanso longo aplicado (+1 dia)';
+    showToast(titulo + (notas.length ? ': ' + notas.join(' · ') + '.' : '.'), 'Desfazer', function () {
+      state = JSON.parse(prevState);
+      grupo = JSON.parse(prevGrupo);
+      saveState();
+      saveGrupo();
+      hydrateForm();
+      renderGrupo();
+    }, 8000);
+  }
+  if (descansoCurtoBtn) descansoCurtoBtn.addEventListener('click', function () { executarDescanso('curto'); });
+  if (descansoLongoBtn) descansoLongoBtn.addEventListener('click', function () { executarDescanso('longo'); });
 
   if (tempDescontarBtn) {
     tempDescontarBtn.addEventListener('click', function () {
@@ -1424,14 +1520,33 @@
     var nome = calc.formatoInfo.nome + (state.criaturaNome ? ' de ' + state.criaturaNome : '');
     return nome + (muts.length ? ': ' + muts.join(', ') : '');
   }
+  function servirPratoNoGrupo(idx, txt, duracao, formato) {
+    if (!grupo[idx]) return;
+    var sommelier = habilidadesArquetipoAtivas(state).tem('mixologista', 14);
+    if (sommelier && formato === 'bebida') {
+      grupo[idx].bebida = txt;
+      grupo[idx].bebidaDuracao = duracao || '';
+    } else {
+      grupo[idx].prato = txt;
+      grupo[idx].pratoDuracao = duracao || '';
+    }
+    saveGrupo();
+    renderGrupo();
+    showToast('Servido para ' + grupo[idx].nome + '.');
+  }
+
   function renderGrupo() {
     if (!grupoListEl || !state) return;
     var sommelier = habilidadesArquetipoAtivas(state).tem('mixologista', 14);
     if (grupoCountEl) grupoCountEl.textContent = grupo.length + (grupo.length === 1 ? ' aliado' : ' aliados');
+    if (grupoClearAllBtn) {
+      var temAlgumAtivo = grupo.some(function (al) { return !!(al.prato || al.bebida); });
+      grupoClearAllBtn.hidden = !temAlgumAtivo;
+    }
     if (grupoNoteEl) {
       grupoNoteEl.textContent = sommelier
         ? 'Sommelier ativo (nv. 14+): cada aliado pode manter 1 Refeição/Petisco e 1 Bebida Mágica ao mesmo tempo (p. 38).'
-        : 'Cada criatura só fica sob 1 Refeição Mágica por vez; a segunda substitui a primeira (p. 31).';
+        : 'Quem está sob efeito de qual prato agora — a 2ª refeição substitui a 1ª (p. 31).';
     }
     grupoListEl.innerHTML = '';
     if (!grupo.length) {
@@ -1456,16 +1571,8 @@
       applyBtn.className = 'btn-ghost li-open-btn';
       applyBtn.textContent = 'Servir prato atual';
       applyBtn.addEventListener('click', function () {
-        var fmtAtual = state.formato || 'refeicao';
-        var txt = resumoPratoCurto();
-        if (sommelier && fmtAtual === 'bebida') {
-          grupo[idx].bebida = txt;
-        } else {
-          grupo[idx].prato = txt;
-        }
-        saveGrupo();
-        renderGrupo();
-        showToast('Servido para ' + al.nome + '.');
+        var calc = calcCozinha(state);
+        servirPratoNoGrupo(idx, resumoPratoCurto(), calc.formatoInfo.duracao, calc.formatoInfo.formato);
       });
       if (al.prato || al.bebida) {
         var clrBtn = document.createElement('button');
@@ -1474,7 +1581,9 @@
         clrBtn.textContent = 'limpar';
         clrBtn.addEventListener('click', function () {
           grupo[idx].prato = '';
+          grupo[idx].pratoDuracao = '';
           grupo[idx].bebida = '';
+          grupo[idx].bebidaDuracao = '';
           saveGrupo();
           renderGrupo();
         });
@@ -1501,25 +1610,44 @@
       var d1 = document.createElement('p');
       d1.className = 'coz-sel-desc';
       d1.innerHTML = '<strong>Refeição/Petisco:</strong> ';
-      d1.appendChild(document.createTextNode(al.prato || 'Nenhum efeito ativo'));
+      d1.appendChild(document.createTextNode(al.prato ? (al.prato + (al.pratoDuracao ? ' · ' + al.pratoDuracao : '')) : 'Nenhum efeito ativo'));
       card.appendChild(d1);
       if (sommelier || al.bebida) {
         var d2 = document.createElement('p');
         d2.className = 'coz-sel-desc';
         d2.innerHTML = '<strong>Bebida (Sommelier):</strong> ';
-        d2.appendChild(document.createTextNode(al.bebida || 'Nenhuma bebida ativa'));
+        d2.appendChild(document.createTextNode(al.bebida ? (al.bebida + (al.bebidaDuracao ? ' · ' + al.bebidaDuracao : '')) : 'Nenhuma bebida ativa'));
         card.appendChild(d2);
       }
       grupoListEl.appendChild(card);
+    });
+  }
+  if (grupoClearAllBtn) {
+    grupoClearAllBtn.addEventListener('click', function () {
+      var prev = JSON.stringify(grupo);
+      grupo.forEach(function (al) {
+        al.prato = '';
+        al.pratoDuracao = '';
+        al.bebida = '';
+        al.bebidaDuracao = '';
+      });
+      saveGrupo();
+      renderGrupo();
+      showToast('Efeitos ativos de todo o grupo limpos.', 'Desfazer', function () {
+        grupo = JSON.parse(prev);
+        saveGrupo();
+        renderGrupo();
+      });
     });
   }
   if (grupoAddBtn) {
     grupoAddBtn.addEventListener('click', function () {
       var nome = (grupoNomeInput && grupoNomeInput.value ? grupoNomeInput.value : '').trim();
       if (!nome) { showToast('Informe o nome do aliado.'); return; }
-      grupo.push({ id: Date.now().toString(36), nome: nome, prato: '', bebida: '' });
+      grupo.push({ id: Date.now().toString(36), nome: nome, prato: '', pratoDuracao: '', bebida: '', bebidaDuracao: '' });
       if (grupoNomeInput) grupoNomeInput.value = '';
       saveGrupo();
       renderGrupo();
+      if (typeof renderCardapio === 'function' && cardapio.length) renderCardapio();
     });
   }

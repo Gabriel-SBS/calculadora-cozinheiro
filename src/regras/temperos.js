@@ -123,3 +123,59 @@
       novoEstoque: novo
     };
   }
+
+  // Lista de compras de ramos para os pratos pendentes do Cardápio (subtraindo o estoque atual)
+  function calcListaComprasRamos(cardapioItens, estoque, artesao) {
+    var itens = Array.isArray(cardapioItens) ? cardapioItens : [];
+    var necessarios = {};
+    var pratosContados = 0;
+
+    itens.forEach(function (it) {
+      if (!it || it.feito || !it.snapshot) return;
+      var snap = it.snapshot;
+      var q = Math.max(1, Math.floor(num(it.qtd, 1)));
+      var temps = Array.isArray(snap.temperos) ? snap.temperos : [];
+      if (!temps.length) return;
+      pratosContados++;
+      var res = calcTemperosLista(temps, {
+        origem: 'comprar-ramos',
+        artesao: false,
+        nectarRamos: snap.nectarRamos
+      });
+      Object.keys(res.ramosAgregados).forEach(function (id) {
+        necessarios[id] = (necessarios[id] || 0) + res.ramosAgregados[id] * q;
+      });
+    });
+
+    var est = estoqueRamosVazio();
+    if (estoque && typeof estoque === 'object') {
+      Object.keys(est).forEach(function (k) {
+        est[k] = Math.max(0, Math.floor(num(estoque[k], 0)));
+      });
+    }
+
+    var comprar = [];
+    var cheioTotal = 0;
+    RAMOS_DB.forEach(function (r) {
+      var nec = necessarios[r.id] || 0;
+      if (!nec) return;
+      var tem = est[r.id] || 0;
+      var falta = Math.max(0, nec - tem);
+      if (falta > 0) {
+        cheioTotal += falta * r.preco;
+        comprar.push({ id: r.id, nome: r.nome, necessario: nec, emEstoque: tem, falta: falta, precoUnit: r.preco, subtotalCheio: falta * r.preco });
+      }
+    });
+
+    var usarArtesao = artesao !== false;
+    var bruto = usarArtesao ? cheioTotal * (1 - ARTESAO_DESCONTO / 100) : cheioTotal;
+    var final = minimoPc(bruto);
+    return {
+      pratosContados: pratosContados,
+      necessarios: necessarios,
+      comprar: comprar,
+      cheioTotal: cheioTotal,
+      final: final,
+      artesao: usarArtesao
+    };
+  }

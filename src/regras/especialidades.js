@@ -221,3 +221,57 @@
       numeros: numeros
     };
   }
+
+  // Aplica Descanso Curto ou Descanso Longo nos recursos do Cozinheiro (p. 31, 35–39)
+  function aplicarDescanso(s, tipo) {
+    var clone = JSON.parse(JSON.stringify(s || estadoPadrao()));
+    if (!clone.usosArquetipo || typeof clone.usosArquetipo !== 'object') {
+      clone.usosArquetipo = { esquentarMetal: 0, demonologia: false, defumador: false, mefistofeles: false };
+    }
+    var hab = habilidadesArquetipoAtivas(clone);
+    var resumo = [];
+
+    if (tipo === 'curto') {
+      if (clone.usosArquetipo.mefistofeles) {
+        clone.usosArquetipo.mefistofeles = false;
+        resumo.push('Cozinha de Mefistófeles recuperada');
+      }
+      if (hab.tem('exotico', 3)) {
+        resumo.push('Usos das mutações do Mini Chef recuperados');
+      }
+      return { estado: clone, resumo: resumo };
+    }
+
+    // Descanso Longo (passa 1 dia)
+    if (clone.usosArquetipo.esquentarMetal > 0) {
+      clone.usosArquetipo.esquentarMetal = 0;
+      resumo.push('Esquentar Metal (3/3)');
+    }
+    if (clone.usosArquetipo.defumador) {
+      clone.usosArquetipo.defumador = false;
+      resumo.push('Defumador recuperado');
+    }
+    if (clone.usosArquetipo.mefistofeles) {
+      clone.usosArquetipo.mefistofeles = false;
+      resumo.push('Cozinha de Mefistófeles recuperada');
+    }
+    if (hab.tem('hells_kitchen', 6) && clone.usosArquetipo.demonologia) {
+      clone.usosArquetipo.demonologia = false;
+      resumo.push('Demonologia (1×/dia) recuperada');
+    }
+    if (hab.tem('mixologista', 3)) {
+      var resB = avancarDiasBarril(clone.barril, 1);
+      clone.barril = resB.compartimentos;
+      if (resB.litrosProduzidos > 0 || resB.poProduzido > 0 || resB.cheiosNovos.length) {
+        resumo.push('Barril avançou +1 dia');
+      }
+    }
+    if (hab.tem('mixologista', 6)) {
+      var antesC = clone.condensadoDias || 0;
+      var resC = avancarDiasCondensado(clone.condensadoRaridade || 'comum', antesC, 1);
+      clone.condensadoDias = resC.diasDepois;
+      if (resC.pronto && antesC < resC.alvo) resumo.push('Condensado Arcano pronto!');
+      else if (resC.diasDepois > antesC) resumo.push('Condensado +1 dia (' + resC.diasDepois + '/' + resC.alvo + ')');
+    }
+    return { estado: clone, resumo: resumo };
+  }

@@ -2193,10 +2193,47 @@
   .coz-desp-filtros {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
-  .coz-desp-filtros select { width: auto; min-width: 170px; height: 34px; font-size: var(--fs-xs); }
+  .coz-desp-filtros input[type="search"] { flex: 1; min-width: 180px; height: 34px; font-size: var(--fs-xs); }
+  .coz-desp-filtros select { width: auto; min-width: 150px; height: 34px; font-size: var(--fs-xs); }
+  .coz-desp-nota-view {
+    margin: 0;
+    padding: 6px 0;
+    border-top: 1px dashed var(--border);
+    font-size: var(--fs-xs);
+    color: var(--text-dim);
+  }
+  .coz-desp-nota-view strong { color: var(--accent); }
+  .coz-compras-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--border);
+  }
+  .coz-ref-table-wrap { overflow-x: auto; }
+  .coz-ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-xs);
+  }
+  .coz-ref-table th, .coz-ref-table td {
+    text-align: left;
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .coz-ref-table th {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  .coz-ref-table tr.is-cur td {
+    color: var(--accent);
+    font-weight: 700;
+  }
   .coz-comp-bar {
     display: flex;
     align-items: center;
@@ -2325,6 +2362,10 @@
         <div>
           <h2 id="coz-sec-perfil">O Cozinheiro</h2>
           <p>Nível, Constituição, arquétipo e recursos liberados</p>
+        </div>
+        <div class="coz-inline-actions">
+          <button type="button" class="btn-ghost section-action" id="coz-descanso-curto-btn" title="Recupera Cozinha de Mefistófeles e usos do Mini Chef">Descanso curto</button>
+          <button type="button" class="btn-ghost section-action" id="coz-descanso-longo-btn" title="Recupera usos diários, avança +1 dia no Barril/Condensado e avisa sobre petiscos de 24h">Descanso longo</button>
         </div>
       </header>
 
@@ -2478,6 +2519,8 @@
           </select>
         </div>
       </div>
+
+      <p class="coz-desp-nota-view" id="coz-desp-notas-view" hidden></p>
 
       <div class="field-group" id="coz-criatura-sug-wrap" hidden>
         <span class="label">Mutações sugeridas para esta criatura (clique para adicionar)</span>
@@ -2668,8 +2711,23 @@
         <div class="coz-inline-form">
           <input id="coz-grupo-nome" type="text" placeholder="Nome do aliado (ex.: Guerreiro, Mago)" autocomplete="off" />
           <button type="button" class="btn-ghost" id="coz-grupo-add-btn">Adicionar aliado</button>
+          <button type="button" class="btn-reset" id="coz-grupo-clear-all" hidden>limpar todos</button>
         </div>
         <div class="coz-sel-list" id="coz-grupo-list"></div>
+      </div>
+    </details>
+
+    <details class="mods" id="coz-ref-classe-details">
+      <summary class="mods-summary">Referência Rápida da Classe (p. 29) <span class="mods-total">1d8 · CON / INT</span></summary>
+      <div class="mods-body">
+        <p class="coz-sel-desc"><strong>Dado de Vida:</strong> 1d8 por nível (8 + CON no 1º; 1d8 ou 5 + CON nos seguintes).</p>
+        <p class="coz-sel-desc"><strong>Proficiências:</strong> Armaduras leves · Armas simples · Utensílios de Cozinha, Kit de Envenenamento e Kit de Herbalismo · <strong>TR:</strong> Constituição e Inteligência · <strong>Perícias (2):</strong> Acrobacia, História, Arcanismo, Intuição, Medicina, Natureza, Percepção ou Sobrevivência.</p>
+        <div class="coz-ref-table-wrap">
+          <table class="coz-ref-table" id="coz-ref-table">
+            <thead><tr><th>Nv.</th><th>BP</th><th>Petiscos</th><th>Recursos</th></tr></thead>
+            <tbody id="coz-ref-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </details>
 
@@ -2760,6 +2818,13 @@
         <button type="button" class="btn-ghost section-action" id="coz-ramos-kit-btn">Kit nv. 1</button>
       </header>
       <div class="coz-estoque-grid" id="coz-estoque-ramos-grid"></div>
+      <div class="coz-compras-box" id="coz-compras-wrap">
+        <div class="coz-sel-head">
+          <span class="coz-sel-title">Lista de compras para o Cardápio</span>
+          <button type="button" class="btn-ghost li-open-btn" id="coz-compras-copy-btn" hidden>Copiar lista</button>
+        </div>
+        <div id="coz-compras-body"></div>
+      </div>
     </section>
 
     <section class="form-section" aria-labelledby="coz-sec-despensa">
@@ -2802,6 +2867,7 @@
 
       <button type="button" class="btn-ghost" id="coz-desp-add-btn">Adicionar à despensa</button>
       <div class="coz-desp-filtros" id="coz-desp-filtros">
+        <input id="coz-desp-busca" type="search" placeholder="Buscar criatura ou característica (ex.: fogo, voo)" aria-label="Buscar na despensa" />
         <select id="coz-desp-filtro-tipo" aria-label="Filtrar despensa por tipo">
           <option value="">Todos os tipos</option>
         </select>
@@ -3039,26 +3105,26 @@
   RAMOS_DB.forEach(function (r) { RAMOS_MAP[r.id] = r; });
   // Progressão do Cozinheiro (Guia completo, p. 29)
   var COZINHEIRO_NIVEIS = [
-    { nivel: 1, bp: 2, petiscos: '1d4', dadosPetiscos: 1 },
-    { nivel: 2, bp: 2, petiscos: '1d4', dadosPetiscos: 1 },
-    { nivel: 3, bp: 2, petiscos: '1d4', dadosPetiscos: 1 },
-    { nivel: 4, bp: 2, petiscos: '2d4', dadosPetiscos: 2 },
-    { nivel: 5, bp: 3, petiscos: '2d4', dadosPetiscos: 2 },
-    { nivel: 6, bp: 3, petiscos: '2d4', dadosPetiscos: 2 },
-    { nivel: 7, bp: 3, petiscos: '2d4', dadosPetiscos: 2 },
-    { nivel: 8, bp: 3, petiscos: '3d4', dadosPetiscos: 3 },
-    { nivel: 9, bp: 4, petiscos: '3d4', dadosPetiscos: 3 },
-    { nivel: 10, bp: 4, petiscos: '3d4', dadosPetiscos: 3 },
-    { nivel: 11, bp: 4, petiscos: '3d4', dadosPetiscos: 3 },
-    { nivel: 12, bp: 4, petiscos: '4d4', dadosPetiscos: 4 },
-    { nivel: 13, bp: 5, petiscos: '4d4', dadosPetiscos: 4 },
-    { nivel: 14, bp: 5, petiscos: '4d4', dadosPetiscos: 4 },
-    { nivel: 15, bp: 5, petiscos: '4d4', dadosPetiscos: 4 },
-    { nivel: 16, bp: 5, petiscos: '5d4', dadosPetiscos: 5 },
-    { nivel: 17, bp: 6, petiscos: '5d4', dadosPetiscos: 5 },
-    { nivel: 18, bp: 6, petiscos: '5d4', dadosPetiscos: 5 },
-    { nivel: 19, bp: 6, petiscos: '5d4', dadosPetiscos: 5 },
-    { nivel: 20, bp: 6, petiscos: '5d4', dadosPetiscos: 5 }
+    { nivel: 1, bp: 2, petiscos: '1d4', dadosPetiscos: 1, recursos: 'Iniciado em Magia, Gastronomia Monstruosa, Petiscos Mágicos' },
+    { nivel: 2, bp: 2, petiscos: '1d4', dadosPetiscos: 1, recursos: 'Especial do Chef, Temperos Metamágicos' },
+    { nivel: 3, bp: 2, petiscos: '1d4', dadosPetiscos: 1, recursos: 'Arquétipo Culinário' },
+    { nivel: 4, bp: 2, petiscos: '2d4', dadosPetiscos: 2, recursos: 'Incremento no Valor de Habilidade (IVH)' },
+    { nivel: 5, bp: 3, petiscos: '2d4', dadosPetiscos: 2, recursos: 'Ataque Extra, Mutações Médias' },
+    { nivel: 6, bp: 3, petiscos: '2d4', dadosPetiscos: 2, recursos: 'Arquétipo Culinário' },
+    { nivel: 7, bp: 3, petiscos: '2d4', dadosPetiscos: 2, recursos: 'Buffet or Debuffet' },
+    { nivel: 8, bp: 3, petiscos: '3d4', dadosPetiscos: 3, recursos: 'Incremento no Valor de Habilidade (IVH)' },
+    { nivel: 9, bp: 4, petiscos: '3d4', dadosPetiscos: 3, recursos: 'Spice Bae (2 temperos)' },
+    { nivel: 10, bp: 4, petiscos: '3d4', dadosPetiscos: 3, recursos: 'Arquétipo Culinário' },
+    { nivel: 11, bp: 4, petiscos: '3d4', dadosPetiscos: 3, recursos: 'Master Chef (2 mutações)' },
+    { nivel: 12, bp: 4, petiscos: '4d4', dadosPetiscos: 4, recursos: 'Incremento no Valor de Habilidade (IVH)' },
+    { nivel: 13, bp: 5, petiscos: '4d4', dadosPetiscos: 4, recursos: 'Mutações Fortes' },
+    { nivel: 14, bp: 5, petiscos: '4d4', dadosPetiscos: 4, recursos: 'Arquétipo Culinário' },
+    { nivel: 15, bp: 5, petiscos: '4d4', dadosPetiscos: 4, recursos: 'Garçom (2 petiscos/arremesso)' },
+    { nivel: 16, bp: 5, petiscos: '5d4', dadosPetiscos: 5, recursos: 'Incremento no Valor de Habilidade (IVH)' },
+    { nivel: 17, bp: 6, petiscos: '5d4', dadosPetiscos: 5, recursos: 'Fast Food (refeição em 1 ação)' },
+    { nivel: 18, bp: 6, petiscos: '5d4', dadosPetiscos: 5, recursos: 'Iron Chef (3 mutações)' },
+    { nivel: 19, bp: 6, petiscos: '5d4', dadosPetiscos: 5, recursos: 'IVH (ou Epic Boon em D&D 2024)' },
+    { nivel: 20, bp: 6, petiscos: '5d4', dadosPetiscos: 5, recursos: 'Adamantine Chef (Crème de la Crème)' }
   ];
 
   // Tamanhos de criatura e porções aproveitáveis (p. 31)
@@ -3692,6 +3758,7 @@
     criaturaTamanho: 'medio',
     criaturaTipos: ['Besta'],
     despensaOrigemId: '',
+    despensaOrigemNotas: '',
     buffetInfusao: '',
     defumadorAtivo: false,
     caosAtivo: false,
@@ -4346,6 +4413,62 @@
       novoEstoque: novo
     };
   }
+
+  // Lista de compras de ramos para os pratos pendentes do Cardápio (subtraindo o estoque atual)
+  function calcListaComprasRamos(cardapioItens, estoque, artesao) {
+    var itens = Array.isArray(cardapioItens) ? cardapioItens : [];
+    var necessarios = {};
+    var pratosContados = 0;
+
+    itens.forEach(function (it) {
+      if (!it || it.feito || !it.snapshot) return;
+      var snap = it.snapshot;
+      var q = Math.max(1, Math.floor(num(it.qtd, 1)));
+      var temps = Array.isArray(snap.temperos) ? snap.temperos : [];
+      if (!temps.length) return;
+      pratosContados++;
+      var res = calcTemperosLista(temps, {
+        origem: 'comprar-ramos',
+        artesao: false,
+        nectarRamos: snap.nectarRamos
+      });
+      Object.keys(res.ramosAgregados).forEach(function (id) {
+        necessarios[id] = (necessarios[id] || 0) + res.ramosAgregados[id] * q;
+      });
+    });
+
+    var est = estoqueRamosVazio();
+    if (estoque && typeof estoque === 'object') {
+      Object.keys(est).forEach(function (k) {
+        est[k] = Math.max(0, Math.floor(num(estoque[k], 0)));
+      });
+    }
+
+    var comprar = [];
+    var cheioTotal = 0;
+    RAMOS_DB.forEach(function (r) {
+      var nec = necessarios[r.id] || 0;
+      if (!nec) return;
+      var tem = est[r.id] || 0;
+      var falta = Math.max(0, nec - tem);
+      if (falta > 0) {
+        cheioTotal += falta * r.preco;
+        comprar.push({ id: r.id, nome: r.nome, necessario: nec, emEstoque: tem, falta: falta, precoUnit: r.preco, subtotalCheio: falta * r.preco });
+      }
+    });
+
+    var usarArtesao = artesao !== false;
+    var bruto = usarArtesao ? cheioTotal * (1 - ARTESAO_DESCONTO / 100) : cheioTotal;
+    var final = minimoPc(bruto);
+    return {
+      pratosContados: pratosContados,
+      necessarios: necessarios,
+      comprar: comprar,
+      cheioTotal: cheioTotal,
+      final: final,
+      artesao: usarArtesao
+    };
+  }
   // Regras das Especialidades: Barril Arcano, Condensado Arcano, Mini Chef e Arquétipos (p. 35–39)
   var BARRIL_COMPARTIMENTOS = 8;
   var BARRIL_LITROS_COMP = 5;
@@ -4568,6 +4691,60 @@
       origens: hab ? hab.origens : {},
       numeros: numeros
     };
+  }
+
+  // Aplica Descanso Curto ou Descanso Longo nos recursos do Cozinheiro (p. 31, 35–39)
+  function aplicarDescanso(s, tipo) {
+    var clone = JSON.parse(JSON.stringify(s || estadoPadrao()));
+    if (!clone.usosArquetipo || typeof clone.usosArquetipo !== 'object') {
+      clone.usosArquetipo = { esquentarMetal: 0, demonologia: false, defumador: false, mefistofeles: false };
+    }
+    var hab = habilidadesArquetipoAtivas(clone);
+    var resumo = [];
+
+    if (tipo === 'curto') {
+      if (clone.usosArquetipo.mefistofeles) {
+        clone.usosArquetipo.mefistofeles = false;
+        resumo.push('Cozinha de Mefistófeles recuperada');
+      }
+      if (hab.tem('exotico', 3)) {
+        resumo.push('Usos das mutações do Mini Chef recuperados');
+      }
+      return { estado: clone, resumo: resumo };
+    }
+
+    // Descanso Longo (passa 1 dia)
+    if (clone.usosArquetipo.esquentarMetal > 0) {
+      clone.usosArquetipo.esquentarMetal = 0;
+      resumo.push('Esquentar Metal (3/3)');
+    }
+    if (clone.usosArquetipo.defumador) {
+      clone.usosArquetipo.defumador = false;
+      resumo.push('Defumador recuperado');
+    }
+    if (clone.usosArquetipo.mefistofeles) {
+      clone.usosArquetipo.mefistofeles = false;
+      resumo.push('Cozinha de Mefistófeles recuperada');
+    }
+    if (hab.tem('hells_kitchen', 6) && clone.usosArquetipo.demonologia) {
+      clone.usosArquetipo.demonologia = false;
+      resumo.push('Demonologia (1×/dia) recuperada');
+    }
+    if (hab.tem('mixologista', 3)) {
+      var resB = avancarDiasBarril(clone.barril, 1);
+      clone.barril = resB.compartimentos;
+      if (resB.litrosProduzidos > 0 || resB.poProduzido > 0 || resB.cheiosNovos.length) {
+        resumo.push('Barril avançou +1 dia');
+      }
+    }
+    if (hab.tem('mixologista', 6)) {
+      var antesC = clone.condensadoDias || 0;
+      var resC = avancarDiasCondensado(clone.condensadoRaridade || 'comum', antesC, 1);
+      clone.condensadoDias = resC.diasDepois;
+      if (resC.pronto && antesC < resC.alvo) resumo.push('Condensado Arcano pronto!');
+      else if (resC.diasDepois > antesC) resumo.push('Condensado +1 dia (' + resC.diasDepois + '/' + resC.alvo + ')');
+    }
+    return { estado: clone, resumo: resumo };
   }
   function attachComboClear(wrap, input, onClear) {
     var btn = document.createElement('button');
@@ -4961,6 +5138,10 @@
   var criaturaPresetSel = document.getElementById('coz-criatura-preset');
   var criaturaSugWrap = document.getElementById('coz-criatura-sug-wrap');
   var criaturaSugChips = document.getElementById('coz-criatura-sug-chips');
+  var despNotasViewEl = document.getElementById('coz-desp-notas-view');
+  var descansoCurtoBtn = document.getElementById('coz-descanso-curto-btn');
+  var descansoLongoBtn = document.getElementById('coz-descanso-longo-btn');
+  var refTbodyEl = document.getElementById('coz-ref-tbody');
   var secMutBox = document.getElementById('coz-sec-mut-box');
   var defumadorWrapEl = document.getElementById('coz-defumador-wrap');
   var defumadorSwitchEl = document.getElementById('coz-defumador-switch');
@@ -5695,6 +5876,16 @@
 
     renderEconomiaAcao();
     renderGrupo();
+    renderRefTabela();
+    if (despNotasViewEl) {
+      var nt = (state.despensaOrigemNotas || '').trim();
+      despNotasViewEl.hidden = !nt || isComum;
+      if (nt) {
+        despNotasViewEl.innerHTML = '<strong>Notas da Despensa:</strong> ';
+        despNotasViewEl.appendChild(document.createTextNode(nt));
+      }
+    }
+    if (criaturaSugAtual) renderSugestoesCriatura(criaturaSugAtual);
 
     // Painel lateral
     resultLabel.textContent = 'CD de Degustação';
@@ -5810,6 +6001,7 @@
   criaturaNomeInput.addEventListener('input', function () {
     state.criaturaNome = criaturaNomeInput.value;
     state.despensaOrigemId = '';
+    state.despensaOrigemNotas = '';
     saveState();
     update();
   });
@@ -5877,11 +6069,19 @@
       criaturaSugChips.innerHTML = '';
       return;
     }
+    var isProg = state && state.modoProgressao !== false;
+    var lim = isProg ? limitesMutacoes(state) : null;
     criaturaSugWrap.hidden = false;
     criaturaSugChips.innerHTML = '';
+    var ocultas = 0;
     cr.mutacoes.forEach(function (sug) {
       var m = mutacaoById(sug.id);
       if (!m) return;
+      if (lim) {
+        if (m.grau === 'incalculavel' && !lim.permiteCreme) { ocultas++; return; }
+        var g = m.grau === 'variavel' ? 'fraco' : m.grau;
+        if (g !== 'incalculavel' && (GRAU_ORDEM[g] || 1) > (GRAU_ORDEM[lim.grauMax] || 1)) { ocultas++; return; }
+      }
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn-chip';
@@ -5897,6 +6097,13 @@
       });
       criaturaSugChips.appendChild(btn);
     });
+    if (ocultas > 0) {
+      var note = document.createElement('span');
+      note.className = 'mao-obra-note';
+      note.style.margin = '4px 0 0';
+      note.textContent = '+' + ocultas + (ocultas === 1 ? ' mutação de grau superior oculta no modo Progressão.' : ' mutações de grau superior ocultas no modo Progressão.');
+      criaturaSugChips.appendChild(note);
+    }
   }
   if (criaturaPresetSel && typeof CRIATURAS_SUGESTOES !== 'undefined') {
     CRIATURAS_SUGESTOES.forEach(function (cr) {
@@ -5918,8 +6125,15 @@
       state.criaturaNome = cr.nome;
       state.criaturaTamanho = cr.tamanho;
       state.despensaOrigemId = '';
-      if (cr.tipo && state.criaturaTipos.indexOf(cr.tipo) === -1) {
-        state.criaturaTipos = state.criaturaTipos.concat([cr.tipo]);
+      state.despensaOrigemNotas = '';
+      if (cr.tipo) {
+        var hab = habilidadesArquetipoAtivas(state);
+        var multiExotico = (hab.tem('exotico', 6) || hab.tem('exotico', 10) || hab.tem('exotico', 14)) && state.criaturaTipos.length > 1;
+        if (multiExotico) {
+          if (state.criaturaTipos.indexOf(cr.tipo) === -1) state.criaturaTipos = state.criaturaTipos.concat([cr.tipo]);
+        } else {
+          state.criaturaTipos = [cr.tipo];
+        }
       }
       criaturaNomeInput.value = cr.nome;
       criaturaTamSelect.value = cr.tamanho;
@@ -5981,14 +6195,21 @@
   function textoEspecialidadeDiscord() {
     if (especAtual === 'mixologista') {
       var res = calcBarril(state.barril);
-      var cond = calcCondensado(state.condensadoRaridade || 'comum');
+      var condProg = avancarDiasCondensado(state.condensadoRaridade || 'comum', state.condensadoDias || 0, 0);
+      var cond = condProg.raridade;
+      var condTxt = condProg.pronto ? 'Pronta! (' + cond.dias + '/' + cond.dias + ' dias)' : (condProg.diasDepois + '/' + cond.dias + ' dias');
       var linhas = [
         '**Barril Arcano de Destilação** (' + fmtMoeda(res.totalPoDia) + ' / 50 PO/dia · ' + fmtKg(res.pesoKg) + ')',
-        '• Condensado Arcano (' + cond.nome + '): ' + cond.texto
+        '• Condensado Arcano (' + cond.nome + '): ' + condTxt
       ];
       res.compartimentos.forEach(function (d, i) {
-        if (d.nome || d.poDiaPo > 0 || d.litros > 0) {
-          linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Sem nome') + ' — ' + fmt(d.litros) + '/5 L · ' + fmtMoeda(d.poDiaPo) + '/dia');
+        if (d.nome || d.poDiaPo > 0 || d.litros > 0 || d.poAcumulado > 0 || d.bebidaMagica) {
+          if (d.bebidaMagica) {
+            linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Bebida Mágica') + ' — ' + (d.bebidaPronta ? 'Bebida Mágica pronta!' : 'Bebida Mágica (' + d.diasBebida + '/1 dia)'));
+          } else {
+            var extraAc = d.poAcumulado > 0 ? (' · Acumulado: ' + fmtMoeda(d.poAcumulado) + (d.precoPo > 0 ? '/' + fmtMoeda(d.precoPo) : '')) : '';
+            linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Sem nome') + ' — ' + fmt(d.litros) + '/5 L · ' + fmtMoeda(d.poDiaPo) + '/dia' + extraAc);
+          }
         }
       });
       return linhas.join('\n');
@@ -6050,8 +6271,60 @@
   var grupoNoteEl = document.getElementById('coz-grupo-note');
   var grupoNomeInput = document.getElementById('coz-grupo-nome');
   var grupoAddBtn = document.getElementById('coz-grupo-add-btn');
+  var grupoClearAllBtn = document.getElementById('coz-grupo-clear-all');
   var grupoListEl = document.getElementById('coz-grupo-list');
   var grupoCountEl = document.getElementById('coz-grupo-count');
+
+  function renderRefTabela() {
+    if (!refTbodyEl || !state) return;
+    var nvAtual = clampNivel(state.nivel);
+    refTbodyEl.innerHTML = '';
+    COZINHEIRO_NIVEIS.forEach(function (lin) {
+      var tr = document.createElement('tr');
+      if (lin.nivel === nvAtual) tr.className = 'is-cur';
+      tr.innerHTML = '<td>' + lin.nivel + 'º</td><td>+' + lin.bp + '</td><td>' + lin.petiscos + '</td><td>' + (lin.recursos || '—') + '</td>';
+      refTbodyEl.appendChild(tr);
+    });
+  }
+
+  function executarDescanso(tipo) {
+    var prevState = JSON.stringify(state);
+    var prevGrupo = JSON.stringify(grupo);
+    var res = aplicarDescanso(state, tipo);
+    state = res.estado;
+    var notas = res.resumo.slice();
+    if (tipo === 'longo') {
+      var limpouGrupo = false;
+      grupo.forEach(function (al) {
+        if (al.prato || al.bebida) {
+          al.prato = '';
+          al.pratoDuracao = '';
+          al.bebida = '';
+          al.bebidaDuracao = '';
+          limpouGrupo = true;
+        }
+      });
+      if (limpouGrupo) { saveGrupo(); notas.push('efeitos do grupo limpos'); }
+      if (Array.isArray(cardapio)) {
+        var petAtivos = cardapio.filter(function (it) { return !it.feito && (it.formato === 'petisco' || /^Petiscos/i.test(it.nome || '')); }).length;
+        if (petAtivos > 0) notas.push(petAtivos + ' lote(s) de petiscos no Cardápio (lembre da validade de 24h)');
+      }
+    }
+    saveState();
+    hydrateForm();
+    renderGrupo();
+    var titulo = tipo === 'curto' ? 'Descanso curto aplicado' : 'Descanso longo aplicado (+1 dia)';
+    showToast(titulo + (notas.length ? ': ' + notas.join(' · ') + '.' : '.'), 'Desfazer', function () {
+      state = JSON.parse(prevState);
+      grupo = JSON.parse(prevGrupo);
+      saveState();
+      saveGrupo();
+      hydrateForm();
+      renderGrupo();
+    }, 8000);
+  }
+  if (descansoCurtoBtn) descansoCurtoBtn.addEventListener('click', function () { executarDescanso('curto'); });
+  if (descansoLongoBtn) descansoLongoBtn.addEventListener('click', function () { executarDescanso('longo'); });
 
   if (tempDescontarBtn) {
     tempDescontarBtn.addEventListener('click', function () {
@@ -6232,14 +6505,33 @@
     var nome = calc.formatoInfo.nome + (state.criaturaNome ? ' de ' + state.criaturaNome : '');
     return nome + (muts.length ? ': ' + muts.join(', ') : '');
   }
+  function servirPratoNoGrupo(idx, txt, duracao, formato) {
+    if (!grupo[idx]) return;
+    var sommelier = habilidadesArquetipoAtivas(state).tem('mixologista', 14);
+    if (sommelier && formato === 'bebida') {
+      grupo[idx].bebida = txt;
+      grupo[idx].bebidaDuracao = duracao || '';
+    } else {
+      grupo[idx].prato = txt;
+      grupo[idx].pratoDuracao = duracao || '';
+    }
+    saveGrupo();
+    renderGrupo();
+    showToast('Servido para ' + grupo[idx].nome + '.');
+  }
+
   function renderGrupo() {
     if (!grupoListEl || !state) return;
     var sommelier = habilidadesArquetipoAtivas(state).tem('mixologista', 14);
     if (grupoCountEl) grupoCountEl.textContent = grupo.length + (grupo.length === 1 ? ' aliado' : ' aliados');
+    if (grupoClearAllBtn) {
+      var temAlgumAtivo = grupo.some(function (al) { return !!(al.prato || al.bebida); });
+      grupoClearAllBtn.hidden = !temAlgumAtivo;
+    }
     if (grupoNoteEl) {
       grupoNoteEl.textContent = sommelier
         ? 'Sommelier ativo (nv. 14+): cada aliado pode manter 1 Refeição/Petisco e 1 Bebida Mágica ao mesmo tempo (p. 38).'
-        : 'Cada criatura só fica sob 1 Refeição Mágica por vez; a segunda substitui a primeira (p. 31).';
+        : 'Quem está sob efeito de qual prato agora — a 2ª refeição substitui a 1ª (p. 31).';
     }
     grupoListEl.innerHTML = '';
     if (!grupo.length) {
@@ -6264,16 +6556,8 @@
       applyBtn.className = 'btn-ghost li-open-btn';
       applyBtn.textContent = 'Servir prato atual';
       applyBtn.addEventListener('click', function () {
-        var fmtAtual = state.formato || 'refeicao';
-        var txt = resumoPratoCurto();
-        if (sommelier && fmtAtual === 'bebida') {
-          grupo[idx].bebida = txt;
-        } else {
-          grupo[idx].prato = txt;
-        }
-        saveGrupo();
-        renderGrupo();
-        showToast('Servido para ' + al.nome + '.');
+        var calc = calcCozinha(state);
+        servirPratoNoGrupo(idx, resumoPratoCurto(), calc.formatoInfo.duracao, calc.formatoInfo.formato);
       });
       if (al.prato || al.bebida) {
         var clrBtn = document.createElement('button');
@@ -6282,7 +6566,9 @@
         clrBtn.textContent = 'limpar';
         clrBtn.addEventListener('click', function () {
           grupo[idx].prato = '';
+          grupo[idx].pratoDuracao = '';
           grupo[idx].bebida = '';
+          grupo[idx].bebidaDuracao = '';
           saveGrupo();
           renderGrupo();
         });
@@ -6309,26 +6595,45 @@
       var d1 = document.createElement('p');
       d1.className = 'coz-sel-desc';
       d1.innerHTML = '<strong>Refeição/Petisco:</strong> ';
-      d1.appendChild(document.createTextNode(al.prato || 'Nenhum efeito ativo'));
+      d1.appendChild(document.createTextNode(al.prato ? (al.prato + (al.pratoDuracao ? ' · ' + al.pratoDuracao : '')) : 'Nenhum efeito ativo'));
       card.appendChild(d1);
       if (sommelier || al.bebida) {
         var d2 = document.createElement('p');
         d2.className = 'coz-sel-desc';
         d2.innerHTML = '<strong>Bebida (Sommelier):</strong> ';
-        d2.appendChild(document.createTextNode(al.bebida || 'Nenhuma bebida ativa'));
+        d2.appendChild(document.createTextNode(al.bebida ? (al.bebida + (al.bebidaDuracao ? ' · ' + al.bebidaDuracao : '')) : 'Nenhuma bebida ativa'));
         card.appendChild(d2);
       }
       grupoListEl.appendChild(card);
+    });
+  }
+  if (grupoClearAllBtn) {
+    grupoClearAllBtn.addEventListener('click', function () {
+      var prev = JSON.stringify(grupo);
+      grupo.forEach(function (al) {
+        al.prato = '';
+        al.pratoDuracao = '';
+        al.bebida = '';
+        al.bebidaDuracao = '';
+      });
+      saveGrupo();
+      renderGrupo();
+      showToast('Efeitos ativos de todo o grupo limpos.', 'Desfazer', function () {
+        grupo = JSON.parse(prev);
+        saveGrupo();
+        renderGrupo();
+      });
     });
   }
   if (grupoAddBtn) {
     grupoAddBtn.addEventListener('click', function () {
       var nome = (grupoNomeInput && grupoNomeInput.value ? grupoNomeInput.value : '').trim();
       if (!nome) { showToast('Informe o nome do aliado.'); return; }
-      grupo.push({ id: Date.now().toString(36), nome: nome, prato: '', bebida: '' });
+      grupo.push({ id: Date.now().toString(36), nome: nome, prato: '', pratoDuracao: '', bebida: '', bebidaDuracao: '' });
       if (grupoNomeInput) grupoNomeInput.value = '';
       saveGrupo();
       renderGrupo();
+      if (typeof renderCardapio === 'function' && cardapio.length) renderCardapio();
     });
   }
   var DESPENSA_KEY = 'cozinheiro-despensa-v1';
@@ -6361,9 +6666,12 @@
   var despNotasInput = document.getElementById('coz-desp-notas');
   var despAddBtn = document.getElementById('coz-desp-add-btn');
   var despKitBtn = document.getElementById('coz-desp-kit-btn');
+  var despBuscaInput = document.getElementById('coz-desp-busca');
   var despFiltroTipo = document.getElementById('coz-desp-filtro-tipo');
   var despOcultarZero = document.getElementById('coz-desp-ocultar-zero');
   var despListEl = document.getElementById('coz-desp-list');
+  var comprasBodyEl = document.getElementById('coz-compras-body');
+  var comprasCopyBtn = document.getElementById('coz-compras-copy-btn');
   var cozRamosGrid = document.getElementById('coz-ramos-grid');
 
   // Preenche tipos e selects de ramos
@@ -6379,6 +6687,7 @@
       despFiltroTipo.appendChild(optF);
     }
   });
+  if (despBuscaInput) despBuscaInput.addEventListener('input', function () { renderDespensaLista(); });
   if (despFiltroTipo) despFiltroTipo.addEventListener('change', function () { renderDespensaLista(); });
   if (despOcultarZero) despOcultarZero.addEventListener('change', function () { renderDespensaLista(); });
 
@@ -6484,11 +6793,13 @@
       return;
     }
     var filtroTipo = despFiltroTipo ? despFiltroTipo.value : '';
+    var filtroBusca = despBuscaInput ? normalizeSearch(despBuscaInput.value || '') : '';
     var ocultarZero = !!(despOcultarZero && despOcultarZero.checked);
     var visiveis = 0;
     despensa.forEach(function (it, idx) {
       if (filtroTipo && it.tipo !== filtroTipo) return;
       if (ocultarZero && it.porcoes != null && it.porcoes <= 0) return;
+      if (filtroBusca && normalizeSearch((it.nome || '') + ' ' + (it.tipo || '') + ' ' + (it.notas || '')).indexOf(filtroBusca) === -1) return;
       visiveis++;
       var card = document.createElement('div');
       card.className = 'coz-sel-card';
@@ -6519,8 +6830,15 @@
         state.criaturaNome = it.nome;
         state.criaturaTamanho = it.tamanho;
         state.despensaOrigemId = it.id || '';
-        if (it.tipo && state.criaturaTipos.indexOf(it.tipo) === -1) {
-          state.criaturaTipos = [it.tipo];
+        state.despensaOrigemNotas = it.notas || '';
+        if (it.tipo) {
+          var hab = habilidadesArquetipoAtivas(state);
+          var isMulti = hab.tem('exotico', 6) || hab.tem('exotico', 10) || hab.tem('exotico', 14);
+          if (isMulti) {
+            if (state.criaturaTipos.indexOf(it.tipo) === -1) state.criaturaTipos = state.criaturaTipos.concat([it.tipo]);
+          } else {
+            state.criaturaTipos = [it.tipo];
+          }
         }
         saveState();
         criaturaNomeInput.value = state.criaturaNome;
@@ -6619,6 +6937,7 @@
 
   function updateDespensa() {
     syncDespPresets();
+    renderListaComprasRamos();
     var isProg = state.modoProgressao !== false;
     var progAtual = progressoNivel(state.nivel, state.iniciado);
     var tempBloqueado = isProg && progAtual.maxTemperos === 0;
@@ -6867,6 +7186,54 @@
       row.appendChild(nm);
       row.appendChild(ctrl);
       estoqueRamosGrid.appendChild(row);
+    });
+    renderListaComprasRamos();
+  }
+
+  function renderListaComprasRamos() {
+    if (!comprasBodyEl) return;
+    var listaC = typeof cardapio !== 'undefined' ? cardapio : [];
+    var res = calcListaComprasRamos(listaC, estoqueRamos, state ? state.tempArtesao !== false : true);
+    comprasBodyEl.innerHTML = '';
+    if (!res.pratosContados) {
+      if (comprasCopyBtn) comprasCopyBtn.hidden = true;
+      var p0 = document.createElement('p');
+      p0.className = 'mao-obra-note';
+      p0.style.margin = '0';
+      p0.textContent = 'Nenhum prato pendente com temperos no Cardápio da sessão.';
+      comprasBodyEl.appendChild(p0);
+      return;
+    }
+    if (!res.comprar.length) {
+      if (comprasCopyBtn) comprasCopyBtn.hidden = true;
+      var pOk = document.createElement('p');
+      pOk.className = 'coz-sel-desc';
+      pOk.textContent = 'Seu estoque já cobre todos os ramos dos ' + res.pratosContados + ' prato(s) pendentes do Cardápio.';
+      comprasBodyEl.appendChild(pOk);
+      return;
+    }
+    if (comprasCopyBtn) comprasCopyBtn.hidden = false;
+    var pills = document.createElement('div');
+    pills.className = 'recipe-ing';
+    res.comprar.forEach(function (rm) { pills.appendChild(makeRamoPill(rm.id, rm.falta)); });
+    comprasBodyEl.appendChild(pills);
+    var tot = document.createElement('p');
+    tot.className = 'coz-sel-desc';
+    tot.innerHTML = 'Faltam para ' + res.pratosContados + ' prato(s) pendente(s): <strong>' + fmtMoeda(res.final) + '</strong>' + (res.artesao ? ' (com Artesão −20%)' : ' (preço cheio)');
+    comprasBodyEl.appendChild(tot);
+  }
+
+  if (comprasCopyBtn) {
+    comprasCopyBtn.addEventListener('click', function () {
+      var listaC = typeof cardapio !== 'undefined' ? cardapio : [];
+      var res = calcListaComprasRamos(listaC, estoqueRamos, state ? state.tempArtesao !== false : true);
+      if (!res.comprar.length) return;
+      var linhas = ['**Lista de compras de Ramos (Cozinheiro)**'];
+      res.comprar.forEach(function (rm) {
+        linhas.push('• ' + rm.falta + '× Ramo ' + rm.nome + ' (' + fmtMoeda(rm.subtotalCheio) + ' cheio)');
+      });
+      linhas.push('**Total' + (res.artesao ? ' (Artesão −20%)' : '') + ':** ' + fmtMoeda(res.final));
+      copyText(linhas.join('\n'), comprasCopyBtn, 'Lista copiada!');
     });
   }
 
@@ -7965,6 +8332,52 @@
         });
         top.appendChild(openBtn);
       }
+      var copyRowBtn = document.createElement('button');
+      copyRowBtn.type = 'button';
+      copyRowBtn.className = 'btn-ghost li-open-btn';
+      copyRowBtn.textContent = 'Copiar';
+      copyRowBtn.addEventListener('click', function () {
+        var txt = '**' + it.nome + '** (CD ' + it.cd + ') · ' + it.rende + '\n• ' + it.detalhes;
+        copyText(txt, copyRowBtn, 'Copiado!');
+      });
+      top.appendChild(copyRowBtn);
+      if (!it.feito && typeof grupo !== 'undefined' && Array.isArray(grupo) && grupo.length > 0 && typeof servirPratoNoGrupo === 'function') {
+        if (grupo.length === 1) {
+          var srvBtn = document.createElement('button');
+          srvBtn.type = 'button';
+          srvBtn.className = 'btn-ghost li-open-btn';
+          srvBtn.textContent = 'Servir a ' + grupo[0].nome;
+          srvBtn.addEventListener('click', function () {
+            var dur = it.snapshot ? infoFormato(it.snapshot).duracao : '';
+            servirPratoNoGrupo(0, it.nome + ' — ' + it.detalhes, dur, it.formato || 'refeicao');
+          });
+          top.appendChild(srvBtn);
+        } else {
+          var srvSel = document.createElement('select');
+          srvSel.className = 'coz-comp-preset';
+          srvSel.style.maxWidth = '130px';
+          srvSel.style.height = '24px';
+          srvSel.style.marginLeft = '6px';
+          srvSel.setAttribute('aria-label', 'Servir ' + it.nome + ' a um aliado');
+          var o0 = document.createElement('option');
+          o0.value = '';
+          o0.textContent = 'Servir a...';
+          srvSel.appendChild(o0);
+          grupo.forEach(function (al, gIdx) {
+            var o = document.createElement('option');
+            o.value = String(gIdx);
+            o.textContent = al.nome;
+            srvSel.appendChild(o);
+          });
+          srvSel.addEventListener('change', function () {
+            if (srvSel.value === '') return;
+            var dur = it.snapshot ? infoFormato(it.snapshot).duracao : '';
+            servirPratoNoGrupo(Number(srvSel.value), it.nome + ' — ' + it.detalhes, dur, it.formato || 'refeicao');
+            srvSel.value = '';
+          });
+          top.appendChild(srvSel);
+        }
+      }
       var isRefeicaoAtiva = !it.feito && (it.formato === 'refeicao' || (!it.formato && /^Refeição/i.test(it.nome || '')));
       if (isRefeicaoAtiva) {
         var fracBtn = document.createElement('button');
@@ -8113,9 +8526,11 @@
       pend.textContent = 'Pendente: ' + fmtMoeda(pendPo);
       listaTotalEl.appendChild(pend);
     }
+    if (typeof renderListaComprasRamos === 'function') renderListaComprasRamos();
   }
 
   addListaBtn.addEventListener('click', function () {
+    var calcAtual = calcCozinha(state);
     cardapio.push(pratoAtualResumo());
     saveCardapio();
     renderCardapio();
@@ -8130,7 +8545,24 @@
         }
       }
     }
-    if (origemDesp) {
+    var temRamosEst = state.origemRamos === 'estoque' && calcAtual.custoTemperos.itens.length > 0 && typeof estoqueRamos !== 'undefined';
+    var checkEst = temRamosEst ? descontarRamosEstoque(estoqueRamos, calcAtual.custoTemperos.ramosAgregados) : null;
+    var podeDescontarRamos = !!(checkEst && checkEst.ok);
+
+    if (origemDesp && podeDescontarRamos) {
+      showToast('Prato adicionado. Descontar 1 porção de ' + origemDesp.nome + ' e os ramos do estoque?', 'Descontar tudo', function () {
+        if (origemDesp.porcoes > 0) {
+          origemDesp.porcoes--;
+          saveDespensa();
+          renderDespensaLista();
+        }
+        estoqueRamos = checkEst.novoEstoque;
+        if (typeof saveEstoqueRamos === 'function') saveEstoqueRamos();
+        if (typeof renderEstoqueRamos === 'function') renderEstoqueRamos();
+        update();
+        showToast('Descontado: 1 porção e ramos do estoque.');
+      }, 7500);
+    } else if (origemDesp) {
       showToast('Prato adicionado. Descontar 1 porção de ' + origemDesp.nome + '?', '−1 porção', function () {
         if (origemDesp.porcoes > 0) {
           origemDesp.porcoes--;
@@ -8138,6 +8570,14 @@
           renderDespensaLista();
           showToast(origemDesp.nome + ': restam ' + origemDesp.porcoes + ' porção(ões) na despensa.');
         }
+      }, 7000);
+    } else if (podeDescontarRamos) {
+      showToast('Prato adicionado. Descontar os ramos usados do estoque?', 'Descontar ramos', function () {
+        estoqueRamos = checkEst.novoEstoque;
+        if (typeof saveEstoqueRamos === 'function') saveEstoqueRamos();
+        if (typeof renderEstoqueRamos === 'function') renderEstoqueRamos();
+        update();
+        showToast('Ramos do prato descontados do estoque.');
       }, 7000);
     } else {
       showToast('Prato adicionado ao cardápio da sessão.');

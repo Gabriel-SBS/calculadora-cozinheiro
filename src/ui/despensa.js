@@ -28,9 +28,12 @@
   var despNotasInput = document.getElementById('coz-desp-notas');
   var despAddBtn = document.getElementById('coz-desp-add-btn');
   var despKitBtn = document.getElementById('coz-desp-kit-btn');
+  var despBuscaInput = document.getElementById('coz-desp-busca');
   var despFiltroTipo = document.getElementById('coz-desp-filtro-tipo');
   var despOcultarZero = document.getElementById('coz-desp-ocultar-zero');
   var despListEl = document.getElementById('coz-desp-list');
+  var comprasBodyEl = document.getElementById('coz-compras-body');
+  var comprasCopyBtn = document.getElementById('coz-compras-copy-btn');
   var cozRamosGrid = document.getElementById('coz-ramos-grid');
 
   // Preenche tipos e selects de ramos
@@ -46,6 +49,7 @@
       despFiltroTipo.appendChild(optF);
     }
   });
+  if (despBuscaInput) despBuscaInput.addEventListener('input', function () { renderDespensaLista(); });
   if (despFiltroTipo) despFiltroTipo.addEventListener('change', function () { renderDespensaLista(); });
   if (despOcultarZero) despOcultarZero.addEventListener('change', function () { renderDespensaLista(); });
 
@@ -151,11 +155,13 @@
       return;
     }
     var filtroTipo = despFiltroTipo ? despFiltroTipo.value : '';
+    var filtroBusca = despBuscaInput ? normalizeSearch(despBuscaInput.value || '') : '';
     var ocultarZero = !!(despOcultarZero && despOcultarZero.checked);
     var visiveis = 0;
     despensa.forEach(function (it, idx) {
       if (filtroTipo && it.tipo !== filtroTipo) return;
       if (ocultarZero && it.porcoes != null && it.porcoes <= 0) return;
+      if (filtroBusca && normalizeSearch((it.nome || '') + ' ' + (it.tipo || '') + ' ' + (it.notas || '')).indexOf(filtroBusca) === -1) return;
       visiveis++;
       var card = document.createElement('div');
       card.className = 'coz-sel-card';
@@ -186,8 +192,15 @@
         state.criaturaNome = it.nome;
         state.criaturaTamanho = it.tamanho;
         state.despensaOrigemId = it.id || '';
-        if (it.tipo && state.criaturaTipos.indexOf(it.tipo) === -1) {
-          state.criaturaTipos = [it.tipo];
+        state.despensaOrigemNotas = it.notas || '';
+        if (it.tipo) {
+          var hab = habilidadesArquetipoAtivas(state);
+          var isMulti = hab.tem('exotico', 6) || hab.tem('exotico', 10) || hab.tem('exotico', 14);
+          if (isMulti) {
+            if (state.criaturaTipos.indexOf(it.tipo) === -1) state.criaturaTipos = state.criaturaTipos.concat([it.tipo]);
+          } else {
+            state.criaturaTipos = [it.tipo];
+          }
         }
         saveState();
         criaturaNomeInput.value = state.criaturaNome;
@@ -286,6 +299,7 @@
 
   function updateDespensa() {
     syncDespPresets();
+    renderListaComprasRamos();
     var isProg = state.modoProgressao !== false;
     var progAtual = progressoNivel(state.nivel, state.iniciado);
     var tempBloqueado = isProg && progAtual.maxTemperos === 0;
@@ -534,6 +548,54 @@
       row.appendChild(nm);
       row.appendChild(ctrl);
       estoqueRamosGrid.appendChild(row);
+    });
+    renderListaComprasRamos();
+  }
+
+  function renderListaComprasRamos() {
+    if (!comprasBodyEl) return;
+    var listaC = typeof cardapio !== 'undefined' ? cardapio : [];
+    var res = calcListaComprasRamos(listaC, estoqueRamos, state ? state.tempArtesao !== false : true);
+    comprasBodyEl.innerHTML = '';
+    if (!res.pratosContados) {
+      if (comprasCopyBtn) comprasCopyBtn.hidden = true;
+      var p0 = document.createElement('p');
+      p0.className = 'mao-obra-note';
+      p0.style.margin = '0';
+      p0.textContent = 'Nenhum prato pendente com temperos no Cardápio da sessão.';
+      comprasBodyEl.appendChild(p0);
+      return;
+    }
+    if (!res.comprar.length) {
+      if (comprasCopyBtn) comprasCopyBtn.hidden = true;
+      var pOk = document.createElement('p');
+      pOk.className = 'coz-sel-desc';
+      pOk.textContent = 'Seu estoque já cobre todos os ramos dos ' + res.pratosContados + ' prato(s) pendentes do Cardápio.';
+      comprasBodyEl.appendChild(pOk);
+      return;
+    }
+    if (comprasCopyBtn) comprasCopyBtn.hidden = false;
+    var pills = document.createElement('div');
+    pills.className = 'recipe-ing';
+    res.comprar.forEach(function (rm) { pills.appendChild(makeRamoPill(rm.id, rm.falta)); });
+    comprasBodyEl.appendChild(pills);
+    var tot = document.createElement('p');
+    tot.className = 'coz-sel-desc';
+    tot.innerHTML = 'Faltam para ' + res.pratosContados + ' prato(s) pendente(s): <strong>' + fmtMoeda(res.final) + '</strong>' + (res.artesao ? ' (com Artesão −20%)' : ' (preço cheio)');
+    comprasBodyEl.appendChild(tot);
+  }
+
+  if (comprasCopyBtn) {
+    comprasCopyBtn.addEventListener('click', function () {
+      var listaC = typeof cardapio !== 'undefined' ? cardapio : [];
+      var res = calcListaComprasRamos(listaC, estoqueRamos, state ? state.tempArtesao !== false : true);
+      if (!res.comprar.length) return;
+      var linhas = ['**Lista de compras de Ramos (Cozinheiro)**'];
+      res.comprar.forEach(function (rm) {
+        linhas.push('• ' + rm.falta + '× Ramo ' + rm.nome + ' (' + fmtMoeda(rm.subtotalCheio) + ' cheio)');
+      });
+      linhas.push('**Total' + (res.artesao ? ' (Artesão −20%)' : '') + ':** ' + fmtMoeda(res.final));
+      copyText(linhas.join('\n'), comprasCopyBtn, 'Lista copiada!');
     });
   }
 

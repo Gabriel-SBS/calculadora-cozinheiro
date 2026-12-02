@@ -462,3 +462,36 @@ test('Catálogo de criaturas, Kit nv. 1 da Despensa, Defumador e Alimento Comum/
   assert.equal(app.avaliarTemperosFormato(estado({ nivel: 5, formato: 'comum', temperos: ['pimenta_ardida'] })).length, 0);
   assert.equal(app.avaliarTemperosFormato(estado({ nivel: 5, formato: 'comum', temperos: ['essencia_mutagenica'] })).length, 1);
 });
+
+test('Lista de compras de ramos para o Cardápio e Descanso Curto/Longo', () => {
+  // 2 pratos pendentes com Essência Curativa (vermelho 50 + azul 50 = 100 PO) e 1 já consumido
+  const card = [
+    { feito: false, qtd: 2, snapshot: estado({ temperos: ['essencia_curativa'] }) },
+    { feito: true, qtd: 1, snapshot: estado({ temperos: ['fermento_arcanogastrico'] }) }
+  ];
+  const est = Object.assign(app.estoqueRamosVazio(), { vermelho: 1, azul: 0 });
+  // Precisa 2 vermelhos e 2 azuis; tem 1 vermelho -> falta 1 vermelho (50) + 2 azuis (100) = 150 PO cheio, 120 PO com Artesão
+  const compras = app.calcListaComprasRamos(card, est, true);
+  assert.equal(compras.pratosContados, 1);
+  approx(compras.cheioTotal, 150);
+  approx(compras.final, 120);
+
+  // Descanso Curto: zera Cozinha de Mefistófeles
+  const sRest = estado({
+    nivel: 14,
+    arquetipo: 'hells_kitchen',
+    arquetiposExtras: ['mixologista'],
+    usosArquetipo: { esquentarMetal: 2, demonologia: true, defumador: true, mefistofeles: true }
+  });
+  sRest.barril[0] = { nome: 'Cerveja', preco: app.paraPo(4, 'pc'), precoMoeda: 'pc', litros: 0, poAcumulado: 0, volumeUnidade: 1, poDia: 1, poDiaMoeda: 'po', barato: true, bebidaMagica: false, diasBebida: 0 };
+  const dCurto = app.aplicarDescanso(sRest, 'curto');
+  assert.equal(dCurto.estado.usosArquetipo.mefistofeles, false);
+  assert.equal(dCurto.estado.usosArquetipo.defumador, true);
+
+  // Descanso Longo: reseta usos diários e avança +1 dia no Barril (via Arquétipo Extra Mixologista)
+  const dLongo = app.aplicarDescanso(sRest, 'longo');
+  assert.equal(dLongo.estado.usosArquetipo.defumador, false);
+  assert.equal(dLongo.estado.usosArquetipo.demonologia, false);
+  assert.equal(dLongo.estado.usosArquetipo.mefistofeles, false);
+  approx(dLongo.estado.barril[0].litros, 3);
+});

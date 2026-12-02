@@ -2167,10 +2167,47 @@
   .coz-desp-filtros {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
-  .coz-desp-filtros select { width: auto; min-width: 170px; height: 34px; font-size: var(--fs-xs); }
+  .coz-desp-filtros input[type="search"] { flex: 1; min-width: 180px; height: 34px; font-size: var(--fs-xs); }
+  .coz-desp-filtros select { width: auto; min-width: 150px; height: 34px; font-size: var(--fs-xs); }
+  .coz-desp-nota-view {
+    margin: 0;
+    padding: 6px 0;
+    border-top: 1px dashed var(--border);
+    font-size: var(--fs-xs);
+    color: var(--text-dim);
+  }
+  .coz-desp-nota-view strong { color: var(--accent); }
+  .coz-compras-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--border);
+  }
+  .coz-ref-table-wrap { overflow-x: auto; }
+  .coz-ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-xs);
+  }
+  .coz-ref-table th, .coz-ref-table td {
+    text-align: left;
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .coz-ref-table th {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  .coz-ref-table tr.is-cur td {
+    color: var(--accent);
+    font-weight: 700;
+  }
   .coz-comp-bar {
     display: flex;
     align-items: center;
