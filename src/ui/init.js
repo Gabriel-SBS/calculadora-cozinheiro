@@ -49,12 +49,14 @@
   estoqueRamos = loadEstoqueRamos();
   receitas = loadReceitas();
   grupo = loadGrupo();
+  homebrewCriaturas = loadHomebrewCriaturas();
   hydrateForm();
   renderCardapio();
   renderDespensaLista();
   renderEstoqueRamos();
   renderReceitas();
   renderGrupo();
+  renderHomebrewLista();
   checkSharedCardapio();
 
   // Exportar / Importar backup completo (.json)
@@ -73,7 +75,8 @@
         despensa: despensa,
         estoqueRamos: estoqueRamos,
         receitas: receitas,
-        grupo: grupo
+        grupo: grupo,
+        homebrewCriaturas: homebrewCriaturas
       };
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
@@ -114,12 +117,14 @@
           }
           if (Array.isArray(data.receitas)) { receitas = data.receitas; saveReceitas(); }
           if (Array.isArray(data.grupo)) { grupo = data.grupo; saveGrupo(); }
+          if (Array.isArray(data.homebrewCriaturas)) { homebrewCriaturas = data.homebrewCriaturas; saveHomebrewCriaturas(); }
           hydrateForm();
           renderCardapio();
           renderDespensaLista();
           renderEstoqueRamos();
           renderReceitas();
           renderGrupo();
+          renderHomebrewLista();
           showToast('Backup importado com sucesso!');
         } catch (e) {
           showToast('Não foi possível ler o arquivo JSON de backup.');

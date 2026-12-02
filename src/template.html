@@ -235,10 +235,8 @@
 
       <div id="coz-criatura-block">
       <div class="field-group">
-        <label for="coz-criatura-preset">Sugestões de criatura / kit nv. 1 (opcional)</label>
-        <select id="coz-criatura-preset">
-          <option value="">Escolher criatura do catálogo (preenche tamanho, tipo e sugere mutações)...</option>
-        </select>
+        <span class="label" id="coz-criatura-combo-label">Buscar criatura do SRD (308 em PT-BR) ou homebrew</span>
+        <div id="coz-criatura-combo-wrap"></div>
       </div>
 
       <div class="coz-grid-2">
@@ -265,6 +263,52 @@
         <span class="label">Mutações sugeridas para esta criatura (clique para adicionar)</span>
         <div class="coz-tipos-chips" id="coz-criatura-sug-chips"></div>
       </div>
+
+      <details class="mods" id="coz-homebrew-details">
+        <summary class="mods-summary">Criaturas Homebrew <span class="mods-total" id="coz-hb-count">0 salvas</span></summary>
+        <div class="mods-body">
+          <p class="magicos-note">Cadastre monstros próprios da sua mesa para aparecerem na busca acima com mutações sugeridas, ou exporte/importe em JSON.</p>
+          <div class="coz-grid-2">
+            <div class="field-group">
+              <label for="coz-hb-nome">Nome da criatura</label>
+              <input id="coz-hb-nome" type="text" placeholder="Ex.: Salamandra Abissal" autocomplete="off" />
+            </div>
+            <div class="field-group">
+              <label for="coz-hb-tam">Tamanho</label>
+              <select id="coz-hb-tam">
+                <option value="miudo">Miúdo (1 porção)</option>
+                <option value="pequeno">Pequeno (3 porções)</option>
+                <option value="medio" selected>Médio (8 porções)</option>
+                <option value="grande">Grande (20 porções)</option>
+                <option value="enorme">Enorme (100 porções)</option>
+                <option value="imenso">Imenso (Incontável)</option>
+              </select>
+            </div>
+          </div>
+          <div class="coz-grid-2">
+            <div class="field-group">
+              <label for="coz-hb-tipo">Tipo</label>
+              <select id="coz-hb-tipo"></select>
+            </div>
+            <div class="field-group">
+              <label for="coz-hb-mut-sel">Adicionar mutação sugerida</label>
+              <select id="coz-hb-mut-sel"></select>
+            </div>
+          </div>
+          <div class="coz-inline-form">
+            <input id="coz-hb-mut-det" type="text" placeholder="Detalhe da mutação (ex.: Fogo, Voo 18 m)" autocomplete="off" />
+            <button type="button" class="btn-ghost" id="coz-hb-mut-add">+ Mutação</button>
+          </div>
+          <div class="coz-tipos-chips" id="coz-hb-mut-chips"></div>
+          <div class="coz-inline-actions">
+            <button type="button" class="btn-ghost" id="coz-hb-save-btn">Salvar criatura homebrew</button>
+            <button type="button" class="btn-reset" id="coz-hb-export-btn">exportar (.json)</button>
+            <button type="button" class="btn-reset" id="coz-hb-import-btn">importar (.json)</button>
+            <input type="file" id="coz-hb-file-input" accept=".json,application/json" hidden />
+          </div>
+          <div class="coz-sel-list" id="coz-hb-list"></div>
+        </div>
+      </details>
       </div>
 
       <div class="field-group" id="coz-tipos-wrap" hidden>

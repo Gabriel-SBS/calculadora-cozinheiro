@@ -10,6 +10,7 @@ const SRC = path.join(__dirname, '..', 'src');
 const ARQUIVOS = [
   'data/ramos.js',
   'data/classe.js',
+  'data/criaturas.js',
   'data/temperos.js',
   'data/mutacoes.js',
   'core/util.js',
@@ -439,10 +440,11 @@ test('Talentos de Arquétipo: Extra (p. 211), Versátil (p. 211) e Duplo (p. 214
 });
 
 test('Catálogo de criaturas, Kit nv. 1 da Despensa, Defumador e Alimento Comum/Poção', () => {
-  // Todas as mutações sugeridas no catálogo de criaturas existem em MUTACOES_DB
-  assert.ok(app.CRIATURAS_SUGESTOES.length >= 15);
+  // Todas as 308 criaturas (SRD 5.1 em PT-BR + Kit nv. 1) têm tamanho, tipo comestível e mutações válidas
+  assert.ok(app.CRIATURAS_SUGESTOES.length >= 300);
   for (const cr of app.CRIATURAS_SUGESTOES) {
     assert.ok(app.tamanhoById(cr.tamanho), `tamanho inválido em ${cr.id}`);
+    assert.ok(app.TIPOS_CRIATURA.includes(cr.tipo), `tipo não comestível ou inválido em ${cr.id}: ${cr.tipo}`);
     for (const s of cr.mutacoes) {
       assert.ok(app.mutacaoById(s.id), `mutação sugerida inexistente: ${s.id}`);
     }
