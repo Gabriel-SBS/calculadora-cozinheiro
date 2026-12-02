@@ -22,10 +22,46 @@
   var ramosKitBtn = document.getElementById('coz-ramos-kit-btn');
   var estoqueRamosGrid = document.getElementById('coz-estoque-ramos-grid');
 
-  var despCriaturaInput = document.getElementById('coz-desp-criatura');
+  var despCriaturaWrap = document.getElementById('coz-desp-criatura-wrap');
   var despTamSelect = document.getElementById('coz-desp-tam');
   var despTipoSelect = document.getElementById('coz-desp-tipo');
   var despNotasInput = document.getElementById('coz-desp-notas');
+  var despCriaturaVal = '';
+  var despCriaturaCombo = null;
+  if (despCriaturaWrap) {
+    despCriaturaCombo = createCombo({
+      placeholder: 'Buscar monstro (ex.: dragão, aranha, quimera...)',
+      labelId: 'coz-desp-criatura-label',
+      value: '',
+      search: function (q) {
+        var nq = normalizeSearch(q);
+        var todas = typeof todasCriaturasCatalogo === 'function' ? todasCriaturasCatalogo() : (typeof CRIATURAS_DB !== 'undefined' ? CRIATURAS_DB : []);
+        if (!nq) return todas.slice(0, 40);
+        return todas.filter(function (c) {
+          var mutBlob = (c.mutacoes || []).map(function (x) { return (x.detalhe || '') + ' ' + (x.id || ''); }).join(' ');
+          var blob = normalizeSearch((c.nome || '') + ' ' + (c.en || '') + ' ' + (c.tipo || '') + ' ' + (c.grupo || '') + ' ' + mutBlob);
+          return blob.indexOf(nq) !== -1;
+        }).slice(0, 50);
+      },
+      group: function (c) { return { key: c.tipo || 'Criaturas' }; },
+      meta: function (c) { return (c.nd != null ? 'ND ' + c.nd : '') + (c.tamanho ? ' · ' + c.tamanho : ''); },
+      emptyText: 'Criatura fora do catálogo — você pode clicar em Guardar mesmo assim.',
+      selectOnFocus: true,
+      openOnFocus: true,
+      openEmpty: true,
+      onInput: function (texto) { despCriaturaVal = texto || ''; },
+      onClear: function () { despCriaturaVal = ''; },
+      onPick: function (c) {
+        despCriaturaVal = c.nome;
+        if (despTamSelect && c.tamanho) despTamSelect.value = c.tamanho;
+        if (despTipoSelect && c.tipo) despTipoSelect.value = c.tipo;
+        if (despNotasInput && !despNotasInput.value.trim() && c.mutacoes && c.mutacoes.length) {
+          despNotasInput.value = c.mutacoes.map(function (m) { return m.detalhe || m.id; }).slice(0, 2).join(', ');
+        }
+      }
+    });
+    despCriaturaWrap.appendChild(despCriaturaCombo);
+  }
   var despAddBtn = document.getElementById('coz-desp-add-btn');
   var despKitBtn = document.getElementById('coz-desp-kit-btn');
   var despBuscaInput = document.getElementById('coz-desp-busca');
@@ -449,7 +485,8 @@
     update();
   });
   despAddBtn.addEventListener('click', function () {
-    var nome = (despCriaturaInput.value || '').trim();
+    var inputEl = despCriaturaCombo ? despCriaturaCombo.querySelector('input') : null;
+    var nome = (inputEl ? inputEl.value : despCriaturaVal || '').trim();
     if (!nome) { showToast('Informe o nome da criatura abatida.'); return; }
     var tam = tamanhoById(despTamSelect.value);
     despensa.push({
@@ -460,7 +497,9 @@
       porcoes: tam ? tam.porcoes : 8,
       notas: (despNotasInput.value || '').trim()
     });
-    despCriaturaInput.value = '';
+    despCriaturaVal = '';
+    if (despCriaturaCombo && despCriaturaCombo.setValue) despCriaturaCombo.setValue('');
+    else if (inputEl) inputEl.value = '';
     despNotasInput.value = '';
     saveDespensa();
     renderDespensaLista();

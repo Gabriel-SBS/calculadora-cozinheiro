@@ -1660,6 +1660,8 @@
   var receitaSaveBtn = document.getElementById('coz-receita-save-btn');
   var receitasListEl = document.getElementById('coz-receitas-list');
   var receitasCountEl = document.getElementById('coz-receitas-count');
+  var receitasBuscaInput = document.getElementById('coz-receitas-busca');
+  if (receitasBuscaInput) receitasBuscaInput.addEventListener('input', renderReceitas);
   var grupoNoteEl = document.getElementById('coz-grupo-note');
   var grupoNomeInput = document.getElementById('coz-grupo-nome');
   var grupoAddBtn = document.getElementById('coz-grupo-add-btn');
@@ -1788,6 +1790,7 @@
   function renderReceitas() {
     if (!receitasListEl) return;
     if (receitasCountEl) receitasCountEl.textContent = receitas.length + (receitas.length === 1 ? ' salva' : ' salvas');
+    if (receitasBuscaInput) receitasBuscaInput.hidden = receitas.length < 2;
     receitasListEl.innerHTML = '';
     if (!receitas.length) {
       var p = document.createElement('p');
@@ -1796,7 +1799,23 @@
       receitasListEl.appendChild(p);
       return;
     }
+    var termoRec = receitasBuscaInput && receitasBuscaInput.value ? normalizeSearch(receitasBuscaInput.value) : '';
+    var filtradas = [];
     receitas.forEach(function (rec, idx) {
+      if (!termoRec) { filtradas.push({ rec: rec, idx: idx }); return; }
+      var hay = normalizeSearch((rec.nome || '') + ' ' + (rec.resumo || ''));
+      if (hay.indexOf(termoRec) !== -1) filtradas.push({ rec: rec, idx: idx });
+    });
+    if (!filtradas.length) {
+      var p2 = document.createElement('p');
+      p2.className = 'mao-obra-note';
+      p2.textContent = 'Nenhuma receita encontrada para "' + receitasBuscaInput.value.trim() + '".';
+      receitasListEl.appendChild(p2);
+      return;
+    }
+    filtradas.forEach(function (entry) {
+      var rec = entry.rec;
+      var idx = entry.idx;
       var card = document.createElement('div');
       card.className = 'coz-sel-card';
       var head = document.createElement('div');

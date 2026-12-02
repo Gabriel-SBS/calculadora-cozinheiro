@@ -1,4 +1,4 @@
-const CACHE = 'cozinheiro-v1';
+const CACHE = 'cozinheiro-v2-4';
 const PAGINA = './index.html';
 
 self.addEventListener('install', (event) => {
