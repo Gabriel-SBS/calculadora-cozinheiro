@@ -740,6 +740,8 @@
               : 'Nenhum arquétipo selecionado. Escolha um Arquétipo Culinário na aba Cozinha.');
         }
       }
+      var resActionsEsp = document.querySelector('.result-actions');
+      if (resActionsEsp) resActionsEsp.hidden = true;
       resultLabel.textContent = 'Especialidades';
       resultEl.textContent = 'Sem arquétipo';
       cbLabel.textContent = 'Especialidades';
@@ -756,6 +758,8 @@
     }
 
     if (especVazioEl) especVazioEl.hidden = true;
+    var resActionsOk = document.querySelector('.result-actions');
+    if (resActionsOk) resActionsOk.hidden = false;
     var disponiveis = isProg ? hab.arquetipos : ['mixologista', 'exotico', 'acougueiro', 'hells_kitchen'];
     if (disponiveis.indexOf(especAtual) === -1) especAtual = disponiveis[0];
 

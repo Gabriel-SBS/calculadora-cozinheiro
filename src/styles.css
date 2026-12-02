@@ -821,9 +821,11 @@
     font-size: var(--fs-md);
     list-style: none;
     display: flex;
-    gap: var(--sp-2);
+    flex-wrap: wrap;
+    gap: 4px 10px;
     align-items: baseline;
   }
+  .mods-summary .mods-total { margin-left: auto; flex-shrink: 0; }
   .mods-body { padding: 0 var(--sp-3) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3); }
   .mods-total { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--accent); font-weight: 500; }
   .mods-list { display: flex; flex-direction: column; max-height: 340px; overflow-y: auto; }
@@ -2261,6 +2263,55 @@
   }
   input::placeholder { color: var(--text-dim); opacity: 1; }
   .coz-fav-search { width: 100%; margin-bottom: 10px; }
+  .foot { grid-column: 1 / -1; }
+  .coz-quick-perfil {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 10px 14px;
+    margin: 0 0 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .coz-qp-item { display: inline-flex; align-items: center; gap: 8px; }
+  .coz-qp-item label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0;
+  }
+  .coz-qp-item input {
+    width: 64px;
+    height: 34px;
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: center;
+  }
+  .coz-qp-arq select { height: 34px; padding: 4px 10px; font-size: 13.5px; }
+  .coz-qp-bp {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .coz-qp-hint { font-size: 12px; color: var(--text-dim); margin-left: auto; }
+  @media (max-width: 560px) {
+    .coz-qp-hint { margin-left: 0; width: 100%; }
+  }
 
   /* Botão e modal "O que tem de novo" */
   .nov-btn {

@@ -96,6 +96,25 @@
     </div>
   </nav>
 
+  <section class="coz-quick-perfil" id="coz-quick-perfil" aria-label="Perfil rápido do Cozinheiro" hidden>
+    <div class="coz-qp-item">
+      <label for="coz-qp-nivel">Nível</label>
+      <input id="coz-qp-nivel" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" />
+    </div>
+    <div class="coz-qp-item coz-qp-arq" id="coz-qp-arq-wrap" hidden>
+      <label for="coz-qp-arquetipo">Arquétipo</label>
+      <select id="coz-qp-arquetipo">
+        <option value="">Nenhum / antes do 3º</option>
+        <option value="acougueiro">Açougueiro</option>
+        <option value="exotico">Exótico</option>
+        <option value="mixologista">Mixologista</option>
+        <option value="hells_kitchen">Hell's Kitchen</option>
+      </select>
+    </div>
+    <span class="coz-qp-bp" id="coz-qp-bp">BP +2</span>
+    <span class="coz-qp-hint" id="coz-qp-hint"></span>
+  </section>
+
   <main class="conteudo" id="conteudo">
 
   <!-- Aba 1: Cozinha -->

@@ -847,9 +847,11 @@
     font-size: var(--fs-md);
     list-style: none;
     display: flex;
-    gap: var(--sp-2);
+    flex-wrap: wrap;
+    gap: 4px 10px;
     align-items: baseline;
   }
+  .mods-summary .mods-total { margin-left: auto; flex-shrink: 0; }
   .mods-body { padding: 0 var(--sp-3) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3); }
   .mods-total { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--accent); font-weight: 500; }
   .mods-list { display: flex; flex-direction: column; max-height: 340px; overflow-y: auto; }
@@ -2287,6 +2289,55 @@
   }
   input::placeholder { color: var(--text-dim); opacity: 1; }
   .coz-fav-search { width: 100%; margin-bottom: 10px; }
+  .foot { grid-column: 1 / -1; }
+  .coz-quick-perfil {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 10px 14px;
+    margin: 0 0 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .coz-qp-item { display: inline-flex; align-items: center; gap: 8px; }
+  .coz-qp-item label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0;
+  }
+  .coz-qp-item input {
+    width: 64px;
+    height: 34px;
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: center;
+  }
+  .coz-qp-arq select { height: 34px; padding: 4px 10px; font-size: 13.5px; }
+  .coz-qp-bp {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .coz-qp-hint { font-size: 12px; color: var(--text-dim); margin-left: auto; }
+  @media (max-width: 560px) {
+    .coz-qp-hint { margin-left: 0; width: 100%; }
+  }
 
   /* Botão e modal "O que tem de novo" */
   .nov-btn {
@@ -2584,6 +2635,25 @@
       </button>
     </div>
   </nav>
+
+  <section class="coz-quick-perfil" id="coz-quick-perfil" aria-label="Perfil rápido do Cozinheiro" hidden>
+    <div class="coz-qp-item">
+      <label for="coz-qp-nivel">Nível</label>
+      <input id="coz-qp-nivel" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" />
+    </div>
+    <div class="coz-qp-item coz-qp-arq" id="coz-qp-arq-wrap" hidden>
+      <label for="coz-qp-arquetipo">Arquétipo</label>
+      <select id="coz-qp-arquetipo">
+        <option value="">Nenhum / antes do 3º</option>
+        <option value="acougueiro">Açougueiro</option>
+        <option value="exotico">Exótico</option>
+        <option value="mixologista">Mixologista</option>
+        <option value="hells_kitchen">Hell's Kitchen</option>
+      </select>
+    </div>
+    <span class="coz-qp-bp" id="coz-qp-bp">BP +2</span>
+    <span class="coz-qp-hint" id="coz-qp-hint"></span>
+  </section>
 
   <main class="conteudo" id="conteudo">
 
@@ -7749,6 +7819,8 @@
     var tempBloqueado = isProg && progAtual.maxTemperos === 0;
     if (despTempLockedEl) despTempLockedEl.hidden = !tempBloqueado;
     if (despCalcTempBox) despCalcTempBox.hidden = tempBloqueado;
+    var resActions = document.querySelector('.result-actions');
+    if (resActions) resActions.hidden = tempBloqueado;
     if (tempBloqueado) {
       resultLabel.textContent = 'Temperos Metamágicos';
       resultEl.textContent = 'Nv. 2+';
@@ -8835,6 +8907,8 @@
               : 'Nenhum arquétipo selecionado. Escolha um Arquétipo Culinário na aba Cozinha.');
         }
       }
+      var resActionsEsp = document.querySelector('.result-actions');
+      if (resActionsEsp) resActionsEsp.hidden = true;
       resultLabel.textContent = 'Especialidades';
       resultEl.textContent = 'Sem arquétipo';
       cbLabel.textContent = 'Especialidades';
@@ -8851,6 +8925,8 @@
     }
 
     if (especVazioEl) especVazioEl.hidden = true;
+    var resActionsOk = document.querySelector('.result-actions');
+    if (resActionsOk) resActionsOk.hidden = false;
     var disponiveis = isProg ? hab.arquetipos : ['mixologista', 'exotico', 'acougueiro', 'hells_kitchen'];
     if (disponiveis.indexOf(especAtual) === -1) especAtual = disponiveis[0];
 
@@ -9539,11 +9615,61 @@
     oficinaPanels.forEach(function (p) {
       p.hidden = p.getAttribute('data-oficina-panel') !== ofi;
     });
+    if (ofi === 'cozinha') {
+      var ra = document.querySelector('.result-actions');
+      if (ra) ra.hidden = false;
+    }
+    syncQuickPerfil();
 
     window.dispatchEvent(new CustomEvent('oficina-change', { detail: { oficina: ofi } }));
     if (typeof syncSideActions === 'function') syncSideActions();
     if (!silent) { saveState(); update(); }
   }
+
+  var qpBar = document.getElementById('coz-quick-perfil');
+  var qpNivel = document.getElementById('coz-qp-nivel');
+  var qpArqWrap = document.getElementById('coz-qp-arq-wrap');
+  var qpArq = document.getElementById('coz-qp-arquetipo');
+  var qpBp = document.getElementById('coz-qp-bp');
+  var qpHint = document.getElementById('coz-qp-hint');
+
+  function syncQuickPerfil() {
+    if (!qpBar || !state) return;
+    qpBar.hidden = (state.oficina || 'cozinha') === 'cozinha';
+    var nv = clampNivel(state.nivel);
+    var isProg = state.modoProgressao !== false;
+    if (qpNivel && document.activeElement !== qpNivel) qpNivel.value = nv;
+    if (qpArqWrap) qpArqWrap.hidden = isProg && (nv < 3 || !!state.iniciado);
+    if (qpArq) qpArq.value = state.arquetipo || '';
+    if (qpBp) qpBp.textContent = 'BP +' + bonusProficiencia(nv);
+    if (qpHint) {
+      qpHint.textContent = isProg
+        ? (nv < 3 ? 'Progressão ativa (' + nv + 'º nv. · arquétipo no 3º)' : 'Progressão ativa (' + nv + 'º nv.)')
+        : 'Modo livre (todos os recursos visíveis)';
+    }
+  }
+  if (qpNivel) {
+    qpNivel.addEventListener('input', function () {
+      var nv = clampNivel(qpNivel.value);
+      state.nivel = nv;
+      var mainNv = document.getElementById('coz-nivel');
+      if (mainNv) mainNv.value = nv;
+      saveState();
+      syncQuickPerfil();
+      update();
+    });
+  }
+  if (qpArq) {
+    qpArq.addEventListener('change', function () {
+      state.arquetipo = qpArq.value;
+      var mainArq = document.getElementById('coz-arquetipo');
+      if (mainArq) mainArq.value = qpArq.value;
+      saveState();
+      syncQuickPerfil();
+      update();
+    });
+  }
+  window.syncQuickPerfil = syncQuickPerfil;
 
   oficinaBtns.forEach(function (b) {
     b.addEventListener('click', function () { setOficina(b.dataset.oficina); });

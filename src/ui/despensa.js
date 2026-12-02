@@ -346,6 +346,8 @@
     var tempBloqueado = isProg && progAtual.maxTemperos === 0;
     if (despTempLockedEl) despTempLockedEl.hidden = !tempBloqueado;
     if (despCalcTempBox) despCalcTempBox.hidden = tempBloqueado;
+    var resActions = document.querySelector('.result-actions');
+    if (resActions) resActions.hidden = tempBloqueado;
     if (tempBloqueado) {
       resultLabel.textContent = 'Temperos Metamágicos';
       resultEl.textContent = 'Nv. 2+';
