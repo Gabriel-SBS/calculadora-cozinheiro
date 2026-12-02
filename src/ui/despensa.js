@@ -116,6 +116,7 @@
     },
     emptyText: 'Nenhum tempero encontrado.',
     openOnFocus: true,
+    openEmpty: true,
     onPick: function (t) {
       state.tempId = t.id;
       saveState();

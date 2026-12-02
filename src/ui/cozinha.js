@@ -362,6 +362,7 @@
     },
     emptyText: 'Nenhuma mutação encontrada.',
     openOnFocus: true,
+    openEmpty: true,
     onPick: function (m) {
       adicionarMutacao(m);
       mutCombo._input.value = '';
@@ -400,6 +401,7 @@
     },
     emptyText: 'Nenhum tempero encontrado.',
     openOnFocus: true,
+    openEmpty: true,
     onPick: function (t) {
       adicionarTempero(t.id);
       tempCombo._input.value = '';
@@ -1200,6 +1202,7 @@
       },
       emptyText: 'Nenhuma criatura encontrada (digite o nome manualmente abaixo ou cadastre em Homebrew).',
       openOnFocus: true,
+      openEmpty: true,
       onPick: function (c) {
         selecionarCriaturaCatalogo(c);
         criaturaCombo._input.value = c.nome;

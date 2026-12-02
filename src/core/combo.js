@@ -132,7 +132,7 @@
       opts = [];
       hi = -1;
       input.removeAttribute('aria-activedescendant');
-      if (!normalizeSearch(q)) { close(); return; }
+      if (!o.openEmpty && !normalizeSearch(q)) { close(); return; }
       items = o.search(q) || [];
 
       if (!items.length) {
@@ -185,12 +185,12 @@
     });
     input.addEventListener('focus', function () {
       if (o.selectOnFocus) input.select();
-      if (o.openOnFocus && input.value) open(input.value);
+      if (o.openOnFocus && (o.openEmpty || input.value)) open(input.value);
     });
     input.addEventListener('keydown', function (ev) {
       if (ev.key === 'ArrowDown') {
         ev.preventDefault();
-        if (dropdown.hidden && input.value.trim()) { open(input.value); highlight(0); }
+        if (dropdown.hidden && (o.openEmpty || input.value.trim())) { open(input.value); highlight(0); }
         else if (opts.length) highlight(hi < 0 ? 0 : hi + 1);
       } else if (ev.key === 'ArrowUp') {
         ev.preventDefault();
