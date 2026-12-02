@@ -36,32 +36,39 @@
     return parsed;
   }
 
+  function mergeEstado(raw) {
+    var base = estadoPadrao();
+    if (!raw || typeof raw !== 'object') return base;
+    Object.keys(raw).forEach(function (k) {
+      if (k in DEFAULTS) base[k] = raw[k];
+    });
+    if (!Array.isArray(base.mutacoes)) base.mutacoes = [];
+    if (!Array.isArray(base.temperos)) base.temperos = [];
+    if (!Array.isArray(base.criaturaTipos) || !base.criaturaTipos.length) base.criaturaTipos = ['Besta'];
+    if (!Array.isArray(base.arquetiposExtras)) base.arquetiposExtras = [];
+    if (!Array.isArray(base.nectarRamos) || base.nectarRamos.length !== 3) base.nectarRamos = DEFAULTS.nectarRamos.slice();
+    if (!Array.isArray(base.tempNectarRamos) || base.tempNectarRamos.length !== 3) base.tempNectarRamos = DEFAULTS.tempNectarRamos.slice();
+    base.usosArquetipo = Object.assign({}, DEFAULTS.usosArquetipo, (raw.usosArquetipo && typeof raw.usosArquetipo === 'object') ? raw.usosArquetipo : {});
+    base.arquetipoVersatil = Object.assign({}, DEFAULTS.arquetipoVersatil, (raw.arquetipoVersatil && typeof raw.arquetipoVersatil === 'object') ? raw.arquetipoVersatil : {});
+    var rawBarril = Array.isArray(raw.barril) ? raw.barril : [];
+    base.barril = [];
+    for (var bi = 0; bi < 8; bi++) {
+      base.barril.push(Object.assign(compartimentoVazio(), (rawBarril[bi] && typeof rawBarril[bi] === 'object') ? rawBarril[bi] : {}));
+    }
+    return base;
+  }
+
   function loadState() {
     var shared = decodeShareState();
     if (shared) {
-      var fromUrl = estadoPadrao();
-      Object.keys(shared).forEach(function (k) {
-        if (k in DEFAULTS) fromUrl[k] = shared[k];
-      });
-      if (!Array.isArray(fromUrl.mutacoes)) fromUrl.mutacoes = [];
-      if (!Array.isArray(fromUrl.temperos)) fromUrl.temperos = [];
-      if (!Array.isArray(fromUrl.criaturaTipos) || !fromUrl.criaturaTipos.length) fromUrl.criaturaTipos = ['Besta'];
       loadedFromShare = true;
-      return fromUrl;
+      return mergeEstado(shared);
     }
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return estadoPadrao();
       var parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return estadoPadrao();
-      var merged = estadoPadrao();
-      Object.keys(parsed).forEach(function (k) {
-        if (k in DEFAULTS) merged[k] = parsed[k];
-      });
-      if (!Array.isArray(merged.mutacoes)) merged.mutacoes = [];
-      if (!Array.isArray(merged.temperos)) merged.temperos = [];
-      if (!Array.isArray(merged.criaturaTipos) || !merged.criaturaTipos.length) merged.criaturaTipos = ['Besta'];
-      return merged;
+      return mergeEstado(parsed);
     } catch (e) {
       return estadoPadrao();
     }
@@ -167,6 +174,8 @@
   var hbFileInput = document.getElementById('coz-hb-file-input');
   var hbListEl = document.getElementById('coz-hb-list');
   var despNotasViewEl = document.getElementById('coz-desp-notas-view');
+  var limparPratoBtn = document.getElementById('coz-limpar-prato-btn');
+  var criaturaGuardarDespBtn = document.getElementById('coz-criatura-guardar-desp');
   var descansoCurtoBtn = document.getElementById('coz-descanso-curto-btn');
   var descansoLongoBtn = document.getElementById('coz-descanso-longo-btn');
   var refTbodyEl = document.getElementById('coz-ref-tbody');
@@ -875,10 +884,14 @@
       : (calc.prog.maxTemperos === 2 ? 'Spice Bae (nv. 9+): até 2 temperos diferentes por prato' : 'Até 1 tempero metamágico por prato (2 no nv. 9)');
     renderTemperosSelecionados(calc);
     if (tempWarnEl) {
-      if (calc.temperosAvisos && calc.temperosAvisos.length) {
+      var tempAvisos = (calc.temperosAvisos || []).slice();
+      if (calc.custoTemperos.itens.some(function (ct) { return ct.nectarValido === false; })) {
+        tempAvisos.push('Néctar do Desejo exige 3 ramos diferentes (p. 32).');
+      }
+      if (tempAvisos.length) {
         tempWarnEl.hidden = false;
-        tempWarnEl.innerHTML = '<div class="mw-head">' + ICON_WARN + '<span>Compatibilidade com o formato</span></div><ul>' +
-          calc.temperosAvisos.map(function (a) { return '<li>' + a + '</li>'; }).join('') + '</ul>';
+        tempWarnEl.innerHTML = '<div class="mw-head">' + ICON_WARN + '<span>Avisos dos temperos</span></div><ul>' +
+          tempAvisos.map(function (a) { return '<li>' + a + '</li>'; }).join('') + '</ul>';
       } else {
         tempWarnEl.hidden = true;
         tempWarnEl.innerHTML = '';
@@ -1089,11 +1102,53 @@
       update();
     });
   }
+  if (limparPratoBtn) {
+    limparPratoBtn.addEventListener('click', function () {
+      var prev = JSON.stringify({
+        criaturaNome: state.criaturaNome,
+        criaturaTamanho: state.criaturaTamanho,
+        criaturaTipos: state.criaturaTipos,
+        despensaOrigemId: state.despensaOrigemId,
+        despensaOrigemNotas: state.despensaOrigemNotas,
+        mutacoes: state.mutacoes,
+        temperos: state.temperos,
+        buffetInfusao: state.buffetInfusao,
+        caosAtivo: state.caosAtivo,
+        caosTemperoId: state.caosTemperoId,
+        defumadorAtivo: state.defumadorAtivo
+      });
+      state.criaturaNome = '';
+      state.criaturaTamanho = 'medio';
+      state.criaturaTipos = ['Besta'];
+      state.despensaOrigemId = '';
+      state.despensaOrigemNotas = '';
+      state.mutacoes = [];
+      state.temperos = [];
+      state.buffetInfusao = '';
+      state.caosAtivo = false;
+      state.caosTemperoId = '';
+      state.defumadorAtivo = false;
+      criaturaSugAtual = null;
+      renderSugestoesCriatura(null);
+      if (typeof criaturaCombo !== 'undefined' && criaturaCombo && criaturaCombo._input) {
+        criaturaCombo._input.value = '';
+        criaturaCombo._syncClear();
+      }
+      saveState();
+      hydrateForm();
+      showToast('Prato limpo (nível, arquétipo e Barril mantidos).', 'Desfazer', function () {
+        Object.assign(state, JSON.parse(prev));
+        saveState();
+        hydrateForm();
+      });
+    });
+  }
 
   // Busca de criaturas do SRD (308 em PT-BR + EN) e Criaturas Homebrew
   var HOMEBREW_KEY = 'cozinheiro-homebrew-v1';
   var homebrewCriaturas = [];
   var hbDraftMutacoes = [];
+  var hbEditIdx = -1;
   var criaturaSugAtual = null;
 
   function loadHomebrewCriaturas() {
@@ -1179,6 +1234,36 @@
       note.textContent = '+' + ocultas + (ocultas === 1 ? ' mutação de grau superior oculta no modo Progressão.' : ' mutações de grau superior ocultas no modo Progressão.');
       criaturaSugChips.appendChild(note);
     }
+  }
+
+  if (criaturaGuardarDespBtn) {
+    criaturaGuardarDespBtn.addEventListener('click', function () {
+      if (!criaturaSugAtual || typeof despensa === 'undefined') return;
+      var cr = criaturaSugAtual;
+      var tam = tamanhoById(cr.tamanho);
+      var porcoes = (tam && tam.porcoes != null) ? tam.porcoes : 1;
+      var notas = (cr.mutacoes || []).map(function (x) {
+        var m = mutacaoById(x.id);
+        return (m ? m.nome : x.id) + (x.detalhe ? ' (' + x.detalhe + ')' : '');
+      }).join(', ');
+      var item = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        nome: cr.nome,
+        tamanho: tam ? tam.id : 'medio',
+        tipo: cr.tipo || 'Besta',
+        porcoes: porcoes,
+        notas: notas
+      };
+      despensa.push(item);
+      if (typeof saveDespensa === 'function') saveDespensa();
+      if (typeof renderDespensaLista === 'function') renderDespensaLista();
+      showToast(cr.nome + ' guardada na Despensa (' + porcoes + ' porç.).', 'Desfazer', function () {
+        var idx = despensa.indexOf(item);
+        if (idx !== -1) despensa.splice(idx, 1);
+        if (typeof saveDespensa === 'function') saveDespensa();
+        if (typeof renderDespensaLista === 'function') renderDespensaLista();
+      });
+    });
   }
 
   if (criaturaComboWrap) {
@@ -1287,6 +1372,20 @@
       title.appendChild(tg);
       var acts = document.createElement('div');
       acts.className = 'coz-inline-actions';
+      var editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn-ghost li-open-btn';
+      editBtn.textContent = 'Editar';
+      editBtn.addEventListener('click', function () {
+        hbEditIdx = idx;
+        if (hbNomeInput) hbNomeInput.value = cr.nome || '';
+        if (hbTamSelect) hbTamSelect.value = tamanhoById(cr.tamanho) ? cr.tamanho : 'medio';
+        if (hbTipoSelect) hbTipoSelect.value = cr.tipo || 'Monstruosidade';
+        hbDraftMutacoes = Array.isArray(cr.mutacoes) ? cr.mutacoes.map(function (x) { return Object.assign({}, x); }) : [];
+        renderHbDraftChips();
+        if (hbSaveBtn) hbSaveBtn.textContent = 'Atualizar criatura';
+        if (hbNomeInput) hbNomeInput.focus();
+      });
       var useBtn = document.createElement('button');
       useBtn.type = 'button';
       useBtn.className = 'btn-ghost li-open-btn';
@@ -1301,6 +1400,15 @@
       rmBtn.setAttribute('aria-label', 'Remover criatura homebrew ' + cr.nome);
       rmBtn.addEventListener('click', function () {
         var rem = homebrewCriaturas.splice(idx, 1)[0];
+        if (hbEditIdx === idx) {
+          hbEditIdx = -1;
+          hbDraftMutacoes = [];
+          if (hbNomeInput) hbNomeInput.value = '';
+          if (hbSaveBtn) hbSaveBtn.textContent = 'Salvar criatura';
+          renderHbDraftChips();
+        } else if (hbEditIdx > idx) {
+          hbEditIdx--;
+        }
         saveHomebrewCriaturas();
         renderHomebrewLista();
         showToast('Criatura removida: ' + rem.nome, 'Desfazer', function () {
@@ -1309,6 +1417,7 @@
           renderHomebrewLista();
         });
       });
+      acts.appendChild(editBtn);
       acts.appendChild(useBtn);
       acts.appendChild(rmBtn);
       head.appendChild(title);
@@ -1330,20 +1439,27 @@
     hbSaveBtn.addEventListener('click', function () {
       var nome = (hbNomeInput && hbNomeInput.value ? hbNomeInput.value : '').trim();
       if (!nome) { showToast('Informe o nome da criatura homebrew.'); return; }
-      var nova = {
-        id: 'hb_' + Date.now().toString(36),
+      var editando = hbEditIdx >= 0 && homebrewCriaturas[hbEditIdx];
+      var registro = {
+        id: editando ? homebrewCriaturas[hbEditIdx].id : ('hb_' + Date.now().toString(36)),
         nome: nome,
         tamanho: hbTamSelect ? hbTamSelect.value : 'medio',
         tipo: hbTipoSelect ? hbTipoSelect.value : 'Monstruosidade',
         mutacoes: hbDraftMutacoes.slice()
       };
-      homebrewCriaturas.push(nova);
+      if (editando) {
+        homebrewCriaturas[hbEditIdx] = registro;
+        hbEditIdx = -1;
+        hbSaveBtn.textContent = 'Salvar criatura';
+      } else {
+        homebrewCriaturas.push(registro);
+      }
       hbDraftMutacoes = [];
       if (hbNomeInput) hbNomeInput.value = '';
       renderHbDraftChips();
       saveHomebrewCriaturas();
       renderHomebrewLista();
-      showToast('Criatura homebrew salva e disponível na busca: ' + nome);
+      showToast((editando ? 'Criatura homebrew atualizada: ' : 'Criatura homebrew salva e disponível na busca: ') + nome);
     });
   }
   if (hbExportBtn) {
@@ -1375,20 +1491,40 @@
           var lista = Array.isArray(data) ? data : (data && Array.isArray(data.criaturas) ? data.criaturas : null);
           if (!lista || !lista.length) { showToast('Arquivo JSON sem criaturas válidas.'); return; }
           var added = 0;
+          var updated = 0;
           lista.forEach(function (c) {
             if (!c || !c.nome) return;
-            homebrewCriaturas.push({
-              id: c.id || ('hb_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
-              nome: String(c.nome),
+            var nomeStr = String(c.nome).trim();
+            if (!nomeStr) return;
+            var normNome = normalizeSearch(nomeStr);
+            var existingIdx = -1;
+            for (var hi = 0; hi < homebrewCriaturas.length; hi++) {
+              if ((c.id && homebrewCriaturas[hi].id === c.id) || normalizeSearch(homebrewCriaturas[hi].nome) === normNome) {
+                existingIdx = hi;
+                break;
+              }
+            }
+            var entry = {
+              id: existingIdx !== -1 ? homebrewCriaturas[existingIdx].id : (c.id || ('hb_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5))),
+              nome: nomeStr,
               tamanho: tamanhoById(c.tamanho) ? c.tamanho : 'medio',
               tipo: c.tipo || 'Monstruosidade',
               mutacoes: Array.isArray(c.mutacoes) ? c.mutacoes : []
-            });
-            added++;
+            };
+            if (existingIdx !== -1) {
+              homebrewCriaturas[existingIdx] = entry;
+              updated++;
+            } else {
+              homebrewCriaturas.push(entry);
+              added++;
+            }
           });
           saveHomebrewCriaturas();
           renderHomebrewLista();
-          showToast(added + ' criatura(s) homebrew importada(s).');
+          var msg = [];
+          if (added) msg.push(added + ' importada(s)');
+          if (updated) msg.push(updated + ' atualizada(s)');
+          showToast('Criaturas homebrew: ' + (msg.length ? msg.join(', ') : 'nenhuma alteração') + '.');
         } catch (e) {
           showToast('Não foi possível ler o JSON de criaturas.');
         }
@@ -1433,12 +1569,15 @@
     var ct = calcTempero(t.id, {
       origem: state.tempOrigem || 'comprar-ramos',
       artesao: state.tempArtesao !== false,
-      nectarRamos: state.tempNectarRamos
+      nectarRamos: state.tempNectarRamos,
+      qtd: qtd
     });
-    var custo = ct.final * qtd;
-    var ramos = ct.ramos.map(function (r) { return qtd + '× ' + r.nome; }).join(', ');
+    var ramos = ct.ramos.map(function (rm) {
+      var r = RAMOS_MAP[rm.id];
+      return (rm.qtd * qtd) + '× ' + (r ? r.nome : rm.id);
+    }).join(', ');
     return [
-      '**' + t.nome + '** (' + qtd + (qtd === 1 ? ' dose' : ' doses') + ' · ' + fmtMoeda(custo) + ')',
+      '**' + t.nome + '** (' + qtd + (qtd === 1 ? ' dose' : ' doses') + ' · ' + fmtMoeda(ct.final) + ')',
       '• Ramos: ' + ramos,
       '• Em Refeição: ' + t.efeitoRefeicao,
       '• Em Petisco: ' + t.efeitoPetisco
@@ -1673,7 +1812,7 @@
       openBtn.textContent = 'Carregar';
       openBtn.addEventListener('click', function () {
         var keepNivel = state.nivel, keepCon = state.modCon, keepArq = state.arquetipo, keepCam = state.caminho7, keepIni = state.iniciado;
-        state = Object.assign(estadoPadrao(), JSON.parse(JSON.stringify(rec.snapshot)));
+        state = mergeEstado(JSON.parse(JSON.stringify(rec.snapshot)));
         state.nivel = keepNivel;
         state.modCon = keepCon;
         state.arquetipo = keepArq;
@@ -1835,9 +1974,16 @@
       rmBtn.innerHTML = ICON_X;
       rmBtn.setAttribute('aria-label', 'Remover aliado ' + al.nome);
       rmBtn.addEventListener('click', function () {
-        grupo.splice(idx, 1);
+        var rem = grupo.splice(idx, 1)[0];
         saveGrupo();
         renderGrupo();
+        if (typeof renderCardapio === 'function' && Array.isArray(cardapio) && cardapio.length) renderCardapio();
+        showToast('Aliado removido: ' + rem.nome, 'Desfazer', function () {
+          grupo.splice(idx, 0, rem);
+          saveGrupo();
+          renderGrupo();
+          if (typeof renderCardapio === 'function' && Array.isArray(cardapio) && cardapio.length) renderCardapio();
+        });
       });
       acts.appendChild(applyBtn);
       acts.appendChild(rmBtn);

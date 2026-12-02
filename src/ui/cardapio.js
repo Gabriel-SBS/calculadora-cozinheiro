@@ -25,19 +25,23 @@
 
   function pratoAtualResumo() {
     var calc = calcCozinha(state);
-    var nome = calc.formatoInfo.nome + (state.criaturaNome ? ' de ' + state.criaturaNome : '');
-    var muts = (state.mutacoes || []).map(function (x) {
+    var semMut = !!calc.formatoInfo.semMutacoes;
+    var nome = calc.formatoInfo.nome + (!semMut && state.criaturaNome ? ' de ' + state.criaturaNome : '');
+    var muts = semMut ? [] : (state.mutacoes || []).map(function (x) {
       var m = x.id ? mutacaoById(x.id) : null;
       var base = m ? m.nome : (x.customNome || 'Personalizada');
       return x.detalhe && x.detalhe.trim() ? base + ' (' + x.detalhe.trim() + ')' : base;
     });
     var temps = calc.custoTemperos.itens.map(function (ct) { return ct.tempero.nome; });
     if (calc.caosTempero) temps.push(calc.caosTempero.nome + ' [Caos]');
-    var partes = [muts.length ? 'Mutações: ' + muts.join(', ') : 'Sem mutações'];
+    var partes = [];
+    if (!semMut) partes.push(muts.length ? 'Mutações: ' + muts.join(', ') : 'Sem mutações');
     if (temps.length) partes.push('Temperos: ' + temps.join(', '));
+    if (!partes.length) partes.push('Sem temperos');
     if (calc.buffetInfo && calc.buffetInfo.ativoNoFormato && calc.buffetInfo.infusao) {
       partes.push((calc.buffetInfo.caminho === 'debuffet' ? 'Debuffet: ' : 'Buffet: ') + calc.buffetInfo.infusao);
     }
+    if (calc.defumadorAtivo) partes.push('Defumador (fumaça 6 m · 8h)');
     return {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       nome: nome,
@@ -55,8 +59,8 @@
 
   function itemContaAtiva(it) {
     if (typeof it.contaAtiva === 'boolean') return it.contaAtiva;
-    if (it.formato) return it.formato !== 'petisco';
-    return !/^Petiscos/i.test(it.nome || '');
+    if (it.formato) return it.formato !== 'petisco' && it.formato !== 'comum';
+    return !/^Petiscos|^Alimento Comum/i.test(it.nome || '');
   }
 
   function renderCardapio() {
@@ -377,7 +381,11 @@
       app: APP_ID,
       v: APP_LINK_V,
       itens: cardapio.map(function (it) {
-        return { n: it.nome, cd: it.cd, v: it.valor, r: it.rende, d: it.detalhes, q: it.qtd || 1, f: !!it.feito };
+        var o = { n: it.nome, cd: it.cd, v: it.valor, r: it.rende, d: it.detalhes, q: it.qtd || 1, f: !!it.feito };
+        if (it.formato) o.fm = it.formato;
+        if (typeof it.contaAtiva === 'boolean') o.ca = it.contaAtiva;
+        if (it.petiscosRestantes != null) o.pr = it.petiscosRestantes;
+        return o;
       })
     };
     var base = /^https?:$/.test(location.protocol) ? (location.origin + location.pathname) : SITE_URL;
@@ -421,7 +429,7 @@
     var arr = Array.isArray(parsed.itens) ? parsed.itens : [];
     if (!arr.length) return;
     cardapio = arr.map(function (x, i) {
-      return {
+      var item = {
         id: 'sh-' + i,
         nome: x.n || 'Prato',
         cd: x.cd || 12,
@@ -431,8 +439,17 @@
         qtd: x.q || 1,
         feito: !!x.f
       };
+      if (x.fm) item.formato = x.fm;
+      if (typeof x.ca === 'boolean') item.contaAtiva = x.ca;
+      if (x.pr != null) item.petiscosRestantes = x.pr;
+      return item;
     });
     saveCardapio();
     renderCardapio();
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } catch (e) {}
     showToast('Cardápio compartilhado carregado.');
   }

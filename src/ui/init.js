@@ -106,7 +106,7 @@
             return;
           }
           if (data.state && typeof data.state === 'object') {
-            state = Object.assign(estadoPadrao(), data.state);
+            state = typeof mergeEstado === 'function' ? mergeEstado(data.state) : Object.assign(estadoPadrao(), data.state);
             saveState();
           }
           if (Array.isArray(data.cardapio)) { cardapio = data.cardapio; saveCardapio(); }
@@ -197,9 +197,11 @@
     if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    var sel = state.oficina === 'despensa' ? '#coz-desp-temp-wrap input' : '#coz-mut-combo-wrap input';
+    var ofi = state.oficina || 'cozinha';
+    if (ofi === 'especialidades') return;
+    var sel = ofi === 'despensa' ? '#coz-desp-temp-wrap input' : '#coz-mut-combo-wrap input';
     var target = document.querySelector(sel);
-    if (!target) return;
+    if (!target || target.offsetParent === null) return;
     ev.preventDefault();
     target.focus();
   });

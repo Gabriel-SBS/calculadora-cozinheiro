@@ -277,6 +277,10 @@
       notaIn.addEventListener('input', function () {
         despensa[idx].notas = notaIn.value;
         saveDespensa();
+        if (state && state.despensaOrigemId && state.despensaOrigemId === despensa[idx].id) {
+          state.despensaOrigemNotas = notaIn.value;
+          saveState();
+        }
       });
       card.appendChild(notaIn);
       despListEl.appendChild(card);

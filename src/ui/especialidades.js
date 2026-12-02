@@ -859,19 +859,28 @@
       Object.keys(mc.atributos).map(function (k) {
         return '<div class="coz-stat-cell"><strong>' + k + '</strong><span>' + mc.atributos[k] + '</span></div>';
       }).join('') + '</div>';
-    var pratoHtml = '';
-    if (state.miniChefPrato && state.miniChefPrato.mutacoes && state.miniChefPrato.mutacoes.length) {
-      pratoHtml = '<p class="coz-sel-desc"><strong>Prato vinculado (' + state.miniChefPrato.nome + '):</strong> ' +
-        state.miniChefPrato.mutacoes.join(', ') + ' <em>(permanentes; usos voltam em descanso curto)</em>.</p>';
-    }
     mcBox.innerHTML = '<div class="coz-sel-head"><span class="coz-sel-title">Homúnculo Culinário (nv. ' + clampNivel(state.nivel) + ')</span><span class="coz-grau">CA ' + mc.ca + ' · ' + mc.pv + ' PV · BP +' + mc.bp + '</span></div>' +
       statsHtml +
       '<p class="coz-sel-desc"><strong>Deslocamento:</strong> ' + mc.deslocamento + ' · <strong>Mordida:</strong> ' + mc.mordida + '</p>' +
       '<p class="coz-sel-desc"><strong>Imunidades:</strong> ' + mc.imunidadesDano + ' (dano); ' + mc.imunidadesCondicao + ' (condição) · <strong>Sentidos:</strong> ' + mc.sentidos + '</p>' +
       '<p class="coz-sel-desc"><strong>Vínculo Telepático:</strong> ' + mc.vinculo + '.</p>' +
-      '<p class="coz-sel-desc">Criação: <strong>25 PO</strong>, <strong>4h</strong> e 1 Refeição Mágica (libera um espaço de refeição ativa).</p>' +
-      pratoHtml +
-      '<p class="mao-obra-note">' + mc.notaTamanho + '</p>';
+      '<p class="coz-sel-desc">Criação: <strong>25 PO</strong>, <strong>4h</strong> e 1 Refeição Mágica (libera um espaço de refeição ativa).</p>';
+    if (state.miniChefPrato && state.miniChefPrato.mutacoes && state.miniChefPrato.mutacoes.length) {
+      var pPrato = document.createElement('p');
+      pPrato.className = 'coz-sel-desc';
+      var stPrato = document.createElement('strong');
+      stPrato.textContent = 'Prato vinculado (' + String(state.miniChefPrato.nome || 'Refeição Mágica') + '): ';
+      pPrato.appendChild(stPrato);
+      pPrato.appendChild(document.createTextNode(state.miniChefPrato.mutacoes.join(', ') + ' '));
+      var emPrato = document.createElement('em');
+      emPrato.textContent = '(permanentes; usos voltam em descanso curto).';
+      pPrato.appendChild(emPrato);
+      mcBox.appendChild(pPrato);
+    }
+    var pNotaMc = document.createElement('p');
+    pNotaMc.className = 'mao-obra-note';
+    pNotaMc.textContent = mc.notaTamanho;
+    mcBox.appendChild(pNotaMc);
     miniChefCardEl.appendChild(mcBox);
     renderMenuCaos();
 

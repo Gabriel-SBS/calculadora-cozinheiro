@@ -209,6 +209,7 @@
           <h2 id="coz-sec-prato">Prato e Criatura</h2>
           <p>Formato de preparo, criatura usada e porções</p>
         </div>
+        <button type="button" class="btn-ghost section-action" id="coz-limpar-prato-btn" title="Limpa criatura, mutações e temperos sem alterar seu nível ou arquétipo">Limpar prato</button>
       </header>
 
       <div class="field-group">
@@ -260,7 +261,10 @@
       <p class="coz-desp-nota-view" id="coz-desp-notas-view" hidden></p>
 
       <div class="field-group" id="coz-criatura-sug-wrap" hidden>
-        <span class="label">Mutações sugeridas para esta criatura (clique para adicionar)</span>
+        <div class="label-row">
+          <span class="label">Mutações sugeridas para esta criatura (clique para adicionar)</span>
+          <button type="button" class="btn-ghost li-open-btn" id="coz-criatura-guardar-desp">+ Guardar na Despensa</button>
+        </div>
         <div class="coz-tipos-chips" id="coz-criatura-sug-chips"></div>
       </div>
 
