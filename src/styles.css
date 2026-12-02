@@ -432,7 +432,7 @@
     font-weight: 600;
     color: var(--text-dim);
   }
-  input[type="number"], input[type="text"], select, .mat-search {
+  input[type="number"], input[type="text"], input[type="search"], select, .mat-search {
     height: var(--control-h);
     font-family: var(--font-body);
     font-size: var(--fs-lg); /* 16px: evita zoom no iOS */
