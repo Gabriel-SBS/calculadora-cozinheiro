@@ -10,10 +10,12 @@
       novo: [
         'Janela "O que tem de novo" acessível pelo topo e pelo rodapé, com o histórico completo desde a v1.0 separado entre novidades e alterações.',
         'Busca padrão das 308+ criaturas (SRD e Homebrew) direto no campo "Criatura abatida" da Despensa, preenchendo tamanho e tipo automaticamente (e ainda aceitando texto livre).',
-        'Campo de filtro no Livro de Receitas (Favoritos) para encontrar receitas salvas rapidamente.'
+        'Campo de filtro no Livro de Receitas (Favoritos) para encontrar receitas salvas rapidamente.',
+        'Barra rápida de perfil (Nível, Arquétipo e atalho para editar) no topo de Temperos e Despensa e de Especialidades.'
       ],
       alterado: [
         'Corrigido contraste do botão "+ Adicionar ao cardápio" ao confirmar (agora exibe o texto legível sobre o fundo verde).',
+        'Campos de busca padronizados, contadores alinhados à direita nos blocos recolhíveis, rodapé em largura total e botões de ação escondidos quando a aba está bloqueada pela Progressão.',
         'Corrigido token de cor indefinido em avisos e atualizado o cache offline (PWA) para puxar a versão nova imediatamente.'
       ]
     },
