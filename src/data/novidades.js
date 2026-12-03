@@ -6,78 +6,78 @@
   var NOVIDADES = [
     {
       versao: 'v2.4',
-      titulo: 'Janela de novidades, busca na despensa e correções visuais',
+      titulo: 'Janela de novidades, busca na despensa e acertos visuais',
       novo: [
-        'Janela "O que tem de novo" acessível pelo topo e pelo rodapé, com o histórico completo desde a v1.0 separado entre novidades e alterações.',
-        'Busca padrão das 308+ criaturas (SRD e Homebrew) direto no campo "Criatura abatida" da Despensa, preenchendo tamanho e tipo automaticamente (e ainda aceitando texto livre).',
-        'Campo de filtro no Livro de Receitas (Favoritos) para encontrar receitas salvas rapidamente.',
-        'Barra rápida de perfil (Nível, Arquétipo e atalho para editar) no topo de Temperos e Despensa e de Especialidades.'
+        'Janela "O que tem de novo" no topo e no rodapé com o histórico desde a v1.0.',
+        'O campo "Criatura abatida" na Despensa agora usa a mesma busca das 308+ criaturas (SRD e Homebrew), preenche tamanho e tipo sozinho e ainda aceita texto livre.',
+        'Filtro de busca no Livro de Receitas (Favoritos) para achar pratos salvos sem rolar a lista inteira.',
+        'Barra rápida no topo de Temperos e Despensa e de Especialidades mostrando seu Nível e Arquétipo com atalho para editar.'
       ],
       alterado: [
-        'Corrigido contraste do botão "+ Adicionar ao cardápio" ao confirmar (agora exibe o texto legível sobre o fundo verde).',
-        'Campos de busca padronizados, contadores alinhados à direita nos blocos recolhíveis, rodapé em largura total e botões de ação escondidos quando a aba está bloqueada pela Progressão.',
-        'Corrigido token de cor indefinido em avisos e atualizado o cache offline (PWA) para puxar a versão nova imediatamente.'
+        'O botão "+ Adicionar ao cardápio" ficou legível ao confirmar sobre o fundo verde.',
+        'Padronizei os campos de busca, alinhei os contadores à direita nos blocos recolhíveis, deixei o rodapé em largura total e escondi os botões de ação quando a aba está travada pela Progressão.',
+        'Corrigi uma cor quebrada nos avisos e atualizei o cache offline.'
       ]
     },
     {
       versao: 'v2.3',
-      titulo: 'Auditoria completa e buscas abrindo no clique',
+      titulo: 'Correções gerais e buscas abrindo no clique',
       novo: [
-        'Todos os campos de busca (criaturas, mutações e temperos) agora abrem a lista completa de sugestões ao clicar no campo vazio.'
+        'Todas as buscas (criaturas, mutações e temperos) agora abrem a lista inteira quando você clica no campo vazio.'
       ],
       alterado: [
-        'Corrigidos 8 bugs levantados na auditoria geral de regras, persistência e interface.'
+        'Consertei 8 bugs de regras, salvamento e interface encontrados na revisão geral.'
       ]
     },
     {
       versao: 'v2.2',
       titulo: '308 criaturas do SRD em português e Criador Homebrew',
       novo: [
-        'Catálogo com 308 criaturas do SRD traduzidas para português (com busca também pelo nome em inglês), já ligadas a tamanho, tipo e mutações sugeridas.',
-        'Criador de criaturas Homebrew para cadastrar monstros próprios da mesa e incluir no backup.'
+        'Catálogo com 308 criaturas do SRD em português (também acha pelo nome em inglês), já trazendo tamanho, tipo e mutações sugeridas.',
+        'Bloco de Criaturas Homebrew para cadastrar monstros da mesa e levar junto no backup.'
       ],
       alterado: [
-        'Busca de criaturas agora aceita nome, tipo, grupo ou detalhe da mutação.'
+        'A busca de criaturas agora encontra por nome, tipo, grupo ou detalhe da mutação.'
       ]
     },
     {
       versao: 'v2.1',
       titulo: 'Descanso curto/longo e Lista de Compras de ramos',
       novo: [
-        'Controles de descanso curto e descanso longo para gerenciar pratos ativos, petiscos e duração na sessão.',
-        'Lista de Compras automática de ramos faltantes para os pratos pendentes do Cardápio, com botão de copiar pronto para o chat.'
+        'Botões de descanso curto e descanso longo para controlar pratos ativos, petiscos e usos de arquétipo na sessão.',
+        'Lista de Compras automática dos ramos que faltam para os pratos pendentes do Cardápio, com botão de copiar pro chat.'
       ],
       alterado: [
-        'Integração direta entre o estoque dos 8 ramos e o desconto automático ao adicionar pratos ao cardápio.'
+        'O estoque dos 8 ramos agora desconta direto quando você prepara pratos do cardápio.'
       ]
     },
     {
       versao: 'v2.0',
       titulo: 'Modo Progressão, Talentos de Arquétipo e ferramentas de mesa',
       novo: [
-        'Modo Progressão por nível (1–20) e arquétipo, exibindo só mutações, temperos e especialidades já liberadas pelo personagem.',
-        'Suporte a Talentos de Arquétipo, Livro de Receitas (Favoritos), Controle do Grupo e Backup completo em .json.'
+        'Modo Progressão (nível 1 a 20 e arquétipo) para mostrar só mutações, temperos e especialidades que o personagem já liberou.',
+        'Suporte a Talentos de Arquétipo, Livro de Receitas (Favoritos), Efeitos Ativos no Grupo e Backup em .json.'
       ],
       alterado: [
-        'Tabela de referência da classe atualizada acompanhando o nível selecionado.'
+        'A tabela de referência da classe agora destaca o nível escolhido.'
       ]
     },
     {
       versao: 'v1.1',
-      titulo: 'PWA offline, partículas por aba e polimento visual',
+      titulo: 'Modo offline, partículas por aba e acabamentos',
       novo: [
-        'Ícone, manifest PWA para uso sem internet e exemplos clicáveis nas buscas.',
-        'Partículas animadas exclusivas para cada aba (Cozinha, Temperos e Despensa, Especialidades).'
+        'Ícone, suporte offline para abrir sem internet e exemplos clicáveis nas buscas.',
+        'Animações de fundo próprias para cada aba (Cozinha, Temperos e Despensa, e Especialidades).'
       ],
       alterado: [
-        'Paleta azul azulejo na aba Cozinha e ajustes de acabamento nos campos do Barril.'
+        'Paleta azul azulejo na aba Cozinha e ajustes nos campos do Barril Arcano.'
       ]
     },
     {
       versao: 'v1.0',
       titulo: 'Primeira versão da Cozinha do Cozinheiro',
       novo: [
-        'Cálculo completo de Refeições Mágicas, Petiscos, Mutações e Temperos Metamágicos do Guia de Xyleff Sualky (p. 28–42).',
+        'Cálculo de Refeições Mágicas, Petiscos, Mutações e Temperos Metamágicos do Guia de Xyleff Sualky (p. 28–42).',
         'Abas de Cozinha, Temperos e Despensa e Especialidades, Cardápio da sessão com link compartilhável e tema claro/escuro.'
       ],
       alterado: []
