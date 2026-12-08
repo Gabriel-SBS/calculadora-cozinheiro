@@ -1,9 +1,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v2.7';
+  var NOVIDADES_VERSAO = 'v2.8';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.8',
+      titulo: 'Ficha do Cozinheiro (Alt+F), Paleta Ctrl+K, menus e celular',
+      novo: [
+        'Janela Ficha do Cozinheiro no topo (atalho Alt+F, ou Alt+C direto na Carteira) reunindo Carteira, Efeitos no Grupo, Caderno, Economia de Ação e Tabela 1–20 — deixando a aba Cozinha mais limpa para montar pratos.',
+        'Paleta de comandos (Ctrl+K) para navegar entre abas, abrir blocos da Ficha, copiar Resumo p/ Mestre ou rodar descansos sem tirar a mão do teclado.',
+        'Atalhos de teclado (1, 2, 3, /, Alt+F, Alt+C, Alt+R, Ctrl+K) e janela de consulta no rodapé ou teclando ?.'
+      ],
+      alterado: [
+        'Listas de seleção do dia a dia agora usam o menu customizado no tema do site, e o Barril Arcano troca o seletor de moeda por botões PO / PP / PC.',
+        'Ajustes de celular e acessibilidade: abas fixas só acima de 640 px, botões de quantidade maiores no toque, foco visível padronizado, respeito a movimento reduzido e avisos com Desfazer flutuando acima de janelas abertas.'
+      ]
+    },
     {
       versao: 'v2.7',
       titulo: 'Carteira, Caderno da Cozinha e Mesa rápida',

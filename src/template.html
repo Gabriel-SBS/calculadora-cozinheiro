@@ -54,9 +54,10 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.7</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.8</span>
         </button>
-        <button type="button" class="nov-btn" id="resumo-mestre-btn" title="Copiar resumo completo do Cozinheiro para o Discord/Mestre">Resumo p/ Mestre</button>
+        <button type="button" class="nov-btn" id="ficha-btn" title="Ficha do Cozinheiro (Alt+F): Carteira, Grupo, Caderno, Economia e Tabela 1–20">Ficha</button>
+        <button type="button" class="nov-btn" id="resumo-mestre-btn" title="Copiar resumo completo do Cozinheiro para o Discord/Mestre (Alt+R)">Resumo p/ Mestre</button>
       </div>
       <p class="sub" id="hero-sub">Refeições Mágicas, Petiscos, Mutações e Temperos Metamágicos do Guia de Xyleff Sualky (p. 28–42).</p>
     </div>
@@ -502,11 +503,6 @@
       </div>
     </section>
 
-    <details class="mods" id="coz-economia-details">
-      <summary class="mods-summary">Economia de Ação em Combate <span class="mods-total" id="coz-economia-badge">Ação · Bônus · Livre</span></summary>
-      <div class="mods-body" id="coz-economia-body"></div>
-    </details>
-
     <details class="mods" id="coz-receitas-details">
       <summary class="mods-summary">Livro de Receitas (Favoritos) <span class="mods-total" id="coz-receitas-count">0 salvas</span></summary>
       <div class="mods-body">
@@ -517,102 +513,6 @@
         </div>
         <input id="coz-receitas-busca" type="search" class="coz-fav-search" placeholder="Filtrar receitas por nome ou detalhe..." aria-label="Filtrar livro de receitas" hidden />
         <div class="coz-sel-list" id="coz-receitas-list"></div>
-      </div>
-    </details>
-
-    <details class="mods" id="coz-grupo-details">
-      <summary class="mods-summary">Efeitos Ativos no Grupo <span class="mods-total" id="coz-grupo-count">0 aliados</span></summary>
-      <div class="mods-body">
-        <p class="magicos-note" id="coz-grupo-note">Quem está sob efeito de qual prato agora — a 2ª refeição substitui a 1ª (p. 31).</p>
-        <div class="coz-inline-form">
-          <input id="coz-grupo-nome" type="text" placeholder="Nome do aliado (ex.: Guerreiro, Mago)" autocomplete="off" />
-          <button type="button" class="btn-ghost" id="coz-grupo-add-btn">Adicionar aliado</button>
-          <button type="button" class="btn-reset" id="coz-grupo-clear-all" hidden>limpar todos</button>
-        </div>
-        <div class="coz-sel-list" id="coz-grupo-list"></div>
-      </div>
-    </details>
-
-    <details class="mods" id="coz-carteira-details">
-      <summary class="mods-summary">Carteira (PO, PP e PC) <span class="mods-total" id="coz-carteira-saldo">0 PO</span></summary>
-      <div class="mods-body">
-        <div class="cart-coins-grid">
-          <div class="field-group">
-            <label for="coz-cart-po">PO (Ouro)</label>
-            <input id="coz-cart-po" type="number" min="0" step="1" value="0" />
-          </div>
-          <div class="field-group">
-            <label for="coz-cart-pp">PP (Prata)</label>
-            <input id="coz-cart-pp" type="number" min="0" step="1" value="0" />
-          </div>
-          <div class="field-group">
-            <label for="coz-cart-pc">PC (Cobre)</label>
-            <input id="coz-cart-pc" type="number" min="0" step="1" value="0" />
-          </div>
-        </div>
-        <div class="coz-downtime-bar" id="coz-cart-quick-bar">
-          <span class="coz-downtime-lbl">Ajuste rápido:</span>
-          <button type="button" class="btn-chip" data-cart-delta="10">+10 PO</button>
-          <button type="button" class="btn-chip" data-cart-delta="25">+25 PO</button>
-          <button type="button" class="btn-chip" data-cart-delta="50">+50 PO</button>
-          <button type="button" class="btn-chip" data-cart-delta="-5">−5 PO</button>
-          <button type="button" class="btn-chip" data-cart-delta="-10">−10 PO</button>
-          <button type="button" class="btn-ghost li-open-btn" id="coz-cart-troco-btn">Converter troco</button>
-        </div>
-        <div class="coz-inline-form">
-          <input id="coz-cart-delta-val" type="number" min="0" step="0.01" placeholder="Valor em PO" style="max-width:120px" aria-label="Valor em PO para somar ou gastar" />
-          <input id="coz-cart-delta-motivo" type="text" placeholder="Motivo (ex.: Saque, Ramos, Taverna)" autocomplete="off" />
-          <button type="button" class="btn-ghost" id="coz-cart-delta-add">+ Ganho</button>
-          <button type="button" class="btn-ghost" id="coz-cart-delta-sub">− Gasto</button>
-        </div>
-        <div class="coz-inline-form cart-saque-row">
-          <input id="coz-cart-saque-val" type="number" min="0" step="0.01" placeholder="Saque total (PO)" style="max-width:140px" aria-label="Saque total em PO" />
-          <select id="coz-cart-saque-n" aria-label="Dividir saque por quantas pessoas" style="max-width:110px">
-            <option value="2">÷ 2</option>
-            <option value="3">÷ 3</option>
-            <option value="4" selected>÷ 4</option>
-            <option value="5">÷ 5</option>
-            <option value="6">÷ 6</option>
-          </select>
-          <button type="button" class="btn-ghost" id="coz-cart-saque-btn">Dividir e somar minha parte</button>
-        </div>
-        <p class="mao-obra-note" id="coz-cart-saque-out" hidden></p>
-        <div class="coz-downtime-bar" id="coz-cart-hist-filtros">
-          <span class="coz-downtime-lbl">Histórico:</span>
-          <button type="button" class="btn-chip active" data-cart-filtro="todos">Todos</button>
-          <button type="button" class="btn-chip" data-cart-filtro="ganho">Ganhos</button>
-          <button type="button" class="btn-chip" data-cart-filtro="gasto">Gastos</button>
-        </div>
-        <div class="cart-hist-list" id="coz-cart-hist-list"></div>
-      </div>
-    </details>
-
-    <details class="mods" id="coz-caderno-details">
-      <summary class="mods-summary">Caderno da Cozinha e Campanha <span class="mods-total" id="coz-caderno-count">0 itens</span></summary>
-      <div class="mods-body">
-        <div class="field-group">
-          <label for="coz-caderno-notas">Anotações livres</label>
-          <textarea id="coz-caderno-notas" rows="3" placeholder="Monstros que quer caçar, encomendas do grupo, ingredientes raros..."></textarea>
-        </div>
-        <div class="coz-inline-form">
-          <input id="coz-caderno-ck-input" type="text" placeholder="Novo item no checklist..." autocomplete="off" />
-          <button type="button" class="btn-ghost" id="coz-caderno-ck-add">Adicionar</button>
-        </div>
-        <ul class="cad-ck-list" id="coz-caderno-ck-list"></ul>
-      </div>
-    </details>
-
-    <details class="mods" id="coz-ref-classe-details">
-      <summary class="mods-summary">Referência Rápida da Classe (p. 29) <span class="mods-total">1d8 · CON / INT</span></summary>
-      <div class="mods-body">
-        <p class="coz-sel-desc"><strong>Dado de Vida:</strong> 1d8 por nível (8 + CON no 1º; 1d8 ou 5 + CON nos seguintes).</p>
-        <p class="coz-sel-desc"><strong>Proficiências:</strong> Armaduras leves · Armas simples · Utensílios de Cozinha, Kit de Envenenamento e Kit de Herbalismo · <strong>TR:</strong> Constituição e Inteligência · <strong>Perícias (2):</strong> Acrobacia, História, Arcanismo, Intuição, Medicina, Natureza, Percepção ou Sobrevivência.</p>
-        <div class="coz-ref-table-wrap">
-          <table class="coz-ref-table" id="coz-ref-table">
-            <thead><tr><th>Nv.</th><th>BP</th><th>Petiscos</th><th>Recursos</th></tr></thead>
-            <tbody id="coz-ref-tbody"></tbody>
-          </table>
-        </div>
       </div>
     </details>
 
@@ -971,6 +871,7 @@
     </div>
     <div class="foot-actions">
       <button type="button" class="btn-reset" id="novidades-foot-btn">o que tem de novo</button>
+      <button type="button" class="btn-reset" id="atalhos-foot-btn">atalhos (?)</button>
       <button type="button" class="btn-reset" id="export-md-btn">ficha (.md)</button>
       <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
       <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
@@ -989,7 +890,7 @@
   <span class="cb-value" id="cb-value">CD 12</span>
 </button>
 <p class="sr-only" id="live-result" aria-live="polite"></p>
-<div class="toast" id="toast" role="status" hidden>
+<div class="toast" id="toast" role="status" popover="manual" hidden>
   <span id="toast-msg"></span>
   <button type="button" class="toast-btn" id="toast-undo" hidden></button>
 </div>
@@ -1054,6 +955,166 @@
       <div class="bkp-foot">
         <button type="button" class="btn-ghost" id="diag-repair-btn">Verificar e reparar</button>
         <button type="button" class="btn-ghost" id="diag-clear-sess-btn">Limpar só a sessão</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog ficha-dialog" id="ficha-dialog" aria-labelledby="ficha-title">
+  <div class="nov-card ficha-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="ficha-title">Ficha do Cozinheiro</h2>
+        <p class="nov-sub">Carteira, Efeitos no Grupo, Caderno, Economia de Ação e Tabela 1–20 (Alt+F)</p>
+      </div>
+      <button type="button" class="nov-close" id="ficha-close" aria-label="Fechar ficha" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body ficha-body">
+      <details class="mods" id="coz-carteira-details" open>
+        <summary class="mods-summary">Carteira (PO, PP e PC) <span class="mods-total" id="coz-carteira-saldo">0 PO</span></summary>
+        <div class="mods-body">
+          <div class="cart-coins-grid">
+            <div class="field-group">
+              <label for="coz-cart-po">PO (Ouro)</label>
+              <input id="coz-cart-po" type="number" min="0" step="1" value="0" />
+            </div>
+            <div class="field-group">
+              <label for="coz-cart-pp">PP (Prata)</label>
+              <input id="coz-cart-pp" type="number" min="0" step="1" value="0" />
+            </div>
+            <div class="field-group">
+              <label for="coz-cart-pc">PC (Cobre)</label>
+              <input id="coz-cart-pc" type="number" min="0" step="1" value="0" />
+            </div>
+          </div>
+          <div class="coz-downtime-bar" id="coz-cart-quick-bar">
+            <span class="coz-downtime-lbl">Ajuste rápido:</span>
+            <button type="button" class="btn-chip" data-cart-delta="10">+10 PO</button>
+            <button type="button" class="btn-chip" data-cart-delta="25">+25 PO</button>
+            <button type="button" class="btn-chip" data-cart-delta="50">+50 PO</button>
+            <button type="button" class="btn-chip" data-cart-delta="-5">−5 PO</button>
+            <button type="button" class="btn-chip" data-cart-delta="-10">−10 PO</button>
+            <button type="button" class="btn-ghost li-open-btn" id="coz-cart-troco-btn">Converter troco</button>
+          </div>
+          <div class="coz-inline-form">
+            <input id="coz-cart-delta-val" type="number" min="0" step="0.01" placeholder="Valor em PO" style="max-width:120px" aria-label="Valor em PO para somar ou gastar" />
+            <input id="coz-cart-delta-motivo" type="text" placeholder="Motivo (ex.: Saque, Ramos, Taverna)" autocomplete="off" />
+            <button type="button" class="btn-ghost" id="coz-cart-delta-add">+ Ganho</button>
+            <button type="button" class="btn-ghost" id="coz-cart-delta-sub">− Gasto</button>
+          </div>
+          <div class="coz-inline-form cart-saque-row">
+            <input id="coz-cart-saque-val" type="number" min="0" step="0.01" placeholder="Saque total (PO)" style="max-width:140px" aria-label="Saque total em PO" />
+            <select id="coz-cart-saque-n" aria-label="Dividir saque por quantas pessoas" style="max-width:110px">
+              <option value="2">÷ 2</option>
+              <option value="3">÷ 3</option>
+              <option value="4" selected>÷ 4</option>
+              <option value="5">÷ 5</option>
+              <option value="6">÷ 6</option>
+            </select>
+            <button type="button" class="btn-ghost" id="coz-cart-saque-btn">Dividir e somar minha parte</button>
+          </div>
+          <p class="mao-obra-note" id="coz-cart-saque-out" hidden></p>
+          <div class="coz-downtime-bar" id="coz-cart-hist-filtros">
+            <span class="coz-downtime-lbl">Histórico:</span>
+            <button type="button" class="btn-chip active" data-cart-filtro="todos">Todos</button>
+            <button type="button" class="btn-chip" data-cart-filtro="ganho">Ganhos</button>
+            <button type="button" class="btn-chip" data-cart-filtro="gasto">Gastos</button>
+          </div>
+          <div class="cart-hist-list" id="coz-cart-hist-list"></div>
+        </div>
+      </details>
+
+      <details class="mods" id="coz-grupo-details">
+        <summary class="mods-summary">Efeitos Ativos no Grupo <span class="mods-total" id="coz-grupo-count">0 aliados</span></summary>
+        <div class="mods-body">
+          <p class="magicos-note" id="coz-grupo-note">Quem está sob efeito de qual prato agora — a 2ª refeição substitui a 1ª (p. 31).</p>
+          <div class="coz-inline-form">
+            <input id="coz-grupo-nome" type="text" placeholder="Nome do aliado (ex.: Guerreiro, Mago)" autocomplete="off" />
+            <button type="button" class="btn-ghost" id="coz-grupo-add-btn">Adicionar aliado</button>
+            <button type="button" class="btn-reset" id="coz-grupo-clear-all" hidden>limpar todos</button>
+          </div>
+          <div class="coz-sel-list" id="coz-grupo-list"></div>
+        </div>
+      </details>
+
+      <details class="mods" id="coz-caderno-details">
+        <summary class="mods-summary">Caderno da Cozinha e Campanha <span class="mods-total" id="coz-caderno-count">0 itens</span></summary>
+        <div class="mods-body">
+          <div class="field-group">
+            <label for="coz-caderno-notas">Anotações livres</label>
+            <textarea id="coz-caderno-notas" rows="3" placeholder="Monstros que quer caçar, encomendas do grupo, ingredientes raros..."></textarea>
+          </div>
+          <div class="coz-inline-form">
+            <input id="coz-caderno-ck-input" type="text" placeholder="Novo item no checklist..." autocomplete="off" />
+            <button type="button" class="btn-ghost" id="coz-caderno-ck-add">Adicionar</button>
+          </div>
+          <ul class="cad-ck-list" id="coz-caderno-ck-list"></ul>
+        </div>
+      </details>
+
+      <details class="mods" id="coz-economia-details">
+        <summary class="mods-summary">Economia de Ação em Combate <span class="mods-total" id="coz-economia-badge">Ação · Bônus · Livre</span></summary>
+        <div class="mods-body" id="coz-economia-body"></div>
+      </details>
+
+      <details class="mods" id="coz-ref-classe-details">
+        <summary class="mods-summary">Referência Rápida da Classe (p. 29) <span class="mods-total">1d8 · CON / INT</span></summary>
+        <div class="mods-body">
+          <p class="coz-sel-desc"><strong>Dado de Vida:</strong> 1d8 por nível (8 + CON no 1º; 1d8 ou 5 + CON nos seguintes).</p>
+          <p class="coz-sel-desc"><strong>Proficiências:</strong> Armaduras leves · Armas simples · Utensílios de Cozinha, Kit de Envenenamento e Kit de Herbalismo · <strong>TR:</strong> Constituição e Inteligência · <strong>Perícias (2):</strong> Acrobacia, História, Arcanismo, Intuição, Medicina, Natureza, Percepção ou Sobrevivência.</p>
+          <div class="coz-ref-table-wrap">
+            <table class="coz-ref-table" id="coz-ref-table">
+              <thead><tr><th>Nv.</th><th>BP</th><th>Petiscos</th><th>Recursos</th></tr></thead>
+              <tbody id="coz-ref-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="paleta-dialog" aria-labelledby="paleta-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="paleta-title">Paleta de comandos</h2>
+        <p class="nov-sub">Digite para filtrar ou use ↑ ↓ e Enter (Ctrl+K)</p>
+      </div>
+      <button type="button" class="nov-close" id="paleta-close" aria-label="Fechar paleta" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <input id="paleta-input" type="search" placeholder="Ex.: carteira, descanso, resumo, barril, backup..." autocomplete="off" aria-label="Filtrar comandos" />
+      <div class="paleta-list" id="paleta-list" role="listbox" aria-label="Ações disponíveis"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="atalhos-dialog" aria-labelledby="atalhos-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="atalhos-title">Atalhos de teclado</h2>
+        <p class="nov-sub">Navegação rápida durante a sessão</p>
+      </div>
+      <button type="button" class="nov-close" id="atalhos-close" aria-label="Fechar atalhos" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="diag-box">
+        <div class="diag-row"><span>Alternar abas (Cozinha / Temperos / Especialidades)</span><strong>1 · 2 · 3</strong></div>
+        <div class="diag-row"><span>Focar busca principal da aba ativa</span><strong>/</strong></div>
+        <div class="diag-row"><span>Abrir Ficha do Cozinheiro</span><strong>Alt + F</strong></div>
+        <div class="diag-row"><span>Abrir Carteira na Ficha</span><strong>Alt + C</strong></div>
+        <div class="diag-row"><span>Copiar Resumo p/ Mestre (Discord)</span><strong>Alt + R</strong></div>
+        <div class="diag-row"><span>Abrir Paleta de comandos</span><strong>Ctrl + K</strong></div>
+        <div class="diag-row"><span>Abrir esta janela de atalhos</span><strong>?</strong></div>
+        <div class="diag-row"><span>Fechar janela ou menu aberto</span><strong>Esc</strong></div>
       </div>
     </div>
   </div>
