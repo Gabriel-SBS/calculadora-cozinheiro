@@ -15,6 +15,7 @@ const ARQUIVOS = [
   'data/mutacoes.js',
   'core/util.js',
   'regras/estado.js',
+  'regras/carteira.js',
   'regras/backup.js',
   'regras/comum.js',
   'regras/temperos.js',
@@ -659,6 +660,66 @@ test('Backup v2: checksum, validação (v1, v2, adulterado, outro app) e mesclag
   assert.equal(subst.estoqueRamos.verde, 0);
   assert.equal(subst.receitas.length, 1);
   assert.equal(subst.cardapio.length, 1); // não selecionado, mantém atual
+});
+
+test('Carteira (PO/PP/PC), dividir saque, converter troco, Caderno, Resumo pro Mestre, Ficha .md e CSV', () => {
+  // Carteira: soma, gasto, bloqueio de saldo negativo e conversão de troco
+  let c = app.carteiraPadrao();
+  let r1 = app.ajustarCarteira(c, 50.25, 'Saque inicial', 'ganho');
+  assert.equal(r1.ok, true);
+  assert.equal(r1.carteira.po, 50);
+  assert.equal(r1.carteira.pp, 2);
+  assert.equal(r1.carteira.pc, 5);
+  assert.equal(r1.carteira.historico.length, 1);
+
+  let rSemSaldo = app.ajustarCarteira(r1.carteira, -60, 'Caro demais', 'gasto');
+  assert.equal(rSemSaldo.ok, false);
+  approx(rSemSaldo.faltaPo, 9.75);
+
+  let rGasto = app.ajustarCarteira(r1.carteira, -25, 'Mini Chef', 'gasto');
+  assert.equal(rGasto.ok, true);
+  approx(app.carteiraTotalPo(rGasto.carteira), 25.25);
+
+  // Converter troco (135 PC + 12 PP + 1 PO = 355 PC = 3 PO, 5 PP, 5 PC)
+  const conv = app.converterTrocoCarteira({ po: 1, pp: 12, pc: 135, historico: [] });
+  assert.equal(conv.po, 3);
+  assert.equal(conv.pp, 5);
+  assert.equal(conv.pc, 5);
+
+  // Dividir saque: 100 PO ÷ 3 = 33.33 PO + resto 1 PC
+  const div = app.dividirSaqueCarteira(100, 3);
+  assert.equal(div.pessoas, 3);
+  approx(div.partePo, 33.33);
+  assert.equal(div.restoPc, 1);
+
+  // Resumo p/ Mestre e Ficha .md
+  const ctx = {
+    state: estado({ nivel: 6, arquetipo: 'mixologista' }),
+    carteira: rGasto.carteira,
+    caderno: { notas: 'Caçar basilisco', checklist: [{ id: '1', texto: 'Comprar ramo azul', feito: false }] },
+    cardapio: [{ nome: 'Refeição de Urso', formato: 'refeicao', cd: 13, valor: 40, qtd: 1, rende: '1 refeição', feito: false, detalhes: 'Pele Dura' }],
+    despensa: [{ nome: 'Urso-Coruja', tamanho: 'grande', tipo: 'Monstruosidade', porcoes: 20, notas: 'Forte' }],
+    estoqueRamos: Object.assign(app.estoqueRamosVazio(), { amarelo: 2 }),
+    receitas: [{ nome: 'Caldo Rápido', resumo: 'Refeição' }],
+    grupo: [{ nome: 'Jordan', prato: 'Refeição de Urso', bebida: '' }]
+  };
+  const resumo = app.gerarResumoMestre(ctx);
+  assert.match(resumo, /Nv\. 6 · Mixologista/);
+  assert.match(resumo, /25 PO, 2 PP, 5 PC/);
+  assert.match(resumo, /Comprar ramo azul/);
+
+  const md = app.gerarFichaMarkdown(ctx);
+  assert.match(md, /^# Ficha do Cozinheiro/);
+  assert.match(md, /## Estoque dos 8 Ramos/);
+  assert.match(md, /Caçar basilisco/);
+
+  const csvCard = app.gerarCsvCardapio(ctx.cardapio);
+  assert.ok(csvCard.startsWith('\uFEFFNome;Formato;CD;'));
+  assert.match(csvCard, /Refeição de Urso/);
+
+  const csvDesp = app.gerarCsvDespensa(ctx.despensa);
+  assert.ok(csvDesp.startsWith('\uFEFFCriatura;Tamanho;Tipo;'));
+  assert.match(csvDesp, /Urso-Coruja;grande;Monstruosidade;20;Forte/);
 });
 
 test('index.html compilado não contém placeholders pendentes', () => {

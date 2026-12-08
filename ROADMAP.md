@@ -16,7 +16,7 @@ Este documento organiza como a **Cozinha do Cozinheiro** evolui daqui para frent
 
 ### Bloco 2: Mesa rápida, visual e recursos culinários
 
-- [ ] **v2.7 — Carteira, Caderno e Mesa rápida**
+- [x] **v2.7 — Carteira, Caderno e Mesa rápida**
   Carteira (PO, PP e PC) integrada às 3 abas (compra de ramos, Barril Arcano, Mini Chef, ajuste rápido, dividir saque e converter troco), Caderno da Cozinha/Campanha, botão **Resumo p/ Mestre** (Discord), conclusão integrada no Cardápio, filtros nos 8 Ramos, botão `+ Cardápio` no Livro de Receitas, exportação Ficha `.md` e CSV.
 
 - [ ] **v2.8 — Visual, celular e atalhos**

@@ -23,11 +23,12 @@
     safeStorageSet(CARDAPIO_KEY, JSON.stringify(cardapio));
   }
 
-  function pratoAtualResumo() {
-    var calc = calcCozinha(state);
+  function pratoAtualResumo(customState, nomeOverride) {
+    var st = customState || state;
+    var calc = calcCozinha(st);
     var semMut = !!calc.formatoInfo.semMutacoes;
-    var nome = calc.formatoInfo.nome + (!semMut && state.criaturaNome ? ' de ' + state.criaturaNome : '');
-    var muts = semMut ? [] : (state.mutacoes || []).map(function (x) {
+    var nome = nomeOverride || (calc.formatoInfo.nome + (!semMut && st.criaturaNome ? ' de ' + st.criaturaNome : ''));
+    var muts = semMut ? [] : (st.mutacoes || []).map(function (x) {
       var m = x.id ? mutacaoById(x.id) : null;
       var base = m ? m.nome : (x.customNome || 'Personalizada');
       return x.detalhe && x.detalhe.trim() ? base + ' (' + x.detalhe.trim() + ')' : base;
@@ -53,8 +54,128 @@
       detalhes: partes.join(' · '),
       qtd: 1,
       feito: false,
-      snapshot: JSON.parse(JSON.stringify(state))
+      snapshot: JSON.parse(JSON.stringify(st))
     };
+  }
+
+  function adicionarSnapshotAoCardapio(snap, nomeOverride) {
+    var prev = cardapio.slice();
+    var item = pratoAtualResumo(snap, nomeOverride);
+    cardapio.push(item);
+    saveCardapio();
+    renderCardapio();
+    showToast('Adicionado ao Cardápio: ' + item.nome, 'Desfazer', function () {
+      cardapio = prev;
+      saveCardapio();
+      renderCardapio();
+    });
+  }
+
+  function concluirIntegradoCardapio(idx) {
+    var it = cardapio[idx];
+    if (!it || it.feito) return;
+    var q = it.qtd || 1;
+    var snap = it.snapshot ? mergeEstado(JSON.parse(JSON.stringify(it.snapshot))) : state;
+    var calc = calcCozinha(snap);
+
+    var prevCard = JSON.parse(JSON.stringify(cardapio));
+    var prevCart = typeof carteira !== 'undefined' ? JSON.parse(JSON.stringify(carteira)) : null;
+    var prevEst = typeof estoqueRamos !== 'undefined' ? Object.assign({}, estoqueRamos) : null;
+    var prevDesp = typeof despensa !== 'undefined' ? JSON.parse(JSON.stringify(despensa)) : null;
+    var prevGrp = typeof grupo !== 'undefined' ? JSON.parse(JSON.stringify(grupo)) : null;
+
+    var acoes = [];
+    // 1. Pagamento ou desconto de ramos
+    if (calc.custoTemperos.itens.length > 0) {
+      if (snap.origemRamos === 'estoque' && typeof estoqueRamos !== 'undefined') {
+        var req = {};
+        Object.keys(calc.custoTemperos.ramosAgregados).forEach(function (rid) {
+          req[rid] = calc.custoTemperos.ramosAgregados[rid] * q;
+        });
+        var resEst = descontarRamosEstoque(estoqueRamos, req);
+        if (!resEst.ok) {
+          var faltas = resEst.faltando.map(function (f) {
+            var r = RAMOS_MAP[f.id];
+            return f.falta + '× ' + (r ? r.nome : f.id);
+          }).join(', ');
+          showToast('Faltam ramos no estoque para concluir: ' + faltas);
+          return;
+        }
+        estoqueRamos = resEst.novoEstoque;
+        acoes.push('ramos descontados');
+      } else if (snap.origemRamos === 'comprar-ramos' && calc.custoTemperos.final > 0 && typeof carteira !== 'undefined') {
+        var totalPagar = calc.custoTemperos.final * q;
+        var resPag = ajustarCarteira(carteira, -totalPagar, 'Cardápio: ' + it.nome, 'gasto');
+        if (!resPag.ok) {
+          showToast('Saldo insuficiente na Carteira (faltam ' + fmtMoeda(resPag.faltaPo) + ').');
+          return;
+        }
+        carteira = resPag.carteira;
+        acoes.push('−' + fmtMoeda(totalPagar) + ' da Carteira');
+      }
+    }
+
+    // 2. Descontar porção da Despensa (se veio da Despensa)
+    if (snap.despensaOrigemId && typeof despensa !== 'undefined') {
+      for (var di = 0; di < despensa.length; di++) {
+        if (despensa[di].id === snap.despensaOrigemId && despensa[di].porcoes != null) {
+          despensa[di].porcoes = Math.max(0, despensa[di].porcoes - q);
+          acoes.push('−' + q + ' porção na Despensa');
+          break;
+        }
+      }
+    }
+
+    // 3. Registrar efeito no Grupo se houver exatamente 1 aliado
+    if (typeof grupo !== 'undefined' && Array.isArray(grupo) && grupo.length === 1) {
+      var dur = infoFormato(snap).duracao || '';
+      var isBeb = (it.formato || 'refeicao') === 'bebida';
+      if (isBeb) {
+        grupo[0].bebida = it.nome + ' — ' + it.detalhes;
+        grupo[0].bebidaDuracao = dur;
+      } else {
+        grupo[0].prato = it.nome + ' — ' + it.detalhes;
+        grupo[0].pratoDuracao = dur;
+      }
+      acoes.push('servido a ' + grupo[0].nome);
+    }
+
+    cardapio[idx].feito = true;
+    saveCardapio();
+    if (typeof saveCarteira === 'function') saveCarteira();
+    if (typeof saveEstoqueRamos === 'function') saveEstoqueRamos();
+    if (typeof saveDespensa === 'function') saveDespensa();
+    if (typeof saveGrupo === 'function') saveGrupo();
+    renderCardapio();
+    if (typeof renderCarteira === 'function') renderCarteira();
+    if (typeof renderEstoqueRamos === 'function') renderEstoqueRamos();
+    if (typeof renderDespensaLista === 'function') renderDespensaLista();
+    if (typeof renderGrupo === 'function') renderGrupo();
+    if (typeof updateCozinha === 'function') updateCozinha();
+
+    showToast(
+      'Concluído: ' + it.nome + (acoes.length ? ' (' + acoes.join(' · ') + ').' : '.'),
+      'Desfazer',
+      function () {
+        cardapio = prevCard;
+        if (prevCart && typeof carteira !== 'undefined') carteira = prevCart;
+        if (prevEst && typeof estoqueRamos !== 'undefined') estoqueRamos = prevEst;
+        if (prevDesp && typeof despensa !== 'undefined') despensa = prevDesp;
+        if (prevGrp && typeof grupo !== 'undefined') grupo = prevGrp;
+        saveCardapio();
+        if (typeof saveCarteira === 'function') saveCarteira();
+        if (typeof saveEstoqueRamos === 'function') saveEstoqueRamos();
+        if (typeof saveDespensa === 'function') saveDespensa();
+        if (typeof saveGrupo === 'function') saveGrupo();
+        renderCardapio();
+        if (typeof renderCarteira === 'function') renderCarteira();
+        if (typeof renderEstoqueRamos === 'function') renderEstoqueRamos();
+        if (typeof renderDespensaLista === 'function') renderDespensaLista();
+        if (typeof renderGrupo === 'function') renderGrupo();
+        if (typeof updateCozinha === 'function') updateCozinha();
+      },
+      9000
+    );
   }
 
   function itemContaAtiva(it) {
@@ -121,6 +242,15 @@
         copyText(txt, copyRowBtn, 'Copiado!');
       });
       top.appendChild(copyRowBtn);
+      if (!it.feito && it.snapshot) {
+        var conclBtn = document.createElement('button');
+        conclBtn.type = 'button';
+        conclBtn.className = 'btn-ghost li-open-btn';
+        conclBtn.textContent = 'Concluir tudo';
+        conclBtn.title = 'Desconta Carteira/Ramos/Despensa, serve no grupo (se houver 1 aliado) e marca consumido com 1 Desfazer';
+        conclBtn.addEventListener('click', function () { concluirIntegradoCardapio(idx); });
+        top.appendChild(conclBtn);
+      }
       if (!it.feito && typeof grupo !== 'undefined' && Array.isArray(grupo) && grupo.length > 0 && typeof servirPratoNoGrupo === 'function') {
         if (grupo.length === 1) {
           var srvBtn = document.createElement('button');

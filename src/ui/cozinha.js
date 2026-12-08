@@ -908,10 +908,16 @@
       }
     }
 
-    // Estoque de ramos na Aba Cozinha
+    // Estoque de ramos e pagamento na Aba Cozinha
     if (tempEstoqueBar) {
       var showEst = state.origemRamos === 'estoque' && calc.custoTemperos.itens.length > 0 && typeof estoqueRamos !== 'undefined';
-      tempEstoqueBar.hidden = !showEst;
+      var showPay = state.origemRamos === 'comprar-ramos' && calc.custoTemperos.final > 0;
+      tempEstoqueBar.hidden = !showEst && !showPay;
+      if (tempDescontarBtn) tempDescontarBtn.hidden = !showEst;
+      if (typeof pagarPratoBtn !== 'undefined' && pagarPratoBtn) {
+        pagarPratoBtn.hidden = !showPay;
+        if (showPay) pagarPratoBtn.textContent = 'Pagar ' + fmtMoeda(calc.custoTemperos.final) + ' da Carteira';
+      }
       if (showEst) {
         var checkEst = descontarRamosEstoque(estoqueRamos, calc.custoTemperos.ramosAgregados);
         tempEstoqueBar.classList.toggle('is-warn', !checkEst.ok);
@@ -924,6 +930,9 @@
           }).join(', ');
           tempEstoqueMsg.textContent = 'Faltam no estoque: ' + faltasTxt + '.';
         }
+      } else if (showPay) {
+        tempEstoqueBar.classList.remove('is-warn');
+        tempEstoqueMsg.textContent = 'Ramos comprados para este prato (' + fmtMoeda(calc.custoTemperos.final) + ').';
       }
     }
 

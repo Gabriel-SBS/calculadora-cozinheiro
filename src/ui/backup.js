@@ -25,7 +25,9 @@
       estoqueRamos: JSON.parse(JSON.stringify(estoqueRamos)),
       receitas: JSON.parse(JSON.stringify(receitas)),
       grupo: JSON.parse(JSON.stringify(grupo)),
-      homebrewCriaturas: JSON.parse(JSON.stringify(homebrewCriaturas))
+      homebrewCriaturas: JSON.parse(JSON.stringify(homebrewCriaturas)),
+      carteira: typeof carteira !== 'undefined' ? JSON.parse(JSON.stringify(carteira)) : carteiraPadrao(),
+      caderno: typeof caderno !== 'undefined' ? JSON.parse(JSON.stringify(caderno)) : cadernoPadrao()
     };
   }
 
@@ -44,6 +46,14 @@
     if (Array.isArray(snap.receitas)) { receitas = snap.receitas; saveReceitas(); }
     if (Array.isArray(snap.grupo)) { grupo = snap.grupo; saveGrupo(); }
     if (Array.isArray(snap.homebrewCriaturas)) { homebrewCriaturas = snap.homebrewCriaturas; saveHomebrewCriaturas(); }
+    if (snap.carteira && typeof snap.carteira === 'object' && typeof carteira !== 'undefined') {
+      carteira = sanitizarCarteira(snap.carteira);
+      saveCarteira();
+    }
+    if (snap.caderno && typeof snap.caderno === 'object' && typeof caderno !== 'undefined') {
+      caderno = sanitizarCaderno(snap.caderno);
+      saveCaderno();
+    }
     hydrateForm();
     renderCardapio();
     renderDespensaLista();
@@ -51,6 +61,8 @@
     renderReceitas();
     renderGrupo();
     renderHomebrewLista();
+    if (typeof renderCarteira === 'function') renderCarteira();
+    if (typeof renderCaderno === 'function') renderCaderno();
   }
 
   function salvarPontoRecuperacao(motivo, snapCustom) {
@@ -269,6 +281,8 @@
     { key: 'cozinheiro-receitas-v1', label: 'Livro de Receitas' },
     { key: 'cozinheiro-grupo-v1', label: 'Efeitos Ativos no Grupo' },
     { key: 'cozinheiro-homebrew-criaturas-v1', label: 'Criaturas Homebrew' },
+    { key: 'cozinheiro-carteira-v1', label: 'Carteira (PO, PP e PC)' },
+    { key: 'cozinheiro-caderno-v1', label: 'Caderno da Cozinha' },
     { key: AUTOSNAP_KEY, label: 'Ponto de Recuperação' }
   ];
 
@@ -369,6 +383,8 @@
       receitas = sanitizarListaObjetos(receitas);
       grupo = sanitizarListaObjetos(grupo);
       homebrewCriaturas = sanitizarListaObjetos(homebrewCriaturas);
+      if (typeof carteira !== 'undefined') carteira = sanitizarCarteira(carteira);
+      if (typeof caderno !== 'undefined') caderno = sanitizarCaderno(caderno);
       aplicarSnapshotCompleto(coletarSnapshotAtual());
       renderDiagnostico();
       showToast('Dados verificados e saneados.');

@@ -1,9 +1,23 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v2.6';
+  var NOVIDADES_VERSAO = 'v2.7';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.7',
+      titulo: 'Carteira, Caderno da Cozinha e Mesa rápida',
+      novo: [
+        'Carteira (PO, PP e PC) ligada às 3 abas: ajuste rápido (+10/+25/+50/além de gastos), dividir saque (÷2 a ÷6), converter troco, histórico filtrável e botões diretos para pagar ramos do prato, comprar faltantes da Lista de Compras, criar Barril Arcano (50 PO) e criar Mini Chef (25 PO).',
+        'Caderno da Cozinha e Campanha com anotações livres e checklist rápido, incluído no backup .json e no Diagnóstico.',
+        'Botão Resumo p/ Mestre no topo (copia nível, CD, ouro, cardápio pendente, efeitos no grupo, Barril/Condensado e lembretes pro Discord em 1 clique).',
+        'Exportação da Ficha completa em Markdown (.md) no rodapé e exportação em CSV no Cardápio e na Despensa.'
+      ],
+      alterado: [
+        'Botão Concluir tudo no Cardápio desconta Carteira/Ramos/Despensa, serve no grupo (se houver 1 aliado) e marca o prato consumido com um único Desfazer.',
+        'Filtros no Estoque dos 8 Ramos (Todos, Na mochila e Faltam p/ Cardápio) e botão + Cardápio direto nos itens do Livro de Receitas.'
+      ]
+    },
     {
       versao: 'v2.6',
       titulo: 'Backup seguro, Diagnóstico e links blindados',
