@@ -179,7 +179,7 @@
   }
 
   function saveDespensa() {
-    try { localStorage.setItem(DESPENSA_KEY, JSON.stringify(despensa)); } catch (e) {}
+    safeStorageSet(DESPENSA_KEY, JSON.stringify(despensa));
   }
 
   function renderDespensaLista() {
@@ -541,7 +541,7 @@
   }
 
   function saveEstoqueRamos() {
-    try { localStorage.setItem(RAMOS_ESTOQUE_KEY, JSON.stringify(estoqueRamos)); } catch (e) {}
+    safeStorageSet(RAMOS_ESTOQUE_KEY, JSON.stringify(estoqueRamos));
   }
 
   function renderEstoqueRamos() {

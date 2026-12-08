@@ -542,6 +542,7 @@
   /* Controle segmentado */
   .segmented {
     position: relative;
+    overflow: hidden;
     display: grid;
     grid-template-columns: 1fr 1fr;
     background: var(--surface-2);
@@ -2537,4 +2538,102 @@
     .nov-body { padding: 14px 16px 16px; }
     .nov-release { padding: 12px 13px; }
     .nov-latest-pill { margin-left: 0; }
+  }
+  .pwa-update-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .4);
+    font-size: 13px;
+  }
+  .pwa-update-bar[hidden] { display: none; }
+  @media (max-width: 1059.98px) {
+    .pwa-update-bar {
+      bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+  }
+  .backup-meta-line {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .bkp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bkp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .bkp-row-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .bkp-row-meta {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .bkp-foot {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .diag-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    padding: 11px 13px;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .diag-box h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .diag-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--text-dim);
+    font-size: 12.5px;
+  }
+  .diag-row strong {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
   }

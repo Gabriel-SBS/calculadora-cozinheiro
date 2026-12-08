@@ -59,87 +59,27 @@
   renderHomebrewLista();
   checkSharedCardapio();
 
-  // Exportar / Importar backup completo (.json)
-  var backupExportBtn = document.getElementById('backup-export-btn');
-  var backupImportBtn = document.getElementById('backup-import-btn');
-  var backupFileInput = document.getElementById('backup-file-input');
-
-  if (backupExportBtn) {
-    backupExportBtn.addEventListener('click', function () {
-      var payload = {
-        app: APP_ID,
-        v: APP_LINK_V,
-        exportadoEm: new Date().toISOString(),
-        state: state,
-        cardapio: cardapio,
-        despensa: despensa,
-        estoqueRamos: estoqueRamos,
-        receitas: receitas,
-        grupo: grupo,
-        homebrewCriaturas: homebrewCriaturas
-      };
-      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'cozinheiro-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      showToast('Backup JSON exportado com sucesso.');
-    });
-  }
-
-  if (backupImportBtn && backupFileInput) {
-    backupImportBtn.addEventListener('click', function () { backupFileInput.click(); });
-    backupFileInput.addEventListener('change', function () {
-      var file = backupFileInput.files && backupFileInput.files[0];
-      backupFileInput.value = '';
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          var data = JSON.parse(String(reader.result || ''));
-          if (!data || data.app !== APP_ID) {
-            showToast('Arquivo inválido ou não pertence à Cozinha do Cozinheiro.');
-            return;
-          }
-          if (data.state && typeof data.state === 'object') {
-            state = typeof mergeEstado === 'function' ? mergeEstado(data.state) : Object.assign(estadoPadrao(), data.state);
-            saveState();
-          }
-          if (Array.isArray(data.cardapio)) { cardapio = data.cardapio; saveCardapio(); }
-          if (Array.isArray(data.despensa)) { despensa = data.despensa; saveDespensa(); }
-          if (data.estoqueRamos && typeof data.estoqueRamos === 'object') {
-            estoqueRamos = Object.assign(estoqueRamosVazio(), data.estoqueRamos);
-            saveEstoqueRamos();
-          }
-          if (Array.isArray(data.receitas)) { receitas = data.receitas; saveReceitas(); }
-          if (Array.isArray(data.grupo)) { grupo = data.grupo; saveGrupo(); }
-          if (Array.isArray(data.homebrewCriaturas)) { homebrewCriaturas = data.homebrewCriaturas; saveHomebrewCriaturas(); }
-          hydrateForm();
-          renderCardapio();
-          renderDespensaLista();
-          renderEstoqueRamos();
-          renderReceitas();
-          renderGrupo();
-          renderHomebrewLista();
-          showToast('Backup importado com sucesso!');
-        } catch (e) {
-          showToast('Não foi possível ler o arquivo JSON de backup.');
-        }
-      };
-      reader.readAsText(file);
-    });
-  }
+  window._onStorageError = function () {
+    showToast('Não foi possível salvar no navegador (armazenamento cheio ou bloqueado). Faça um backup .json.');
+  };
 
   if (loadedFromShare) {
-    showToast('Prato carregado do link compartilhado.');
+    if (contaAnteriorShare) {
+      showToast('Prato carregado do link compartilhado.', 'Voltar à minha conta', function () {
+        state = contaAnteriorShare;
+        contaAnteriorShare = null;
+        saveState();
+        hydrateForm();
+      }, 10000);
+    } else {
+      showToast('Prato carregado do link compartilhado.');
+    }
   } else if (foreignShareRejected) {
     showToast('Este link pertence a outra calculadora e não foi carregado.');
+  } else if (brokenShareLink) {
+    showToast('Link compartilhado inválido ou cortado.');
   }
-  if (loadedFromShare || foreignShareRejected) {
+  if (loadedFromShare || foreignShareRejected || brokenShareLink) {
     try {
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, '', window.location.pathname);
@@ -195,6 +135,7 @@
   // Atalho '/' foca a busca principal da aba ativa
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
     var tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     var ofi = state.oficina || 'cozinha';

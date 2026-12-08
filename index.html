@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-title" content="Cozinheiro">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5488'/%3E%3Cg fill='none' stroke='%23f6faff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 30h32v10a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10V30z'/%3E%3Cpath d='M11 30h5M48 30h5M25 22c0-3 2-4 2-6M37 22c0-3 2-4 2-6'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5488'/%3E%3Cg fill='none' stroke='%23f6faff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 30h32v10a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10V30z'/%3E%3Cpath d='M11 30h5M48 30h5M25 22c0-3 2-4 2-6M37 22c0-3 2-4 2-6'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Cozinha%20do%20Cozinheiro%22%2C%22short_name%22%3A%22Cozinheiro%22%2C%22description%22%3A%22Refei%C3%A7%C3%B5es%20M%C3%A1gicas%2C%20Petiscos%2C%20Temperos%20Metam%C3%A1gicos%20e%20Especialidades%20-%20Guia%20de%20Xyleff%20Sualky%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2312171e%22%2C%22theme_color%22%3A%22%231d5488%22%7D">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -568,6 +568,7 @@
   /* Controle segmentado */
   .segmented {
     position: relative;
+    overflow: hidden;
     display: grid;
     grid-template-columns: 1fr 1fr;
     background: var(--surface-2);
@@ -2564,6 +2565,104 @@
     .nov-release { padding: 12px 13px; }
     .nov-latest-pill { margin-left: 0; }
   }
+  .pwa-update-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .4);
+    font-size: 13px;
+  }
+  .pwa-update-bar[hidden] { display: none; }
+  @media (max-width: 1059.98px) {
+    .pwa-update-bar {
+      bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+  }
+  .backup-meta-line {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .bkp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bkp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .bkp-row-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .bkp-row-meta {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .bkp-foot {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .diag-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    padding: 11px 13px;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .diag-box h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .diag-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--text-dim);
+    font-size: 12.5px;
+  }
+  .diag-row strong {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
 
 </style>
 </head>
@@ -2594,7 +2693,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.4</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.6</span>
         </button>
       </div>
       <p class="sub" id="hero-sub">Refeições Mágicas, Petiscos, Mutações e Temperos Metamágicos do Guia de Xyleff Sualky (p. 28–42).</p>
@@ -3416,12 +3515,16 @@
   </section>
 
   <footer class="foot">
-    <p id="formula-note">CD = 8 + BP + mod. CON (+1 Néctar do Desejo) · Guia de Xyleff Sualky (p. 28–42)</p>
+    <div>
+      <p id="formula-note">CD = 8 + BP + mod. CON (+1 Néctar do Desejo) · Guia de Xyleff Sualky (p. 28–42)</p>
+      <p class="backup-meta-line" id="backup-last-meta"></p>
+    </div>
     <div class="foot-actions">
       <button type="button" class="btn-reset" id="novidades-foot-btn">o que tem de novo</button>
       <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
       <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
       <input type="file" id="backup-file-input" accept=".json,application/json" hidden />
+      <button type="button" class="btn-reset" id="diag-btn">diagnóstico</button>
       <button type="button" class="btn-reset" id="reset-btn">restaurar padrão</button>
     </div>
   </footer>
@@ -3454,6 +3557,62 @@
     <div class="nov-body" id="novidades-body"></div>
   </div>
 </dialog>
+
+<dialog class="nov-dialog" id="backup-import-dialog" aria-labelledby="backup-import-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="backup-import-title">Importar backup</h2>
+        <p class="nov-sub" id="backup-import-meta">Escolha os blocos que deseja trazer</p>
+      </div>
+      <button type="button" class="nov-close" id="backup-import-close" aria-label="Fechar importação" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="mods-warn" id="backup-import-warn" role="status" hidden></div>
+      <div class="coz-inline-actions">
+        <button type="button" class="btn-reset" id="backup-sel-all">marcar tudo</button>
+        <button type="button" class="btn-reset" id="backup-sel-col">só coleções (manter prato atual)</button>
+      </div>
+      <div class="bkp-list" id="backup-import-list"></div>
+      <div class="bkp-foot">
+        <button type="button" class="btn-ghost" id="backup-apply-cancel">Cancelar</button>
+        <button type="button" class="btn-ghost btn-strong" id="backup-apply-merge">Mesclar</button>
+        <button type="button" class="btn-ghost" id="backup-apply-replace">Substituir selecionados</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="diag-dialog" aria-labelledby="diag-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="diag-title">Diagnóstico</h2>
+        <p class="nov-sub">Armazenamento local, Ponto de Recuperação e reparo de dados</p>
+      </div>
+      <button type="button" class="nov-close" id="diag-close" aria-label="Fechar diagnóstico" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="diag-box" id="diag-storage"></div>
+      <div class="diag-box" id="diag-snap"></div>
+      <div class="diag-box" id="diag-errors"></div>
+      <div class="bkp-foot">
+        <button type="button" class="btn-ghost" id="diag-repair-btn">Verificar e reparar</button>
+        <button type="button" class="btn-ghost" id="diag-clear-sess-btn">Limpar só a sessão</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="pwa-update-bar" id="pwa-update-bar" role="status" hidden>
+  <span>Saiu atualização nova da calculadora.</span>
+  <button type="button" class="btn-ghost btn-strong" id="pwa-update-btn">Atualizar</button>
+  <button type="button" class="btn-reset" id="pwa-update-close">Depois</button>
+</div>
 
 <script>
 (function () {
@@ -3978,9 +4137,35 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v2.4';
+  var NOVIDADES_VERSAO = 'v2.6';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.6',
+      titulo: 'Backup seguro, Diagnóstico e links blindados',
+      novo: [
+        'Backup .json v2 com validação por checksum, janela de prévia por bloco e opção de Mesclar (soma estoque de ramos e junta listas sem apagar o que você já tem) ou Substituir, sempre com Desfazer.',
+        'Ponto de Recuperação automático salvo antes de importar backup, restaurar padrão, reparar dados ou limpar a sessão.',
+        'Janela Diagnóstico no rodapé mostrando quanto cada bloco ocupa no navegador, estado do Ponto de Recuperação, contagem de erros na sessão e os botões Verificar e reparar e Limpar só a sessão.'
+      ],
+      alterado: [
+        'Abrir um link ?s= agora guarda sua conta anterior e mostra o botão Voltar à minha conta no aviso; links ?l= somam os pratos ao seu Cardápio com Desfazer em vez de apagar o que já estava lá.',
+        'Links quebrados ou cortados mostram aviso claro e limpam o endereço, e copiar um link acima de 4.000 caracteres avisa para preferir o backup .json.'
+      ]
+    },
+    {
+      versao: 'v2.5',
+      titulo: 'Base atualizada, modo offline melhorado e mais testes',
+      novo: [
+        'Barra discreta de atualização quando sai versão nova do site (com botão Depois), junto com o arquivo manifest.webmanifest próprio.',
+        'Aviso na tela se o navegador bloquear ou lotar o armazenamento local ao salvar.'
+      ],
+      alterado: [
+        'Corrigi um erro na barra rápida de perfil ao calcular o BP nas abas Temperos e Despensa e Especialidades.',
+        'Sincronizei o núcleo compartilhado com a Calculadora do Forjador e dividi a interface da Cozinha em módulos menores (homebrew, mesa e backup).',
+        'Ampliei a suíte de testes unitários com checagem de integridade entre HTML e JavaScript e adicionei testes ponta a ponta no navegador.'
+      ]
+    },
     {
       versao: 'v2.4',
       titulo: 'Janela de novidades, busca na despensa e acertos visuais',
@@ -4145,8 +4330,37 @@
   // Links ?s= e ?l= levam APP_ID (definido em regras/estado.js de cada app). Assim,
   // quando a Forja e o Cozinheiro morarem no mesmo site, um não carrega o link do outro.
   // Links antigos (sem app) continuam valendo.
+  function baixarArquivo(blob, nomeArquivo) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nomeArquivo;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
   function linkDesteApp(obj) {
     return !!obj && typeof obj === 'object' && (obj.app == null || obj.app === APP_ID);
+  }
+
+  // Gravação segura no localStorage: avisa no máximo a cada minuto se o navegador
+  // bloquear ou lotar a cota (avisar só uma vez deixava as falhas seguintes em silêncio)
+  var _storageAvisoEm = 0;
+  function safeStorageSet(key, val) {
+    try {
+      if (typeof window !== 'undefined' && window._storageFrozen) return false;
+      if (typeof localStorage === 'undefined') return false;
+      localStorage.setItem(key, val);
+      return true;
+    } catch (e) {
+      if (Date.now() - _storageAvisoEm > 60000 && typeof window !== 'undefined' && typeof window._onStorageError === 'function') {
+        _storageAvisoEm = Date.now();
+        window._onStorageError(e);
+      }
+      return false;
+    }
   }
   var ICON_X = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var ICON_PLUS = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>';
@@ -4228,6 +4442,211 @@
   function estadoPadrao() {
     return JSON.parse(JSON.stringify(DEFAULTS));
   }
+// Regras puras do Backup v2: checksum, validação/sanitização e mesclagem por bloco.
+var BACKUP_V = 2;
+
+var BACKUP_BLOCOS = [
+  { key: 'state', label: 'Perfil e prato atual', colecao: false },
+  { key: 'cardapio', label: 'Cardápio da sessão', colecao: true },
+  { key: 'despensa', label: 'Despensa de criaturas', colecao: true },
+  { key: 'estoqueRamos', label: 'Estoque dos 8 Ramos', colecao: true },
+  { key: 'receitas', label: 'Livro de Receitas', colecao: true },
+  { key: 'grupo', label: 'Efeitos Ativos no Grupo', colecao: true },
+  { key: 'homebrewCriaturas', label: 'Criaturas Homebrew', colecao: true }
+];
+
+function extrairDadosBackup(obj) {
+  var out = {};
+  BACKUP_BLOCOS.forEach(function (b) {
+    if (obj && obj[b.key] !== undefined) out[b.key] = obj[b.key];
+  });
+  return out;
+}
+
+function calcBackupChecksum(dados) {
+  var str = JSON.stringify(extrairDadosBackup(dados || {}));
+  var h = 2166136261;
+  for (var i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+}
+
+function montarPayloadBackup(dados, versaoApp) {
+  var corpo = extrairDadosBackup(dados);
+  var payload = {
+    app: APP_ID,
+    v: APP_LINK_V,
+    backupV: BACKUP_V,
+    versaoApp: versaoApp || '',
+    exportadoEm: new Date().toISOString(),
+    checksum: calcBackupChecksum(corpo)
+  };
+  Object.keys(corpo).forEach(function (k) { payload[k] = corpo[k]; });
+  return payload;
+}
+
+function contarItensRamos(obj) {
+  if (!obj || typeof obj !== 'object') return 0;
+  var total = 0;
+  Object.keys(obj).forEach(function (k) {
+    var v = Number(obj[k]);
+    if (isFinite(v) && v > 0) total += Math.floor(v);
+  });
+  return total;
+}
+
+function sanitizarListaObjetos(arr) {
+  if (!Array.isArray(arr)) return [];
+  return arr.filter(function (x) { return x && typeof x === 'object'; });
+}
+
+function sanitizarRamos(obj) {
+  var out = {};
+  if (typeof RAMOS_DB !== 'undefined' && Array.isArray(RAMOS_DB)) {
+    RAMOS_DB.forEach(function (r) { out[r.id] = 0; });
+  }
+  if (!obj || typeof obj !== 'object') return out;
+  Object.keys(obj).forEach(function (k) {
+    var v = Number(obj[k]);
+    if (isFinite(v) && v >= 0) out[k] = Math.floor(v);
+  });
+  return out;
+}
+
+function validarBackupPayload(data) {
+  if (!data || typeof data !== 'object' || data.app !== APP_ID) {
+    return { ok: false, erro: 'Arquivo inválido ou não pertence à Cozinha do Cozinheiro.' };
+  }
+  var avisos = [];
+  var backupV = Number(data.backupV) || 1;
+  var checksumOk = true;
+  if (backupV >= 2 && data.checksum) {
+    var esperado = calcBackupChecksum(data);
+    if (String(data.checksum) !== esperado) {
+      checksumOk = false;
+      avisos.push('O checksum não confere: o arquivo foi editado manualmente ou corrompido.');
+    }
+  } else if (backupV < 2) {
+    avisos.push('Backup no formato v1 (sem checksum). Compatível para importação.');
+  }
+
+  var dados = {};
+  var resumo = [];
+  BACKUP_BLOCOS.forEach(function (b) {
+    if (b.key === 'state') {
+      if (data.state && typeof data.state === 'object') {
+        dados.state = data.state;
+        resumo.push({
+          key: 'state',
+          label: b.label,
+          detalhe: 'Nv. ' + (data.state.nivel || 1) + (data.state.arquetipo ? ' · ' + data.state.arquetipo : ''),
+          disponivel: true,
+          colecao: false
+        });
+      }
+      return;
+    }
+    if (b.key === 'estoqueRamos') {
+      if (data.estoqueRamos && typeof data.estoqueRamos === 'object') {
+        var limpoR = sanitizarRamos(data.estoqueRamos);
+        var totR = contarItensRamos(limpoR);
+        dados.estoqueRamos = limpoR;
+        resumo.push({
+          key: 'estoqueRamos',
+          label: b.label,
+          detalhe: totR + (totR === 1 ? ' ramo' : ' ramos'),
+          disponivel: true,
+          colecao: true
+        });
+      }
+      return;
+    }
+    if (Array.isArray(data[b.key])) {
+      var limpo = sanitizarListaObjetos(data[b.key]);
+      dados[b.key] = limpo;
+      resumo.push({
+        key: b.key,
+        label: b.label,
+        detalhe: limpo.length + (limpo.length === 1 ? ' item' : ' itens'),
+        disponivel: true,
+        colecao: true
+      });
+    }
+  });
+
+  if (!resumo.length) {
+    return { ok: false, erro: 'O arquivo não contém nenhum bloco reconhecido de dados.' };
+  }
+
+  return {
+    ok: true,
+    backupV: backupV,
+    versaoApp: data.versaoApp || '',
+    exportadoEm: data.exportadoEm || '',
+    checksumOk: checksumOk,
+    avisos: avisos,
+    resumo: resumo,
+    dados: dados
+  };
+}
+
+function mesclarArrayPorChave(atual, recebido) {
+  var res = Array.isArray(atual) ? atual.slice() : [];
+  var vistosId = {};
+  var vistosNome = {};
+  res.forEach(function (it) {
+    if (it && it.id) vistosId[String(it.id)] = true;
+    if (it && it.nome) vistosNome[normalizeSearch(it.nome)] = true;
+  });
+  (Array.isArray(recebido) ? recebido : []).forEach(function (it) {
+    if (!it || typeof it !== 'object') return;
+    var temId = it.id && vistosId[String(it.id)];
+    var temNome = !it.id && it.nome && vistosNome[normalizeSearch(it.nome)];
+    if (temId || temNome) return;
+    res.push(JSON.parse(JSON.stringify(it)));
+    if (it.id) vistosId[String(it.id)] = true;
+    if (it.nome) vistosNome[normalizeSearch(it.nome)] = true;
+  });
+  return res;
+}
+
+function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
+  var sel = {};
+  (blocosSelecionados || []).forEach(function (k) { sel[k] = true; });
+  var isMerge = modo === 'merge';
+  var out = {};
+
+  BACKUP_BLOCOS.forEach(function (b) {
+    var k = b.key;
+    if (!sel[k] || recebido[k] === undefined) {
+      out[k] = atual[k];
+      return;
+    }
+    if (k === 'state') {
+      out.state = recebido.state;
+      return;
+    }
+    if (k === 'estoqueRamos') {
+      var rRec = sanitizarRamos(recebido.estoqueRamos);
+      if (!isMerge) {
+        out.estoqueRamos = rRec;
+      } else {
+        var rAt = sanitizarRamos(atual.estoqueRamos);
+        Object.keys(rRec).forEach(function (id) {
+          rAt[id] = (rAt[id] || 0) + (rRec[id] || 0);
+        });
+        out.estoqueRamos = rAt;
+      }
+      return;
+    }
+    var arrRec = sanitizarListaObjetos(recebido[k]);
+    out[k] = isMerge ? mesclarArrayPorChave(atual[k], arrRec) : arrRec;
+  });
+
+  return out;
+}
   // Regras que valem para mais de uma classe. Talento Artesão: 20% de desconto
   // na compra de itens não mágicos (a Forja aplica uma ou duas vezes, p. 124).
   var ARTESAO_DESCONTO = 20;
@@ -5314,8 +5733,8 @@
       opts = [];
       hi = -1;
       input.removeAttribute('aria-activedescendant');
-      if (!o.openEmpty && !normalizeSearch(q)) { close(); return; }
-      items = o.search(q) || [];
+      if (!normalizeSearch(q) && !o.openEmpty) { close(); return; }
+      items = o.search(q || '') || [];
 
       if (!items.length) {
         if (o.emptyText == null) { close(); return; }
@@ -5367,12 +5786,12 @@
     });
     input.addEventListener('focus', function () {
       if (o.selectOnFocus) input.select();
-      if (o.openOnFocus && (o.openEmpty || input.value)) open(input.value);
+      if (o.openOnFocus && (input.value || o.openEmpty)) open(input.value);
     });
     input.addEventListener('keydown', function (ev) {
       if (ev.key === 'ArrowDown') {
         ev.preventDefault();
-        if (dropdown.hidden && (o.openEmpty || input.value.trim())) { open(input.value); highlight(0); }
+        if (dropdown.hidden && (input.value.trim() || o.openEmpty)) { open(input.value); highlight(0); }
         else if (opts.length) highlight(hi < 0 ? 0 : hi + 1);
       } else if (ev.key === 'ArrowUp') {
         ev.preventDefault();
@@ -5417,11 +5836,262 @@
       }
     };
   }
+  // Veste um <select> nativo com um menu no tema do site (vestirSelect) ou com
+  // botões lado a lado (vestirSegmentado). O select continua no DOM, escondido,
+  // e segue sendo a fonte da verdade: quem escolhe no menu muda o select e
+  // dispara "change"; quem muda o select por código (sel.value = x) atualiza
+  // o menu, porque o setter de value e selectedIndex é observado.
+  var MSEL_DESC_VALUE = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  var MSEL_DESC_INDEX = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+  var mselAberto = null;
+
+  function mselEl(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+
+  // Embrulha o select e liga o "sync" a toda mudança dele
+  function mselPreparar(sel, wrap, sync) {
+    if (!wrap.contains(sel)) {
+      if (sel.parentNode) sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+    }
+    sel.classList.add('msel-nativo');
+    sel.tabIndex = -1;
+    sel.setAttribute('aria-hidden', 'true');
+    Object.defineProperty(sel, 'value', {
+      configurable: true,
+      get: function () { return MSEL_DESC_VALUE.get.call(sel); },
+      set: function (v) { MSEL_DESC_VALUE.set.call(sel, v); sync(); }
+    });
+    Object.defineProperty(sel, 'selectedIndex', {
+      configurable: true,
+      get: function () { return MSEL_DESC_INDEX.get.call(sel); },
+      set: function (v) { MSEL_DESC_INDEX.set.call(sel, v); sync(); }
+    });
+    sel.addEventListener('change', sync);
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(sync).observe(sel, { attributes: true, attributeFilter: ['disabled', 'hidden', 'title'], childList: true, subtree: true });
+    }
+    // Clicar no <label> do select leva o foco para o controle visível
+    Array.prototype.forEach.call(sel.labels || [], function (lb) {
+      lb.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var alvo = wrap.querySelector('.msel-btn, .msel-seg-btn[aria-checked="true"], .msel-seg-btn');
+        if (alvo) alvo.focus();
+      });
+    });
+    sync();
+  }
+
+  function mselEscolher(sel, valor) {
+    if (sel.value === valor) return;
+    sel.value = valor;
+    sel.dispatchEvent(new Event('input', { bubbles: true }));
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function mselRotulo(sel) {
+    if (sel.getAttribute('aria-label')) return sel.getAttribute('aria-label');
+    var lb = sel.labels && sel.labels[0];
+    return lb ? lb.textContent.trim() : '';
+  }
+
+  function fecharMselAberto(devolverFoco) {
+    if (!mselAberto) return;
+    var m = mselAberto;
+    mselAberto = null;
+    m.menu.hidden = true;
+    m.wrap.classList.remove('is-aberto');
+    m.btn.setAttribute('aria-expanded', 'false');
+    if (devolverFoco) m.btn.focus();
+  }
+
+  // opts: classe (do wrap), wrap e botao (já existentes no HTML, que então
+  // cuidam do próprio texto), classeMenu e desenharOp(op, botaoDaOpcao).
+  function vestirSelect(sel, opts) {
+    var o = opts || {};
+    var wrap = o.wrap || mselEl('div', 'msel' + (o.classe ? ' ' + o.classe : ''));
+    var btn = o.botao;
+    var txt = null;
+    if (!btn) {
+      btn = mselEl('button', 'msel-btn');
+      btn.type = 'button';
+      txt = mselEl('span', 'msel-txt');
+      var seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      seta.setAttribute('class', 'msel-seta');
+      seta.setAttribute('viewBox', '0 0 24 24');
+      seta.setAttribute('aria-hidden', 'true');
+      seta.innerHTML = '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      btn.appendChild(txt);
+      btn.appendChild(seta);
+      wrap.appendChild(btn);
+    }
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    var menu = mselEl('div', 'msel-menu' + (o.classeMenu ? ' ' + o.classeMenu : ''));
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+    wrap.appendChild(menu);
+
+    function sync() {
+      btn.disabled = sel.disabled;
+      wrap.hidden = sel.hidden;
+      if (mselAberto && mselAberto.sel === sel) renderMenu();
+      if (!txt) return;
+      var op = sel.options[MSEL_DESC_INDEX.get.call(sel)];
+      txt.textContent = op ? op.textContent : '';
+      btn.title = sel.title || '';
+      var r = mselRotulo(sel);
+      btn.setAttribute('aria-label', r ? r + ': ' + txt.textContent : txt.textContent);
+    }
+
+    function itens() {
+      return Array.prototype.slice.call(menu.querySelectorAll('.msel-op:not([disabled])'));
+    }
+
+    function renderMenu() {
+      menu.innerHTML = '';
+      menu.setAttribute('aria-label', mselRotulo(sel) || 'Opções');
+      Array.prototype.forEach.call(sel.children, function (filho) {
+        if (filho.tagName === 'OPTGROUP') {
+          menu.appendChild(mselEl('div', 'msel-grupo', filho.label));
+          Array.prototype.forEach.call(filho.children, addOp);
+        } else addOp(filho);
+      });
+    }
+
+    function addOp(op) {
+      if (op.hidden) return;
+      var b = mselEl('button', 'msel-op', op.textContent);
+      b.type = 'button';
+      b.tabIndex = -1;
+      b.setAttribute('role', 'option');
+      b.setAttribute('data-valor', op.value);
+      var marcado = op.value === sel.value;
+      b.setAttribute('aria-selected', marcado ? 'true' : 'false');
+      if (op.disabled) b.disabled = true;
+      if (o.desenharOp) o.desenharOp(op, b);
+      b.addEventListener('click', function () {
+        fecharMselAberto(true);
+        mselEscolher(sel, op.value);
+      });
+      menu.appendChild(b);
+    }
+
+    function abrir() {
+      if (btn.disabled) return;
+      if (mselAberto) fecharMselAberto(false);
+      renderMenu();
+      menu.hidden = false;
+      wrap.classList.add('is-aberto');
+      btn.setAttribute('aria-expanded', 'true');
+      mselAberto = { sel: sel, wrap: wrap, btn: btn, menu: menu };
+      // Abre para cima quando não cabe embaixo
+      menu.classList.remove('para-cima', 'para-esquerda');
+      // Dentro de um diálogo, o limite é a área que rola, não a janela
+      var area = btn.closest('.nov-body');
+      var lim = area ? area.getBoundingClientRect() : { top: 0, bottom: window.innerHeight, right: document.documentElement.clientWidth };
+      var r = menu.getBoundingClientRect();
+      if (r.bottom > lim.bottom - 8 && btn.getBoundingClientRect().top - lim.top > r.height + 16) menu.classList.add('para-cima');
+      if (r.right > lim.right - 8) menu.classList.add('para-esquerda');
+      var alvo = menu.querySelector('[aria-selected="true"]') || itens()[0];
+      if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
+    }
+
+    btn.addEventListener('click', function () {
+      if (mselAberto && mselAberto.sel === sel) fecharMselAberto(true); else abrir();
+    });
+    btn.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); abrir(); }
+    });
+    menu.addEventListener('keydown', function (ev) {
+      var lista = itens();
+      var i = lista.indexOf(document.activeElement);
+      var prox = null;
+      if (ev.key === 'ArrowDown') prox = lista[(i + 1) % lista.length];
+      else if (ev.key === 'ArrowUp') prox = lista[(i - 1 + lista.length) % lista.length];
+      else if (ev.key === 'Home') prox = lista[0];
+      else if (ev.key === 'End') prox = lista[lista.length - 1];
+      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fecharMselAberto(true); return; }
+      else if (ev.key === 'Tab') { fecharMselAberto(false); return; }
+      else if (ev.key.length === 1) {
+        // Digitar uma letra pula para a próxima opção que começa com ela
+        var k = ev.key.toLowerCase();
+        for (var n = 1; n <= lista.length; n++) {
+          var c = lista[(i + n) % lista.length];
+          if (c.textContent.trim().toLowerCase().indexOf(k) === 0) { prox = c; break; }
+        }
+      }
+      if (prox) { ev.preventDefault(); prox.focus(); }
+    });
+
+    mselPreparar(sel, wrap, sync);
+    return wrap;
+  }
+
+  // Poucas opções curtas (PO / PP / PC): botões lado a lado em vez de lista
+  function vestirSegmentado(sel, opts) {
+    var o = opts || {};
+    var wrap = mselEl('div', 'msel-seg' + (o.classe ? ' ' + o.classe : ''));
+    wrap.setAttribute('role', 'radiogroup');
+    var botoes = [];
+
+    function sync() {
+      if (botoes.length !== sel.options.length) montar();
+      var atual = sel.value;
+      botoes.forEach(function (b) {
+        var on = b.getAttribute('data-valor') === atual;
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+        b.classList.toggle('active', on);
+        b.tabIndex = on ? 0 : -1;
+        b.disabled = sel.disabled;
+      });
+      wrap.hidden = sel.hidden;
+      wrap.setAttribute('aria-label', mselRotulo(sel) || 'Opções');
+    }
+
+    function montar() {
+      botoes.forEach(function (b) { b.remove(); });
+      botoes = Array.prototype.map.call(sel.options, function (op) {
+        var b = mselEl('button', 'msel-seg-btn', op.textContent);
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('data-valor', op.value);
+        b.addEventListener('click', function () { mselEscolher(sel, op.value); });
+        wrap.insertBefore(b, sel.parentNode === wrap ? sel : null);
+        return b;
+      });
+    }
+
+    wrap.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      var i = botoes.indexOf(document.activeElement);
+      if (i < 0) return;
+      ev.preventDefault();
+      var prox = botoes[(i + (ev.key === 'ArrowRight' ? 1 : botoes.length - 1)) % botoes.length];
+      prox.focus();
+      prox.click();
+    });
+
+    montar();
+    mselPreparar(sel, wrap, sync);
+    return wrap;
+  }
+
+  document.addEventListener('pointerdown', function (ev) {
+    if (mselAberto && !mselAberto.wrap.contains(ev.target)) fecharMselAberto(false);
+  });
+  window.addEventListener('resize', function () { fecharMselAberto(false); });
   var STORAGE_KEY = 'cozinheiro-calc-v1';
   var SITE_URL = 'https://gabriel-sbs.github.io/calculadora-cozinheiro/';
   var state = null;
   var loadedFromShare = false;
   var foreignShareRejected = false;
+  var brokenShareLink = false;
+  var contaAnteriorShare = null;
 
   var GRAU_LABEL = {
     fraco: 'Fraco',
@@ -5431,7 +6101,7 @@
   };
 
   function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    safeStorageSet(STORAGE_KEY, JSON.stringify(state));
   }
 
   function encodeShareState() {
@@ -5444,10 +6114,17 @@
 
   function decodeShareState() {
     var q = window.location.search || '';
-    var m = q.match(/[?&]s=([A-Za-z0-9_-]+)/);
+    var m = q.match(/[?&]s=([^&]*)/);
     if (!m) return null;
+    if (!m[1]) {
+      brokenShareLink = true;
+      return null;
+    }
     var parsed = decodeJsonB64(m[1]);
-    if (!parsed || typeof parsed !== 'object') return null;
+    if (!parsed || typeof parsed !== 'object') {
+      brokenShareLink = true;
+      return null;
+    }
     if (!linkDesteApp(parsed)) {
       foreignShareRejected = true;
       return null;
@@ -5478,19 +6155,20 @@
   }
 
   function loadState() {
+    var salvo = null;
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) salvo = JSON.parse(raw);
+    } catch (e) {
+      salvo = null;
+    }
     var shared = decodeShareState();
     if (shared) {
       loadedFromShare = true;
+      if (salvo && typeof salvo === 'object') contaAnteriorShare = mergeEstado(salvo);
       return mergeEstado(shared);
     }
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return estadoPadrao();
-      var parsed = JSON.parse(raw);
-      return mergeEstado(parsed);
-    } catch (e) {
-      return estadoPadrao();
-    }
+    return salvo ? mergeEstado(salvo) : estadoPadrao();
   }
 
   // Toast com ação opcional ("Desfazer")
@@ -6563,6 +7241,124 @@
     });
   }
 
+  addCustomMutBtn.addEventListener('click', function () {
+    var nome = (customMutNome.value || '').trim();
+    if (!nome) { showToast('Digite o nome da mutação personalizada.'); return; }
+    var grau = customMutGrau.value || 'fraco';
+    var teste = Object.assign({}, state, { mutacoes: state.mutacoes.concat([{ id: '', customNome: nome, grau: grau }]) });
+    var av = avaliarMutacoes(teste);
+    if (!av.valido) { showToast(av.erros[0]); return; }
+    state.mutacoes.push({ id: '', customNome: nome, grau: grau });
+    customMutNome.value = '';
+    saveState();
+    update();
+  });
+  origemBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.origemRamos = b.dataset.origem;
+      origemBtns.forEach(function (x) {
+        var on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      saveState();
+      update();
+    });
+  });
+  artesaoSwitch.addEventListener('click', function () {
+    state.artesao = !state.artesao;
+    artesaoSwitch.setAttribute('aria-checked', state.artesao ? 'true' : 'false');
+    saveState();
+    update();
+  });
+  function textoTemperoDiscord() {
+    var t = temperoById(state.tempId);
+    if (!t) return 'Nenhum tempero selecionado.';
+    var qtd = Math.max(1, Math.floor(num(state.tempQtd, 1)));
+    var ct = calcTempero(t.id, {
+      origem: state.tempOrigem || 'comprar-ramos',
+      artesao: state.tempArtesao !== false,
+      nectarRamos: state.tempNectarRamos,
+      qtd: qtd
+    });
+    var ramos = ct.ramos.map(function (rm) {
+      var r = RAMOS_MAP[rm.id];
+      return (rm.qtd * qtd) + '× ' + (r ? r.nome : rm.id);
+    }).join(', ');
+    return [
+      '**' + t.nome + '** (' + qtd + (qtd === 1 ? ' dose' : ' doses') + ' · ' + fmtMoeda(ct.final) + ')',
+      '• Ramos: ' + ramos,
+      '• Em Refeição: ' + t.efeitoRefeicao,
+      '• Em Petisco: ' + t.efeitoPetisco
+    ].join('\n');
+  }
+
+  function textoEspecialidadeDiscord() {
+    if (especAtual === 'mixologista') {
+      var res = calcBarril(state.barril);
+      var condProg = avancarDiasCondensado(state.condensadoRaridade || 'comum', state.condensadoDias || 0, 0);
+      var cond = condProg.raridade;
+      var condTxt = condProg.pronto ? 'Pronta! (' + cond.dias + '/' + cond.dias + ' dias)' : (condProg.diasDepois + '/' + cond.dias + ' dias');
+      var linhas = [
+        '**Barril Arcano de Destilação** (' + fmtMoeda(res.totalPoDia) + ' / 50 PO/dia · ' + fmtKg(res.pesoKg) + ')',
+        '• Condensado Arcano (' + cond.nome + '): ' + condTxt
+      ];
+      res.compartimentos.forEach(function (d, i) {
+        if (d.nome || d.poDiaPo > 0 || d.litros > 0 || d.poAcumulado > 0 || d.bebidaMagica) {
+          if (d.bebidaMagica) {
+            linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Bebida Mágica') + ' — ' + (d.bebidaPronta ? 'Bebida Mágica pronta!' : 'Bebida Mágica (' + d.diasBebida + '/1 dia)'));
+          } else {
+            var extraAc = d.poAcumulado > 0 ? (' · Acumulado: ' + fmtMoeda(d.poAcumulado) + (d.precoPo > 0 ? '/' + fmtMoeda(d.precoPo) : '')) : '';
+            linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Sem nome') + ' — ' + fmt(d.litros) + '/5 L · ' + fmtMoeda(d.poDiaPo) + '/dia' + extraAc);
+          }
+        }
+      });
+      return linhas.join('\n');
+    }
+    if (especAtual === 'exotico') {
+      return typeof textoMiniChefDiscord === 'function' ? textoMiniChefDiscord() : '';
+    }
+    var arq = calcArquetipoResumo(especAtual, state.nivel);
+    return '**' + arq.arquetipo.nome + ' (nv. ' + arq.nivel + ')**\n' +
+      arq.ativas.map(function (h) { return '• Nv. ' + h.nivel + ' — ' + h.nome + ': ' + h.desc; }).join('\n');
+  }
+
+  function syncSideActions() {
+    var ofi = state.oficina || 'cozinha';
+    if (addListaBtn) addListaBtn.hidden = ofi !== 'cozinha';
+    if (copyBtn) {
+      copyBtn.textContent = ofi === 'despensa' ? 'Copiar tempero' : (ofi === 'especialidades' ? 'Copiar resumo' : 'Copiar prato');
+    }
+  }
+
+  copyBtn.addEventListener('click', function () {
+    var ofi = state.oficina || 'cozinha';
+    if (ofi === 'despensa') copyText(textoTemperoDiscord(), copyBtn, 'Tempero copiado!');
+    else if (ofi === 'especialidades') copyText(textoEspecialidadeDiscord(), copyBtn, 'Resumo copiado!');
+    else copyText(textoPratoDiscord(calcCozinha(state)), copyBtn, 'Prato copiado!');
+  });
+  shareBtn.addEventListener('click', function () {
+    var base = /^https?:$/.test(location.protocol) ? (location.origin + location.pathname) : SITE_URL;
+    var url = base + '?s=' + encodeShareState();
+    var msg = url.length > 4000
+      ? 'Link copiado (longo: ' + url.length + ' caracteres; alguns apps podem cortar).'
+      : 'Link copiado!';
+    copyText(url, shareBtn, msg);
+  });
+  resetBtn.addEventListener('click', function () {
+    if (typeof salvarPontoRecuperacao === 'function') salvarPontoRecuperacao('Antes de restaurar padrão');
+    var snap = JSON.stringify(state);
+    var curOfi = state.oficina;
+    state = estadoPadrao();
+    state.oficina = curOfi;
+    saveState();
+    hydrateForm();
+    showToast('Valores restaurados para o padrão.', 'Desfazer', function () {
+      state = JSON.parse(snap);
+      saveState();
+      hydrateForm();
+    });
+  });
   // Busca de criaturas do SRD (308 em PT-BR + EN) e Criaturas Homebrew
   var HOMEBREW_KEY = 'cozinheiro-homebrew-v1';
   var homebrewCriaturas = [];
@@ -6578,7 +7374,7 @@
     } catch (e) { return []; }
   }
   function saveHomebrewCriaturas() {
-    try { localStorage.setItem(HOMEBREW_KEY, JSON.stringify(homebrewCriaturas)); } catch (e) {}
+    safeStorageSet(HOMEBREW_KEY, JSON.stringify(homebrewCriaturas));
   }
   function todasCriaturasCatalogo() {
     var hb = homebrewCriaturas.map(function (c) {
@@ -6951,120 +7747,6 @@
       reader.readAsText(file);
     });
   }
-  addCustomMutBtn.addEventListener('click', function () {
-    var nome = (customMutNome.value || '').trim();
-    if (!nome) { showToast('Digite o nome da mutação personalizada.'); return; }
-    var grau = customMutGrau.value || 'fraco';
-    var teste = Object.assign({}, state, { mutacoes: state.mutacoes.concat([{ id: '', customNome: nome, grau: grau }]) });
-    var av = avaliarMutacoes(teste);
-    if (!av.valido) { showToast(av.erros[0]); return; }
-    state.mutacoes.push({ id: '', customNome: nome, grau: grau });
-    customMutNome.value = '';
-    saveState();
-    update();
-  });
-  origemBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      state.origemRamos = b.dataset.origem;
-      origemBtns.forEach(function (x) {
-        var on = x === b;
-        x.classList.toggle('active', on);
-        x.setAttribute('aria-checked', on ? 'true' : 'false');
-      });
-      saveState();
-      update();
-    });
-  });
-  artesaoSwitch.addEventListener('click', function () {
-    state.artesao = !state.artesao;
-    artesaoSwitch.setAttribute('aria-checked', state.artesao ? 'true' : 'false');
-    saveState();
-    update();
-  });
-  function textoTemperoDiscord() {
-    var t = temperoById(state.tempId);
-    if (!t) return 'Nenhum tempero selecionado.';
-    var qtd = Math.max(1, Math.floor(num(state.tempQtd, 1)));
-    var ct = calcTempero(t.id, {
-      origem: state.tempOrigem || 'comprar-ramos',
-      artesao: state.tempArtesao !== false,
-      nectarRamos: state.tempNectarRamos,
-      qtd: qtd
-    });
-    var ramos = ct.ramos.map(function (rm) {
-      var r = RAMOS_MAP[rm.id];
-      return (rm.qtd * qtd) + '× ' + (r ? r.nome : rm.id);
-    }).join(', ');
-    return [
-      '**' + t.nome + '** (' + qtd + (qtd === 1 ? ' dose' : ' doses') + ' · ' + fmtMoeda(ct.final) + ')',
-      '• Ramos: ' + ramos,
-      '• Em Refeição: ' + t.efeitoRefeicao,
-      '• Em Petisco: ' + t.efeitoPetisco
-    ].join('\n');
-  }
-
-  function textoEspecialidadeDiscord() {
-    if (especAtual === 'mixologista') {
-      var res = calcBarril(state.barril);
-      var condProg = avancarDiasCondensado(state.condensadoRaridade || 'comum', state.condensadoDias || 0, 0);
-      var cond = condProg.raridade;
-      var condTxt = condProg.pronto ? 'Pronta! (' + cond.dias + '/' + cond.dias + ' dias)' : (condProg.diasDepois + '/' + cond.dias + ' dias');
-      var linhas = [
-        '**Barril Arcano de Destilação** (' + fmtMoeda(res.totalPoDia) + ' / 50 PO/dia · ' + fmtKg(res.pesoKg) + ')',
-        '• Condensado Arcano (' + cond.nome + '): ' + condTxt
-      ];
-      res.compartimentos.forEach(function (d, i) {
-        if (d.nome || d.poDiaPo > 0 || d.litros > 0 || d.poAcumulado > 0 || d.bebidaMagica) {
-          if (d.bebidaMagica) {
-            linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Bebida Mágica') + ' — ' + (d.bebidaPronta ? 'Bebida Mágica pronta!' : 'Bebida Mágica (' + d.diasBebida + '/1 dia)'));
-          } else {
-            var extraAc = d.poAcumulado > 0 ? (' · Acumulado: ' + fmtMoeda(d.poAcumulado) + (d.precoPo > 0 ? '/' + fmtMoeda(d.precoPo) : '')) : '';
-            linhas.push('• Comp. ' + (i + 1) + ': ' + (d.nome || 'Sem nome') + ' — ' + fmt(d.litros) + '/5 L · ' + fmtMoeda(d.poDiaPo) + '/dia' + extraAc);
-          }
-        }
-      });
-      return linhas.join('\n');
-    }
-    if (especAtual === 'exotico') {
-      return typeof textoMiniChefDiscord === 'function' ? textoMiniChefDiscord() : '';
-    }
-    var arq = calcArquetipoResumo(especAtual, state.nivel);
-    return '**' + arq.arquetipo.nome + ' (nv. ' + arq.nivel + ')**\n' +
-      arq.ativas.map(function (h) { return '• Nv. ' + h.nivel + ' — ' + h.nome + ': ' + h.desc; }).join('\n');
-  }
-
-  function syncSideActions() {
-    var ofi = state.oficina || 'cozinha';
-    if (addListaBtn) addListaBtn.hidden = ofi !== 'cozinha';
-    if (copyBtn) {
-      copyBtn.textContent = ofi === 'despensa' ? 'Copiar tempero' : (ofi === 'especialidades' ? 'Copiar resumo' : 'Copiar prato');
-    }
-  }
-
-  copyBtn.addEventListener('click', function () {
-    var ofi = state.oficina || 'cozinha';
-    if (ofi === 'despensa') copyText(textoTemperoDiscord(), copyBtn, 'Tempero copiado!');
-    else if (ofi === 'especialidades') copyText(textoEspecialidadeDiscord(), copyBtn, 'Resumo copiado!');
-    else copyText(textoPratoDiscord(calcCozinha(state)), copyBtn, 'Prato copiado!');
-  });
-  shareBtn.addEventListener('click', function () {
-    var base = /^https?:$/.test(location.protocol) ? (location.origin + location.pathname) : SITE_URL;
-    copyText(base + '?s=' + encodeShareState(), shareBtn, 'Link copiado!');
-  });
-  resetBtn.addEventListener('click', function () {
-    var snap = JSON.stringify(state);
-    var curOfi = state.oficina;
-    state = estadoPadrao();
-    state.oficina = curOfi;
-    saveState();
-    hydrateForm();
-    showToast('Valores restaurados para o padrão.', 'Desfazer', function () {
-      state = JSON.parse(snap);
-      saveState();
-      hydrateForm();
-    });
-  });
-
   // Estoque na Aba Cozinha, Economia de Ação, Livro de Receitas e Efeitos no Grupo
   var RECEITAS_KEY = 'cozinheiro-receitas-v1';
   var GRUPO_KEY = 'cozinheiro-grupo-v1';
@@ -7204,7 +7886,7 @@
     } catch (e) { return []; }
   }
   function saveReceitas() {
-    try { localStorage.setItem(RECEITAS_KEY, JSON.stringify(receitas)); } catch (e) {}
+    safeStorageSet(RECEITAS_KEY, JSON.stringify(receitas));
   }
   function renderReceitas() {
     if (!receitasListEl) return;
@@ -7323,7 +8005,7 @@
     } catch (e) { return []; }
   }
   function saveGrupo() {
-    try { localStorage.setItem(GRUPO_KEY, JSON.stringify(grupo)); } catch (e) {}
+    safeStorageSet(GRUPO_KEY, JSON.stringify(grupo));
   }
   function resumoPratoCurto() {
     var calc = calcCozinha(state);
@@ -7654,7 +8336,7 @@
   }
 
   function saveDespensa() {
-    try { localStorage.setItem(DESPENSA_KEY, JSON.stringify(despensa)); } catch (e) {}
+    safeStorageSet(DESPENSA_KEY, JSON.stringify(despensa));
   }
 
   function renderDespensaLista() {
@@ -8016,7 +8698,7 @@
   }
 
   function saveEstoqueRamos() {
-    try { localStorage.setItem(RAMOS_ESTOQUE_KEY, JSON.stringify(estoqueRamos)); } catch (e) {}
+    safeStorageSet(RAMOS_ESTOQUE_KEY, JSON.stringify(estoqueRamos));
   }
 
   function renderEstoqueRamos() {
@@ -9140,7 +9822,7 @@
   }
 
   function saveCardapio() {
-    try { localStorage.setItem(CARDAPIO_KEY, JSON.stringify(cardapio)); } catch (e) {}
+    safeStorageSet(CARDAPIO_KEY, JSON.stringify(cardapio));
   }
 
   function pratoAtualResumo() {
@@ -9185,8 +9867,8 @@
 
   function renderCardapio() {
     listaSection.hidden = !cardapio.length;
-    if (!cardapio.length) return;
     listaItemsEl.innerHTML = '';
+    if (!cardapio.length) return;
 
     var totalPo = 0, pendPo = 0, feitos = 0, ativas = 0;
     var progAtual = progressoNivel(state ? state.nivel : 1, state ? state.iniciado : false);
@@ -9509,7 +10191,11 @@
       })
     };
     var base = /^https?:$/.test(location.protocol) ? (location.origin + location.pathname) : SITE_URL;
-    copyText(base + '?l=' + encodeJsonB64(payload), listaShareBtn, 'Link do cardápio copiado!');
+    var url = base + '?l=' + encodeJsonB64(payload);
+    var msg = url.length > 4000
+      ? 'Link copiado (longo: ' + url.length + ' caracteres; prefira backup .json).'
+      : 'Link do cardápio copiado!';
+    copyText(url, listaShareBtn, msg);
   });
 
   listaClearDoneBtn.addEventListener('click', function () {
@@ -9538,19 +10224,36 @@
 
   function checkSharedCardapio() {
     var q = window.location.search || '';
-    var m = q.match(/[?&]l=([A-Za-z0-9_-]+)/);
+    var m = q.match(/[?&]l=([^&]*)/);
     if (!m) return;
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } catch (e) {}
+    if (!m[1]) {
+      showToast('Link do cardápio inválido ou cortado.');
+      return;
+    }
     var parsed = decodeJsonB64(m[1]);
-    if (!parsed) return;
+    if (!parsed || typeof parsed !== 'object') {
+      showToast('Link do cardápio inválido ou cortado.');
+      return;
+    }
     if (!linkDesteApp(parsed)) {
       showToast('Este link pertence a outra calculadora e não foi carregado.');
       return;
     }
     var arr = Array.isArray(parsed.itens) ? parsed.itens : [];
-    if (!arr.length) return;
-    cardapio = arr.map(function (x, i) {
+    if (!arr.length) {
+      showToast('O cardápio compartilhado está vazio.');
+      return;
+    }
+    var prev = cardapio.slice();
+    var ts = Date.now();
+    var novos = arr.map(function (x, i) {
       var item = {
-        id: 'sh-' + i,
+        id: 'sh-' + ts + '-' + i,
         nome: x.n || 'Prato',
         cd: x.cd || 12,
         valor: x.v || 0,
@@ -9564,14 +10267,18 @@
       if (x.pr != null) item.petiscosRestantes = x.pr;
       return item;
     });
+    cardapio = cardapio.concat(novos);
     saveCardapio();
     renderCardapio();
-    try {
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', window.location.pathname);
+    showToast(
+      novos.length + (novos.length === 1 ? ' prato somado ao Cardápio.' : ' pratos somados ao Cardápio.'),
+      'Desfazer',
+      function () {
+        cardapio = prev;
+        saveCardapio();
+        renderCardapio();
       }
-    } catch (e) {}
-    showToast('Cardápio compartilhado carregado.');
+    );
   }
   var OFICINA_KEY = 'cozinheiro-oficina';
   var OFICINA_META = {
@@ -9602,7 +10309,7 @@
     if (ofi !== 'cozinha' && ofi !== 'despensa' && ofi !== 'especialidades') ofi = 'cozinha';
     state.oficina = ofi;
     document.documentElement.setAttribute('data-oficina', ofi);
-    try { localStorage.setItem(OFICINA_KEY, ofi); } catch (e) {}
+    safeStorageSet(OFICINA_KEY, ofi);
 
     var meta = OFICINA_META[ofi];
     if (heroTitleEl) heroTitleEl.textContent = meta.title;
@@ -9643,7 +10350,7 @@
     if (qpNivel && document.activeElement !== qpNivel) qpNivel.value = nv;
     if (qpArqWrap) qpArqWrap.hidden = isProg && (nv < 3 || !!state.iniciado);
     if (qpArq) qpArq.value = state.arquetipo || '';
-    if (qpBp) qpBp.textContent = 'BP +' + bonusProficiencia(nv);
+    if (qpBp) qpBp.textContent = 'BP +' + progressoNivel(nv).bp;
     if (qpHint) {
       qpHint.textContent = isProg
         ? (nv < 3 ? 'Progressão ativa (' + nv + 'º nv. · arquétipo no 3º)' : 'Progressão ativa (' + nv + 'º nv.)')
@@ -9701,7 +10408,7 @@
       try { return localStorage.getItem(KEY_VISTO) || ''; } catch (e) { return ''; }
     }
     function marcarVisto() {
-      try { localStorage.setItem(KEY_VISTO, NOVIDADES_VERSAO); } catch (e) {}
+      safeStorageSet(KEY_VISTO, NOVIDADES_VERSAO);
       if (btnTop) btnTop.classList.remove('has-unread');
     }
 
@@ -9831,6 +10538,399 @@
       if (ev.target === dialog) fechar();
     });
   })();
+  // Backup completo (.json) v2, Ponto de Recuperação automático e modal Diagnóstico
+  var ULTIMO_BACKUP_KEY = 'cozinheiro-ultimo-backup-v1';
+  var AUTOSNAP_KEY = 'cozinheiro-autosnapshot-v1';
+  var errosSessao = [];
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('error', function (ev) {
+      var msg = (ev && ev.message) ? String(ev.message) : 'Erro inesperado';
+      errosSessao.unshift({ ts: new Date().toISOString(), msg: msg.slice(0, 180) });
+      if (errosSessao.length > 5) errosSessao.length = 5;
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      var r = ev && ev.reason;
+      var msg = r && r.message ? String(r.message) : String(r || 'Promessa rejeitada');
+      errosSessao.unshift({ ts: new Date().toISOString(), msg: msg.slice(0, 180) });
+      if (errosSessao.length > 5) errosSessao.length = 5;
+    });
+  }
+
+  function coletarSnapshotAtual() {
+    return {
+      state: JSON.parse(JSON.stringify(state)),
+      cardapio: JSON.parse(JSON.stringify(cardapio)),
+      despensa: JSON.parse(JSON.stringify(despensa)),
+      estoqueRamos: JSON.parse(JSON.stringify(estoqueRamos)),
+      receitas: JSON.parse(JSON.stringify(receitas)),
+      grupo: JSON.parse(JSON.stringify(grupo)),
+      homebrewCriaturas: JSON.parse(JSON.stringify(homebrewCriaturas))
+    };
+  }
+
+  function aplicarSnapshotCompleto(snap) {
+    if (!snap || typeof snap !== 'object') return;
+    if (snap.state && typeof snap.state === 'object') {
+      state = mergeEstado(snap.state);
+      saveState();
+    }
+    if (Array.isArray(snap.cardapio)) { cardapio = snap.cardapio; saveCardapio(); }
+    if (Array.isArray(snap.despensa)) { despensa = snap.despensa; saveDespensa(); }
+    if (snap.estoqueRamos && typeof snap.estoqueRamos === 'object') {
+      estoqueRamos = Object.assign(estoqueRamosVazio(), snap.estoqueRamos);
+      saveEstoqueRamos();
+    }
+    if (Array.isArray(snap.receitas)) { receitas = snap.receitas; saveReceitas(); }
+    if (Array.isArray(snap.grupo)) { grupo = snap.grupo; saveGrupo(); }
+    if (Array.isArray(snap.homebrewCriaturas)) { homebrewCriaturas = snap.homebrewCriaturas; saveHomebrewCriaturas(); }
+    hydrateForm();
+    renderCardapio();
+    renderDespensaLista();
+    renderEstoqueRamos();
+    renderReceitas();
+    renderGrupo();
+    renderHomebrewLista();
+  }
+
+  function salvarPontoRecuperacao(motivo, snapCustom) {
+    try {
+      var registro = {
+        ts: new Date().toISOString(),
+        motivo: String(motivo || 'Alteração importante'),
+        versaoApp: typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : '',
+        snapshot: snapCustom || coletarSnapshotAtual()
+      };
+      safeStorageSet(AUTOSNAP_KEY, JSON.stringify(registro));
+    } catch (e) {}
+  }
+
+  function lerPontoRecuperacao() {
+    try {
+      var raw = localStorage.getItem(AUTOSNAP_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (obj && obj.snapshot && typeof obj.snapshot === 'object') return obj;
+    } catch (e) {}
+    return null;
+  }
+
+  function fmtDataBackup(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return String(d.getDate()).padStart(2, '0') + '/' +
+      String(d.getMonth() + 1).padStart(2, '0') + ' às ' +
+      String(d.getHours()).padStart(2, '0') + ':' +
+      String(d.getMinutes()).padStart(2, '0');
+  }
+
+  var backupExportBtn = document.getElementById('backup-export-btn');
+  var backupImportBtn = document.getElementById('backup-import-btn');
+  var backupFileInput = document.getElementById('backup-file-input');
+  var backupLastMetaEl = document.getElementById('backup-last-meta');
+  var backupDlg = document.getElementById('backup-import-dialog');
+  var backupDlgClose = document.getElementById('backup-import-close');
+  var backupDlgMeta = document.getElementById('backup-import-meta');
+  var backupDlgWarn = document.getElementById('backup-import-warn');
+  var backupDlgList = document.getElementById('backup-import-list');
+  var backupSelAllBtn = document.getElementById('backup-sel-all');
+  var backupSelColBtn = document.getElementById('backup-sel-col');
+  var backupMergeBtn = document.getElementById('backup-apply-merge');
+  var backupReplaceBtn = document.getElementById('backup-apply-replace');
+  var backupCancelBtn = document.getElementById('backup-apply-cancel');
+
+  var backupPendente = null;
+  var ultimoFocoBackup = null;
+
+  function renderUltimoBackupMeta() {
+    if (!backupLastMetaEl) return;
+    var iso = '';
+    try { iso = localStorage.getItem(ULTIMO_BACKUP_KEY) || ''; } catch (e) {}
+    var txt = fmtDataBackup(iso);
+    backupLastMetaEl.textContent = txt
+      ? 'Último backup exportado: ' + txt
+      : 'Nenhum backup exportado neste navegador ainda.';
+  }
+  renderUltimoBackupMeta();
+
+  if (backupExportBtn) {
+    backupExportBtn.addEventListener('click', function () {
+      var versao = typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : '';
+      var payload = montarPayloadBackup(coletarSnapshotAtual(), versao);
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      baixarArquivo(blob, 'cozinheiro-backup-' + new Date().toISOString().slice(0, 10) + '.json');
+      safeStorageSet(ULTIMO_BACKUP_KEY, payload.exportadoEm);
+      renderUltimoBackupMeta();
+      showToast('Backup v2 exportado com checksum.');
+    });
+  }
+
+  function fecharBackupDlg() {
+    if (backupDlg && backupDlg.open) backupDlg.close();
+  }
+  if (backupDlg) {
+    backupDlg.addEventListener('close', function () {
+      backupPendente = null;
+      if (ultimoFocoBackup && typeof ultimoFocoBackup.focus === 'function') ultimoFocoBackup.focus();
+    });
+    backupDlg.addEventListener('click', function (ev) {
+      if (ev.target === backupDlg) fecharBackupDlg();
+    });
+  }
+  if (backupDlgClose) backupDlgClose.addEventListener('click', fecharBackupDlg);
+  if (backupCancelBtn) backupCancelBtn.addEventListener('click', fecharBackupDlg);
+
+  function abrirModalImportacao(validado) {
+    if (!backupDlg || !backupDlgList) return;
+    ultimoFocoBackup = document.activeElement;
+    backupPendente = validado;
+    var dataTxt = fmtDataBackup(validado.exportadoEm);
+    var metaPartes = ['Formato v' + validado.backupV];
+    if (validado.versaoApp) metaPartes.push('App v' + validado.versaoApp);
+    if (dataTxt) metaPartes.push('Exportado em ' + dataTxt);
+    if (validado.backupV >= 2) metaPartes.push(validado.checksumOk ? 'Checksum OK' : 'Checksum alterado');
+    if (backupDlgMeta) backupDlgMeta.textContent = metaPartes.join(' · ');
+
+    if (backupDlgWarn) {
+      if (validado.avisos && validado.avisos.length) {
+        backupDlgWarn.textContent = validado.avisos.join(' ');
+        backupDlgWarn.hidden = false;
+      } else {
+        backupDlgWarn.hidden = true;
+      }
+    }
+
+    backupDlgList.innerHTML = '';
+    validado.resumo.forEach(function (item) {
+      var lbl = document.createElement('label');
+      lbl.className = 'bkp-row';
+      var left = document.createElement('span');
+      left.className = 'bkp-row-left';
+      var chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = true;
+      chk.dataset.bkpKey = item.key;
+      chk.dataset.bkpCol = item.colecao ? '1' : '0';
+      var txt = document.createElement('span');
+      txt.textContent = item.label;
+      left.appendChild(chk);
+      left.appendChild(txt);
+      var meta = document.createElement('span');
+      meta.className = 'bkp-row-meta';
+      meta.textContent = item.detalhe;
+      lbl.appendChild(left);
+      lbl.appendChild(meta);
+      backupDlgList.appendChild(lbl);
+    });
+
+    backupDlg.showModal();
+  }
+
+  function aplicarImportacaoSelecionada(modo) {
+    if (!backupPendente || !backupDlgList) return;
+    var blocos = [];
+    Array.prototype.forEach.call(backupDlgList.querySelectorAll('input[type="checkbox"]:checked'), function (c) {
+      if (c.dataset.bkpKey) blocos.push(c.dataset.bkpKey);
+    });
+    if (!blocos.length) {
+      showToast('Marque ao menos um bloco para importar.');
+      return;
+    }
+    var prev = coletarSnapshotAtual();
+    salvarPontoRecuperacao(modo === 'merge' ? 'Antes de mesclar backup' : 'Antes de substituir backup', prev);
+    var combinado = mesclarColecoesBackup(prev, backupPendente.dados, blocos, modo);
+    fecharBackupDlg();
+    aplicarSnapshotCompleto(combinado);
+    var msg = modo === 'merge'
+      ? 'Backup mesclado (' + blocos.length + ' bloco' + (blocos.length > 1 ? 's' : '') + ').'
+      : 'Backup restaurado (' + blocos.length + ' bloco' + (blocos.length > 1 ? 's' : '') + ').';
+    showToast(msg, 'Desfazer', function () {
+      aplicarSnapshotCompleto(prev);
+      showToast('Importação desfeita.');
+    });
+  }
+
+  if (backupSelAllBtn) {
+    backupSelAllBtn.addEventListener('click', function () {
+      Array.prototype.forEach.call(backupDlgList.querySelectorAll('input[type="checkbox"]'), function (c) { c.checked = true; });
+    });
+  }
+  if (backupSelColBtn) {
+    backupSelColBtn.addEventListener('click', function () {
+      Array.prototype.forEach.call(backupDlgList.querySelectorAll('input[type="checkbox"]'), function (c) {
+        c.checked = c.dataset.bkpCol === '1';
+      });
+    });
+  }
+  if (backupMergeBtn) backupMergeBtn.addEventListener('click', function () { aplicarImportacaoSelecionada('merge'); });
+  if (backupReplaceBtn) backupReplaceBtn.addEventListener('click', function () { aplicarImportacaoSelecionada('replace'); });
+
+  if (backupImportBtn && backupFileInput) {
+    backupImportBtn.addEventListener('click', function () { backupFileInput.click(); });
+    backupFileInput.addEventListener('change', function () {
+      var file = backupFileInput.files && backupFileInput.files[0];
+      backupFileInput.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var data = JSON.parse(String(reader.result || ''));
+          var validado = validarBackupPayload(data);
+          if (!validado.ok) {
+            showToast(validado.erro);
+            return;
+          }
+          abrirModalImportacao(validado);
+        } catch (e) {
+          showToast('Não foi possível ler o arquivo JSON de backup.');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  // Modal Diagnóstico
+  var diagBtn = document.getElementById('diag-btn');
+  var diagDlg = document.getElementById('diag-dialog');
+  var diagClose = document.getElementById('diag-close');
+  var diagStorageEl = document.getElementById('diag-storage');
+  var diagSnapEl = document.getElementById('diag-snap');
+  var diagErrorsEl = document.getElementById('diag-errors');
+  var diagRepairBtn = document.getElementById('diag-repair-btn');
+  var diagClearSessBtn = document.getElementById('diag-clear-sess-btn');
+  var ultimoFocoDiag = null;
+
+  var DIAG_KEYS = [
+    { key: 'cozinheiro-calc-v1', label: 'Perfil e prato atual' },
+    { key: 'cozinheiro-cardapio-v1', label: 'Cardápio da sessão' },
+    { key: 'cozinheiro-despensa-v1', label: 'Despensa de criaturas' },
+    { key: 'cozinheiro-ramos-v1', label: 'Estoque dos 8 Ramos' },
+    { key: 'cozinheiro-receitas-v1', label: 'Livro de Receitas' },
+    { key: 'cozinheiro-grupo-v1', label: 'Efeitos Ativos no Grupo' },
+    { key: 'cozinheiro-homebrew-criaturas-v1', label: 'Criaturas Homebrew' },
+    { key: AUTOSNAP_KEY, label: 'Ponto de Recuperação' }
+  ];
+
+  function renderDiagnostico() {
+    if (!diagStorageEl || !diagSnapEl || !diagErrorsEl) return;
+    diagStorageEl.innerHTML = '<h3>Uso do armazenamento local</h3>';
+    var totalBytes = 0;
+    DIAG_KEYS.forEach(function (item) {
+      var val = '';
+      try { val = localStorage.getItem(item.key) || ''; } catch (e) {}
+      var bytes = val.length * 2;
+      totalBytes += bytes;
+      var row = document.createElement('div');
+      row.className = 'diag-row';
+      row.innerHTML = '<span>' + item.label + '</span><strong>' + (bytes / 1024).toFixed(1) + ' KB</strong>';
+      diagStorageEl.appendChild(row);
+    });
+    var totRow = document.createElement('div');
+    totRow.className = 'diag-row';
+    totRow.style.borderTop = '1px solid var(--border)';
+    totRow.style.paddingTop = '6px';
+    totRow.innerHTML = '<span>Total usado</span><strong>' + (totalBytes / 1024).toFixed(1) + ' KB</strong>';
+    diagStorageEl.appendChild(totRow);
+
+    var snap = lerPontoRecuperacao();
+    diagSnapEl.innerHTML = '<h3>Ponto de Recuperação</h3>';
+    if (snap) {
+      var p = document.createElement('p');
+      p.style.margin = '0';
+      p.style.color = 'var(--text-dim)';
+      p.textContent = snap.motivo + ' (' + (fmtDataBackup(snap.ts) || snap.ts) + ').';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-ghost btn-strong';
+      btn.id = 'diag-restore-snap-btn';
+      btn.textContent = 'Restaurar Ponto de Recuperação';
+      btn.addEventListener('click', function () {
+        var antes = coletarSnapshotAtual();
+        aplicarSnapshotCompleto(snap.snapshot);
+        if (diagDlg && diagDlg.open) diagDlg.close();
+        showToast('Ponto de Recuperação restaurado.', 'Desfazer', function () {
+          aplicarSnapshotCompleto(antes);
+        });
+      });
+      diagSnapEl.appendChild(p);
+      diagSnapEl.appendChild(btn);
+    } else {
+      var p0 = document.createElement('p');
+      p0.style.margin = '0';
+      p0.style.color = 'var(--text-dim)';
+      p0.textContent = 'Nenhum ponto salvo ainda. Ele é criado automaticamente antes de importar backups ou limpar dados.';
+      diagSnapEl.appendChild(p0);
+    }
+
+    diagErrorsEl.innerHTML = '<h3>Erros nesta sessão</h3>';
+    if (!errosSessao.length) {
+      var ok = document.createElement('p');
+      ok.style.margin = '0';
+      ok.style.color = 'var(--text-dim)';
+      ok.textContent = 'Nenhum erro registrado nesta sessão.';
+      diagErrorsEl.appendChild(ok);
+    } else {
+      errosSessao.forEach(function (er) {
+        var r = document.createElement('div');
+        r.className = 'diag-row';
+        r.innerHTML = '<span>' + er.msg.replace(/</g, '&lt;') + '</span><strong>' + (fmtDataBackup(er.ts) || '') + '</strong>';
+        diagErrorsEl.appendChild(r);
+      });
+    }
+  }
+
+  function fecharDiag() {
+    if (diagDlg && diagDlg.open) diagDlg.close();
+  }
+  if (diagBtn && diagDlg) {
+    diagBtn.addEventListener('click', function () {
+      ultimoFocoDiag = document.activeElement;
+      renderDiagnostico();
+      diagDlg.showModal();
+    });
+    diagDlg.addEventListener('close', function () {
+      if (ultimoFocoDiag && typeof ultimoFocoDiag.focus === 'function') ultimoFocoDiag.focus();
+    });
+    diagDlg.addEventListener('click', function (ev) {
+      if (ev.target === diagDlg) fecharDiag();
+    });
+  }
+  if (diagClose) diagClose.addEventListener('click', fecharDiag);
+
+  if (diagRepairBtn) {
+    diagRepairBtn.addEventListener('click', function () {
+      var prev = coletarSnapshotAtual();
+      salvarPontoRecuperacao('Antes de verificar/reparar dados', prev);
+      state = mergeEstado(state);
+      cardapio = sanitizarListaObjetos(cardapio);
+      despensa = sanitizarListaObjetos(despensa);
+      estoqueRamos = sanitizarRamos(estoqueRamos);
+      receitas = sanitizarListaObjetos(receitas);
+      grupo = sanitizarListaObjetos(grupo);
+      homebrewCriaturas = sanitizarListaObjetos(homebrewCriaturas);
+      aplicarSnapshotCompleto(coletarSnapshotAtual());
+      renderDiagnostico();
+      showToast('Dados verificados e saneados.');
+    });
+  }
+
+  if (diagClearSessBtn) {
+    diagClearSessBtn.addEventListener('click', function () {
+      var prev = coletarSnapshotAtual();
+      salvarPontoRecuperacao('Antes de limpar sessão', prev);
+      cardapio = [];
+      grupo = [];
+      saveCardapio();
+      saveGrupo();
+      renderCardapio();
+      renderGrupo();
+      fecharDiag();
+      showToast('Sessão limpa (Cardápio e Efeitos no Grupo zerados).', 'Desfazer', function () {
+        aplicarSnapshotCompleto(prev);
+      });
+    });
+  }
   function hydrateForm() {
     nivelInput.value = clampNivel(state.nivel);
     conInput.value = Math.floor(num(state.modCon, 2));
@@ -9892,87 +10992,27 @@
   renderHomebrewLista();
   checkSharedCardapio();
 
-  // Exportar / Importar backup completo (.json)
-  var backupExportBtn = document.getElementById('backup-export-btn');
-  var backupImportBtn = document.getElementById('backup-import-btn');
-  var backupFileInput = document.getElementById('backup-file-input');
-
-  if (backupExportBtn) {
-    backupExportBtn.addEventListener('click', function () {
-      var payload = {
-        app: APP_ID,
-        v: APP_LINK_V,
-        exportadoEm: new Date().toISOString(),
-        state: state,
-        cardapio: cardapio,
-        despensa: despensa,
-        estoqueRamos: estoqueRamos,
-        receitas: receitas,
-        grupo: grupo,
-        homebrewCriaturas: homebrewCriaturas
-      };
-      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'cozinheiro-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      showToast('Backup JSON exportado com sucesso.');
-    });
-  }
-
-  if (backupImportBtn && backupFileInput) {
-    backupImportBtn.addEventListener('click', function () { backupFileInput.click(); });
-    backupFileInput.addEventListener('change', function () {
-      var file = backupFileInput.files && backupFileInput.files[0];
-      backupFileInput.value = '';
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          var data = JSON.parse(String(reader.result || ''));
-          if (!data || data.app !== APP_ID) {
-            showToast('Arquivo inválido ou não pertence à Cozinha do Cozinheiro.');
-            return;
-          }
-          if (data.state && typeof data.state === 'object') {
-            state = typeof mergeEstado === 'function' ? mergeEstado(data.state) : Object.assign(estadoPadrao(), data.state);
-            saveState();
-          }
-          if (Array.isArray(data.cardapio)) { cardapio = data.cardapio; saveCardapio(); }
-          if (Array.isArray(data.despensa)) { despensa = data.despensa; saveDespensa(); }
-          if (data.estoqueRamos && typeof data.estoqueRamos === 'object') {
-            estoqueRamos = Object.assign(estoqueRamosVazio(), data.estoqueRamos);
-            saveEstoqueRamos();
-          }
-          if (Array.isArray(data.receitas)) { receitas = data.receitas; saveReceitas(); }
-          if (Array.isArray(data.grupo)) { grupo = data.grupo; saveGrupo(); }
-          if (Array.isArray(data.homebrewCriaturas)) { homebrewCriaturas = data.homebrewCriaturas; saveHomebrewCriaturas(); }
-          hydrateForm();
-          renderCardapio();
-          renderDespensaLista();
-          renderEstoqueRamos();
-          renderReceitas();
-          renderGrupo();
-          renderHomebrewLista();
-          showToast('Backup importado com sucesso!');
-        } catch (e) {
-          showToast('Não foi possível ler o arquivo JSON de backup.');
-        }
-      };
-      reader.readAsText(file);
-    });
-  }
+  window._onStorageError = function () {
+    showToast('Não foi possível salvar no navegador (armazenamento cheio ou bloqueado). Faça um backup .json.');
+  };
 
   if (loadedFromShare) {
-    showToast('Prato carregado do link compartilhado.');
+    if (contaAnteriorShare) {
+      showToast('Prato carregado do link compartilhado.', 'Voltar à minha conta', function () {
+        state = contaAnteriorShare;
+        contaAnteriorShare = null;
+        saveState();
+        hydrateForm();
+      }, 10000);
+    } else {
+      showToast('Prato carregado do link compartilhado.');
+    }
   } else if (foreignShareRejected) {
     showToast('Este link pertence a outra calculadora e não foi carregado.');
+  } else if (brokenShareLink) {
+    showToast('Link compartilhado inválido ou cortado.');
   }
-  if (loadedFromShare || foreignShareRejected) {
+  if (loadedFromShare || foreignShareRejected || brokenShareLink) {
     try {
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, '', window.location.pathname);
@@ -10028,6 +11068,7 @@
   // Atalho '/' foca a busca principal da aba ativa
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
     var tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     var ofi = state.oficina || 'cozinha';
@@ -10911,7 +11952,48 @@
 </script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  window.addEventListener('load', function () {
+    var bar = document.getElementById('pwa-update-bar');
+    var btn = document.getElementById('pwa-update-btn');
+    var closeBtn = document.getElementById('pwa-update-close');
+    var reloading = false;
+    function avisarAtualizacao(worker) {
+      if (!bar || !btn || !worker) return;
+      bar.hidden = false;
+      btn.onclick = function () {
+        btn.disabled = true;
+        btn.textContent = 'Carregando...';
+        worker.postMessage({ type: 'SKIP_WAITING' });
+      };
+      if (closeBtn) {
+        closeBtn.onclick = function () { bar.hidden = true; };
+      }
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      if (reg.waiting) avisarAtualizacao(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        var sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener('statechange', function () {
+          if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+            avisarAtualizacao(sw);
+          }
+        });
+      });
+      var ultimoCheck = Date.now();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible') return;
+        if (Date.now() - ultimoCheck < 5 * 60 * 1000) return;
+        ultimoCheck = Date.now();
+        reg.update().catch(function () {});
+      });
+    }).catch(function () {});
+  });
 }
 </script>
 </body>

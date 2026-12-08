@@ -20,7 +20,7 @@
   }
 
   function saveCardapio() {
-    try { localStorage.setItem(CARDAPIO_KEY, JSON.stringify(cardapio)); } catch (e) {}
+    safeStorageSet(CARDAPIO_KEY, JSON.stringify(cardapio));
   }
 
   function pratoAtualResumo() {
@@ -65,8 +65,8 @@
 
   function renderCardapio() {
     listaSection.hidden = !cardapio.length;
-    if (!cardapio.length) return;
     listaItemsEl.innerHTML = '';
+    if (!cardapio.length) return;
 
     var totalPo = 0, pendPo = 0, feitos = 0, ativas = 0;
     var progAtual = progressoNivel(state ? state.nivel : 1, state ? state.iniciado : false);
@@ -389,7 +389,11 @@
       })
     };
     var base = /^https?:$/.test(location.protocol) ? (location.origin + location.pathname) : SITE_URL;
-    copyText(base + '?l=' + encodeJsonB64(payload), listaShareBtn, 'Link do cardápio copiado!');
+    var url = base + '?l=' + encodeJsonB64(payload);
+    var msg = url.length > 4000
+      ? 'Link copiado (longo: ' + url.length + ' caracteres; prefira backup .json).'
+      : 'Link do cardápio copiado!';
+    copyText(url, listaShareBtn, msg);
   });
 
   listaClearDoneBtn.addEventListener('click', function () {
@@ -418,19 +422,36 @@
 
   function checkSharedCardapio() {
     var q = window.location.search || '';
-    var m = q.match(/[?&]l=([A-Za-z0-9_-]+)/);
+    var m = q.match(/[?&]l=([^&]*)/);
     if (!m) return;
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } catch (e) {}
+    if (!m[1]) {
+      showToast('Link do cardápio inválido ou cortado.');
+      return;
+    }
     var parsed = decodeJsonB64(m[1]);
-    if (!parsed) return;
+    if (!parsed || typeof parsed !== 'object') {
+      showToast('Link do cardápio inválido ou cortado.');
+      return;
+    }
     if (!linkDesteApp(parsed)) {
       showToast('Este link pertence a outra calculadora e não foi carregado.');
       return;
     }
     var arr = Array.isArray(parsed.itens) ? parsed.itens : [];
-    if (!arr.length) return;
-    cardapio = arr.map(function (x, i) {
+    if (!arr.length) {
+      showToast('O cardápio compartilhado está vazio.');
+      return;
+    }
+    var prev = cardapio.slice();
+    var ts = Date.now();
+    var novos = arr.map(function (x, i) {
       var item = {
-        id: 'sh-' + i,
+        id: 'sh-' + ts + '-' + i,
         nome: x.n || 'Prato',
         cd: x.cd || 12,
         valor: x.v || 0,
@@ -444,12 +465,16 @@
       if (x.pr != null) item.petiscosRestantes = x.pr;
       return item;
     });
+    cardapio = cardapio.concat(novos);
     saveCardapio();
     renderCardapio();
-    try {
-      if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, '', window.location.pathname);
+    showToast(
+      novos.length + (novos.length === 1 ? ' prato somado ao Cardápio.' : ' pratos somados ao Cardápio.'),
+      'Desfazer',
+      function () {
+        cardapio = prev;
+        saveCardapio();
+        renderCardapio();
       }
-    } catch (e) {}
-    showToast('Cardápio compartilhado carregado.');
+    );
   }

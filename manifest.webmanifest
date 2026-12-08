@@ -1,0 +1,13 @@
+{
+  "id": "/calculadora-cozinheiro/",
+  "name": "Cozinha do Cozinheiro",
+  "short_name": "Cozinheiro",
+  "description": "Refeições Mágicas, Petiscos, Temperos Metamágicos e Especialidades — Guia de Xyleff Sualky",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12171e",
+  "theme_color": "#1d5488",
+  "lang": "pt-BR",
+  "categories": ["games", "utilities"]
+}

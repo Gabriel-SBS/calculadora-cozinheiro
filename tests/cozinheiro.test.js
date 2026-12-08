@@ -15,6 +15,7 @@ const ARQUIVOS = [
   'data/mutacoes.js',
   'core/util.js',
   'regras/estado.js',
+  'regras/backup.js',
   'regras/comum.js',
   'regras/temperos.js',
   'regras/cozinha.js',
@@ -273,6 +274,7 @@ test('Núcleo compartilhado não cita nada específico de Cozinheiro nem de Forj
     'src/core/icones.js',
     'src/core/combo.js',
     'src/core/campo-moeda.js',
+    'src/core/menu-sel.js',
     'src/data/ramos.js',
     'src/regras/comum.js',
     'src/ui/controles.js',
@@ -496,4 +498,174 @@ test('Lista de compras de ramos para o Cardápio e Descanso Curto/Longo', () => 
   assert.equal(dLongo.estado.usosArquetipo.demonologia, false);
   assert.equal(dLongo.estado.usosArquetipo.mefistofeles, false);
   approx(dLongo.estado.barril[0].litros, 3);
+});
+
+test('safeStorageSet respeita trava _storageFrozen e aciona _onStorageError quando a cota falha', () => {
+  const saved = new Map();
+  let erros = 0;
+  const ctx = {
+    localStorage: {
+      setItem(k, v) {
+        if (k === '__fail__') throw new Error('QuotaExceededError');
+        saved.set(k, v);
+      }
+    },
+    window: {
+      _storageFrozen: false,
+      _onStorageError() { erros++; }
+    },
+    Date,
+    Math,
+    isFinite,
+    parseFloat,
+    btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
+    atob: (s) => Buffer.from(s, 'base64').toString('binary'),
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src/core/util.js'), 'utf8'), ctx);
+
+  assert.equal(ctx.safeStorageSet('k1', 'v1'), true);
+  assert.equal(saved.get('k1'), 'v1');
+
+  ctx.window._storageFrozen = true;
+  assert.equal(ctx.safeStorageSet('k2', 'v2'), false);
+  assert.equal(saved.has('k2'), false);
+
+  ctx.window._storageFrozen = false;
+  assert.equal(ctx.safeStorageSet('__fail__', 'x'), false);
+  assert.equal(erros, 1);
+});
+
+test('build.py, manifest.webmanifest, sw.js e NOVIDADES estão consistentes', () => {
+  const root = path.join(__dirname, '..');
+  const buildPy = fs.readFileSync(path.join(root, 'build.py'), 'utf8');
+  const parts = [...buildPy.matchAll(/SRC\s*\/\s*"([^"]+)"\s*\/\s*"([^"]+)"/g)].map(m => path.join('src', m[1], m[2]));
+  assert.ok(parts.length >= 15, 'build.py deve listar todos os módulos de APP_PARTS');
+  for (const rel of parts) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `Módulo faltando em build.py: ${rel}`);
+  }
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+  assert.equal(manifest.short_name, 'Cozinheiro');
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(manifest.start_url);
+
+  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  assert.match(sw, /manifest\.webmanifest/);
+  assert.match(sw, /SKIP_WAITING/);
+  assert.match(sw, /!url\.search/);
+
+  const novCtx = {};
+  vm.createContext(novCtx);
+  vm.runInContext(fs.readFileSync(path.join(root, 'src/data/novidades.js'), 'utf8'), novCtx);
+  assert.equal(novCtx.NOVIDADES[0].versao, novCtx.NOVIDADES_VERSAO);
+
+  const tpl = fs.readFileSync(path.join(root, 'src/template.html'), 'utf8');
+  const mVer = tpl.match(/id="novidades-ver"[^>]*>([^<]+)</);
+  assert.ok(mVer, 'template.html deve ter #novidades-ver');
+  assert.equal(mVer[1].trim(), novCtx.NOVIDADES_VERSAO);
+});
+
+test('Integridade HTML/JS: todo getElementById de src/ui existe no template.html', () => {
+  const root = path.join(__dirname, '..');
+  const tpl = fs.readFileSync(path.join(root, 'src/template.html'), 'utf8');
+  const htmlIds = new Set([...tpl.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+  const uiDir = path.join(root, 'src', 'ui');
+  const faltando = [];
+  for (const fname of fs.readdirSync(uiDir)) {
+    if (!fname.endsWith('.js')) continue;
+    const src = fs.readFileSync(path.join(uiDir, fname), 'utf8');
+    for (const m of src.matchAll(/document\.getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)) {
+      const id = m[1];
+      if (!htmlIds.has(id)) faltando.push(`${fname}: #${id}`);
+    }
+  }
+  assert.deepEqual(faltando, [], `IDs referenciados em src/ui sem elemento no template.html: ${faltando.join(', ')}`);
+});
+
+test('Backup v2: checksum, validação (v1, v2, adulterado, outro app) e mesclagem de coleções', () => {
+  const dadosOrig = {
+    state: estado({ nivel: 7, arquetipo: 'exotico' }),
+    cardapio: [{ id: 'c1', nome: 'Sopa de Urso', cd: 14, valor: 10 }],
+    despensa: [{ id: 'd1', nome: 'Urso-Coruja', tamanho: 'grande', tipo: 'Monstruosidade' }],
+    estoqueRamos: Object.assign(app.estoqueRamosVazio(), { amarelo: 2, vermelho: 1 }),
+    receitas: [{ id: 'r1', nome: 'Assado Real' }],
+    grupo: [{ id: 'g1', nome: 'Jordan', efeito: 'Refeição' }],
+    homebrewCriaturas: [{ id: 'hb1', nome: 'Dragão de Pimenta', tamanho: 'grande', tipo: 'Dragão' }]
+  };
+
+  // Payload v2 com checksum válido
+  const payload = app.montarPayloadBackup(dadosOrig, 'v2.6');
+  assert.equal(payload.app, app.APP_ID);
+  assert.equal(payload.backupV, app.BACKUP_V);
+  assert.equal(typeof payload.checksum, 'string');
+  assert.equal(payload.checksum.length, 8);
+
+  const valOk = app.validarBackupPayload(payload);
+  assert.equal(valOk.ok, true);
+  assert.equal(valOk.checksumOk, true);
+  assert.equal(valOk.avisos.length, 0);
+  assert.equal(valOk.resumo.length, 7);
+  assert.equal(app.contarItensRamos(valOk.dados.estoqueRamos), 3);
+
+  // Checksum adulterado gera aviso sem bloquear
+  const adulterado = JSON.parse(JSON.stringify(payload));
+  adulterado.receitas.push({ id: 'r2', nome: 'Outro Prato' });
+  const valAd = app.validarBackupPayload(adulterado);
+  assert.equal(valAd.ok, true);
+  assert.equal(valAd.checksumOk, false);
+  assert.ok(valAd.avisos.length >= 1);
+
+  // Compatibilidade com backup v1 (chaves na raiz, sem checksum)
+  const v1 = {
+    app: app.APP_ID,
+    v: 1,
+    state: estado({ nivel: 4 }),
+    receitas: [{ id: 'r1', nome: 'Prato v1' }]
+  };
+  const valV1 = app.validarBackupPayload(v1);
+  assert.equal(valV1.ok, true);
+  assert.equal(valV1.backupV, 1);
+  assert.equal(valV1.resumo.some((r) => r.key === 'receitas'), true);
+
+  // Rejeita backup de outra calculadora
+  const outroApp = { app: 'forjador', backupV: 2, state: {} };
+  assert.equal(app.validarBackupPayload(outroApp).ok, false);
+
+  // Mesclar soma estoqueRamos e une listas sem duplicar IDs iguais
+  const atual = {
+    state: estado({ nivel: 3 }),
+    cardapio: [{ id: 'c0', nome: 'Caldo', cd: 12 }],
+    despensa: [{ id: 'd1', nome: 'Urso-Coruja', tamanho: 'grande', tipo: 'Monstruosidade' }],
+    estoqueRamos: Object.assign(app.estoqueRamosVazio(), { amarelo: 3, verde: 2 }),
+    receitas: [{ id: 'r1', nome: 'Assado Real' }, { id: 'r9', nome: 'Sopa Antiga' }],
+    grupo: [{ id: 'g1', nome: 'Jordan' }],
+    homebrewCriaturas: []
+  };
+  const todosBlocos = ['cardapio', 'despensa', 'estoqueRamos', 'receitas', 'grupo', 'homebrewCriaturas'];
+  const mesclado = app.mesclarColecoesBackup(atual, valOk.dados, todosBlocos, 'merge');
+  assert.equal(mesclado.estoqueRamos.amarelo, 5);
+  assert.equal(mesclado.estoqueRamos.vermelho, 1);
+  assert.equal(mesclado.estoqueRamos.verde, 2);
+  assert.equal(mesclado.receitas.length, 2); // r1 não duplica
+  assert.equal(mesclado.despensa.length, 1); // d1 não duplica
+  assert.equal(mesclado.cardapio.length, 2);
+  assert.equal(mesclado.grupo.length, 1); // g1 não duplica
+  assert.equal(mesclado.homebrewCriaturas.length, 1);
+
+  // Substituir troca os blocos selecionados sem somar
+  const subst = app.mesclarColecoesBackup(atual, valOk.dados, ['estoqueRamos', 'receitas'], 'replace');
+  assert.equal(subst.estoqueRamos.amarelo, 2);
+  assert.equal(subst.estoqueRamos.verde, 0);
+  assert.equal(subst.receitas.length, 1);
+  assert.equal(subst.cardapio.length, 1); // não selecionado, mantém atual
+});
+
+test('index.html compilado não contém placeholders pendentes', () => {
+  const htmlPath = path.join(__dirname, '..', 'index.html');
+  assert.ok(fs.existsSync(htmlPath), 'index.html deve existir');
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  for (const marker of ['{{STYLES}}', '{{APP_JS}}', '{{CONTROLES_JS}}', '{{TEMA_JS}}', '{{PARTICULAS_JS}}']) {
+    assert.equal(html.includes(marker), false, `Placeholder não substituído no index.html: ${marker}`);
+  }
 });
