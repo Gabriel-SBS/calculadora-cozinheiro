@@ -50,6 +50,8 @@
   receitas = loadReceitas();
   grupo = loadGrupo();
   homebrewCriaturas = loadHomebrewCriaturas();
+  carteira = loadCarteira();
+  caderno = loadCaderno();
   hydrateForm();
   renderCardapio();
   renderDespensaLista();
@@ -57,6 +59,8 @@
   renderReceitas();
   renderGrupo();
   renderHomebrewLista();
+  renderCarteira();
+  renderCaderno();
   checkSharedCardapio();
 
   window._onStorageError = function () {

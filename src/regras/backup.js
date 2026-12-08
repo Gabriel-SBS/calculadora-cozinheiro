@@ -8,7 +8,9 @@ var BACKUP_BLOCOS = [
   { key: 'estoqueRamos', label: 'Estoque dos 8 Ramos', colecao: true },
   { key: 'receitas', label: 'Livro de Receitas', colecao: true },
   { key: 'grupo', label: 'Efeitos Ativos no Grupo', colecao: true },
-  { key: 'homebrewCriaturas', label: 'Criaturas Homebrew', colecao: true }
+  { key: 'homebrewCriaturas', label: 'Criaturas Homebrew', colecao: true },
+  { key: 'carteira', label: 'Carteira (PO, PP e PC)', colecao: true },
+  { key: 'caderno', label: 'Caderno da Cozinha', colecao: true }
 ];
 
 function extrairDadosBackup(obj) {
@@ -119,6 +121,35 @@ function validarBackupPayload(data) {
       }
       return;
     }
+    if (b.key === 'carteira') {
+      if (data.carteira && typeof data.carteira === 'object') {
+        var limpoC = typeof sanitizarCarteira === 'function' ? sanitizarCarteira(data.carteira) : data.carteira;
+        dados.carteira = limpoC;
+        resumo.push({
+          key: 'carteira',
+          label: b.label,
+          detalhe: (limpoC.po || 0) + ' PO, ' + (limpoC.pp || 0) + ' PP, ' + (limpoC.pc || 0) + ' PC',
+          disponivel: true,
+          colecao: true
+        });
+      }
+      return;
+    }
+    if (b.key === 'caderno') {
+      if (data.caderno && typeof data.caderno === 'object') {
+        var limpoCad = typeof sanitizarCaderno === 'function' ? sanitizarCaderno(data.caderno) : data.caderno;
+        dados.caderno = limpoCad;
+        var nCk = Array.isArray(limpoCad.checklist) ? limpoCad.checklist.length : 0;
+        resumo.push({
+          key: 'caderno',
+          label: b.label,
+          detalhe: nCk + (nCk === 1 ? ' lembrete' : ' lembretes') + (limpoCad.notas ? ' + notas' : ''),
+          disponivel: true,
+          colecao: true
+        });
+      }
+      return;
+    }
     if (Array.isArray(data[b.key])) {
       var limpo = sanitizarListaObjetos(data[b.key]);
       dados[b.key] = limpo;
@@ -194,6 +225,37 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
           rAt[id] = (rAt[id] || 0) + (rRec[id] || 0);
         });
         out.estoqueRamos = rAt;
+      }
+      return;
+    }
+    if (k === 'carteira') {
+      var cRec = typeof sanitizarCarteira === 'function' ? sanitizarCarteira(recebido.carteira) : recebido.carteira;
+      if (!isMerge) {
+        out.carteira = cRec;
+      } else {
+        var cAt = typeof sanitizarCarteira === 'function' ? sanitizarCarteira(atual.carteira) : atual.carteira;
+        out.carteira = {
+          po: (cAt.po || 0) + (cRec.po || 0),
+          pp: (cAt.pp || 0) + (cRec.pp || 0),
+          pc: (cAt.pc || 0) + (cRec.pc || 0),
+          historico: (cRec.historico || []).concat(cAt.historico || []).slice(0, 40)
+        };
+      }
+      return;
+    }
+    if (k === 'caderno') {
+      var cadRec = typeof sanitizarCaderno === 'function' ? sanitizarCaderno(recebido.caderno) : recebido.caderno;
+      if (!isMerge) {
+        out.caderno = cadRec;
+      } else {
+        var cadAt = typeof sanitizarCaderno === 'function' ? sanitizarCaderno(atual.caderno) : atual.caderno;
+        var notasUnidas = cadAt.notas && cadRec.notas && cadAt.notas !== cadRec.notas
+          ? (cadAt.notas.trim() + '\n\n' + cadRec.notas.trim())
+          : (cadAt.notas || cadRec.notas || '');
+        out.caderno = {
+          notas: notasUnidas,
+          checklist: mesclarArrayPorChave(cadAt.checklist, cadRec.checklist)
+        };
       }
       return;
     }

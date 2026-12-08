@@ -544,10 +544,31 @@
     safeStorageSet(RAMOS_ESTOQUE_KEY, JSON.stringify(estoqueRamos));
   }
 
+  var ramosFiltro = 'todos';
+  var ramosFiltroBtns = Array.prototype.slice.call(document.querySelectorAll('#coz-ramos-filtro-bar [data-ramos-filtro]'));
+  ramosFiltroBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      ramosFiltro = b.dataset.ramosFiltro || 'todos';
+      ramosFiltroBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
+      renderEstoqueRamos();
+    });
+  });
+
   function renderEstoqueRamos() {
     if (!estoqueRamosGrid) return;
     estoqueRamosGrid.innerHTML = '';
+    var faltamMap = {};
+    if (ramosFiltro === 'faltam') {
+      var listaC = typeof cardapio !== 'undefined' ? cardapio : [];
+      var comp = calcListaComprasRamos(listaC, estoqueRamos, state ? state.tempArtesao !== false : true);
+      comp.comprar.forEach(function (rm) { faltamMap[rm.id] = rm.falta; });
+    }
+    var exibidos = 0;
     RAMOS_DB.forEach(function (r) {
+      var cur = estoqueRamos[r.id] || 0;
+      if (ramosFiltro === 'mochila' && cur <= 0) return;
+      if (ramosFiltro === 'faltam' && !faltamMap[r.id]) return;
+      exibidos++;
       var row = document.createElement('div');
       row.className = 'coz-estoque-row';
 
@@ -556,11 +577,10 @@
       var dot = document.createElement('span');
       dot.className = 'ramo-dot ramo-' + r.id;
       nm.appendChild(dot);
-      nm.appendChild(document.createTextNode(r.nome));
+      nm.appendChild(document.createTextNode(r.nome + (faltamMap[r.id] ? ' (falta ' + faltamMap[r.id] + ')' : '')));
 
       var ctrl = document.createElement('span');
       ctrl.className = 'li-qty';
-      var cur = estoqueRamos[r.id] || 0;
       var minus = document.createElement('button');
       minus.type = 'button';
       minus.className = 'li-qty-btn';
@@ -595,6 +615,15 @@
       row.appendChild(ctrl);
       estoqueRamosGrid.appendChild(row);
     });
+    if (!exibidos) {
+      var pEmpty = document.createElement('p');
+      pEmpty.className = 'mao-obra-note';
+      pEmpty.style.margin = '0';
+      pEmpty.textContent = ramosFiltro === 'mochila'
+        ? 'Nenhum ramo na mochila ainda. Use "Kit nv. 1" ou clique + em Todos (8).'
+        : 'Nenhum ramo faltando para os pratos pendentes do Cardápio.';
+      estoqueRamosGrid.appendChild(pEmpty);
+    }
     renderListaComprasRamos();
   }
 
@@ -605,6 +634,7 @@
     comprasBodyEl.innerHTML = '';
     if (!res.pratosContados) {
       if (comprasCopyBtn) comprasCopyBtn.hidden = true;
+      if (typeof comprasPagarBtn !== 'undefined' && comprasPagarBtn) comprasPagarBtn.hidden = true;
       var p0 = document.createElement('p');
       p0.className = 'mao-obra-note';
       p0.style.margin = '0';
@@ -614,6 +644,7 @@
     }
     if (!res.comprar.length) {
       if (comprasCopyBtn) comprasCopyBtn.hidden = true;
+      if (typeof comprasPagarBtn !== 'undefined' && comprasPagarBtn) comprasPagarBtn.hidden = true;
       var pOk = document.createElement('p');
       pOk.className = 'coz-sel-desc';
       pOk.textContent = 'Seu estoque já cobre todos os ramos dos ' + res.pratosContados + ' prato(s) pendentes do Cardápio.';
@@ -621,6 +652,7 @@
       return;
     }
     if (comprasCopyBtn) comprasCopyBtn.hidden = false;
+    if (typeof comprasPagarBtn !== 'undefined' && comprasPagarBtn) comprasPagarBtn.hidden = res.final <= 0;
     var pills = document.createElement('div');
     pills.className = 'recipe-ing';
     res.comprar.forEach(function (rm) { pills.appendChild(makeRamoPill(rm.id, rm.falta)); });

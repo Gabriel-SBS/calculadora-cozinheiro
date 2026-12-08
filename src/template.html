@@ -54,8 +54,9 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.6</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.7</span>
         </button>
+        <button type="button" class="nov-btn" id="resumo-mestre-btn" title="Copiar resumo completo do Cozinheiro para o Discord/Mestre">Resumo p/ Mestre</button>
       </div>
       <p class="sub" id="hero-sub">Refeições Mágicas, Petiscos, Mutações e Temperos Metamágicos do Guia de Xyleff Sualky (p. 28–42).</p>
     </div>
@@ -493,7 +494,10 @@
 
         <div class="coz-estoque-bar" id="coz-temp-estoque-bar" hidden>
           <span id="coz-temp-estoque-msg"></span>
-          <button type="button" class="btn-ghost" id="coz-temp-descontar-btn">Descontar ramos do estoque</button>
+          <div class="coz-inline-actions">
+            <button type="button" class="btn-ghost" id="coz-temp-descontar-btn">Descontar ramos do estoque</button>
+            <button type="button" class="btn-ghost" id="coz-pagar-prato-btn" hidden>Pagar ramos da Carteira</button>
+          </div>
         </div>
       </div>
     </section>
@@ -526,6 +530,75 @@
           <button type="button" class="btn-reset" id="coz-grupo-clear-all" hidden>limpar todos</button>
         </div>
         <div class="coz-sel-list" id="coz-grupo-list"></div>
+      </div>
+    </details>
+
+    <details class="mods" id="coz-carteira-details">
+      <summary class="mods-summary">Carteira (PO, PP e PC) <span class="mods-total" id="coz-carteira-saldo">0 PO</span></summary>
+      <div class="mods-body">
+        <div class="cart-coins-grid">
+          <div class="field-group">
+            <label for="coz-cart-po">PO (Ouro)</label>
+            <input id="coz-cart-po" type="number" min="0" step="1" value="0" />
+          </div>
+          <div class="field-group">
+            <label for="coz-cart-pp">PP (Prata)</label>
+            <input id="coz-cart-pp" type="number" min="0" step="1" value="0" />
+          </div>
+          <div class="field-group">
+            <label for="coz-cart-pc">PC (Cobre)</label>
+            <input id="coz-cart-pc" type="number" min="0" step="1" value="0" />
+          </div>
+        </div>
+        <div class="coz-downtime-bar" id="coz-cart-quick-bar">
+          <span class="coz-downtime-lbl">Ajuste rápido:</span>
+          <button type="button" class="btn-chip" data-cart-delta="10">+10 PO</button>
+          <button type="button" class="btn-chip" data-cart-delta="25">+25 PO</button>
+          <button type="button" class="btn-chip" data-cart-delta="50">+50 PO</button>
+          <button type="button" class="btn-chip" data-cart-delta="-5">−5 PO</button>
+          <button type="button" class="btn-chip" data-cart-delta="-10">−10 PO</button>
+          <button type="button" class="btn-ghost li-open-btn" id="coz-cart-troco-btn">Converter troco</button>
+        </div>
+        <div class="coz-inline-form">
+          <input id="coz-cart-delta-val" type="number" min="0" step="0.01" placeholder="Valor em PO" style="max-width:120px" aria-label="Valor em PO para somar ou gastar" />
+          <input id="coz-cart-delta-motivo" type="text" placeholder="Motivo (ex.: Saque, Ramos, Taverna)" autocomplete="off" />
+          <button type="button" class="btn-ghost" id="coz-cart-delta-add">+ Ganho</button>
+          <button type="button" class="btn-ghost" id="coz-cart-delta-sub">− Gasto</button>
+        </div>
+        <div class="coz-inline-form cart-saque-row">
+          <input id="coz-cart-saque-val" type="number" min="0" step="0.01" placeholder="Saque total (PO)" style="max-width:140px" aria-label="Saque total em PO" />
+          <select id="coz-cart-saque-n" aria-label="Dividir saque por quantas pessoas" style="max-width:110px">
+            <option value="2">÷ 2</option>
+            <option value="3">÷ 3</option>
+            <option value="4" selected>÷ 4</option>
+            <option value="5">÷ 5</option>
+            <option value="6">÷ 6</option>
+          </select>
+          <button type="button" class="btn-ghost" id="coz-cart-saque-btn">Dividir e somar minha parte</button>
+        </div>
+        <p class="mao-obra-note" id="coz-cart-saque-out" hidden></p>
+        <div class="coz-downtime-bar" id="coz-cart-hist-filtros">
+          <span class="coz-downtime-lbl">Histórico:</span>
+          <button type="button" class="btn-chip active" data-cart-filtro="todos">Todos</button>
+          <button type="button" class="btn-chip" data-cart-filtro="ganho">Ganhos</button>
+          <button type="button" class="btn-chip" data-cart-filtro="gasto">Gastos</button>
+        </div>
+        <div class="cart-hist-list" id="coz-cart-hist-list"></div>
+      </div>
+    </details>
+
+    <details class="mods" id="coz-caderno-details">
+      <summary class="mods-summary">Caderno da Cozinha e Campanha <span class="mods-total" id="coz-caderno-count">0 itens</span></summary>
+      <div class="mods-body">
+        <div class="field-group">
+          <label for="coz-caderno-notas">Anotações livres</label>
+          <textarea id="coz-caderno-notas" rows="3" placeholder="Monstros que quer caçar, encomendas do grupo, ingredientes raros..."></textarea>
+        </div>
+        <div class="coz-inline-form">
+          <input id="coz-caderno-ck-input" type="text" placeholder="Novo item no checklist..." autocomplete="off" />
+          <button type="button" class="btn-ghost" id="coz-caderno-ck-add">Adicionar</button>
+        </div>
+        <ul class="cad-ck-list" id="coz-caderno-ck-list"></ul>
       </div>
     </details>
 
@@ -618,6 +691,7 @@
       <div id="coz-desp-temp-card"></div>
       <div class="coz-inline-actions" id="coz-desp-temp-actions" hidden>
         <button type="button" class="btn-ghost" id="coz-desp-descontar-btn">Descontar ramos do estoque</button>
+        <button type="button" class="btn-ghost" id="coz-desp-pagar-btn">Pagar da Carteira</button>
       </div>
     </section>
 
@@ -629,11 +703,20 @@
         </div>
         <button type="button" class="btn-ghost section-action" id="coz-ramos-kit-btn">Kit nv. 1</button>
       </header>
+      <div class="coz-downtime-bar" id="coz-ramos-filtro-bar">
+        <span class="coz-downtime-lbl">Filtro:</span>
+        <button type="button" class="btn-chip active" data-ramos-filtro="todos">Todos (8)</button>
+        <button type="button" class="btn-chip" data-ramos-filtro="mochila">Na mochila</button>
+        <button type="button" class="btn-chip" data-ramos-filtro="faltam">Faltam p/ Cardápio</button>
+      </div>
       <div class="coz-estoque-grid" id="coz-estoque-ramos-grid"></div>
       <div class="coz-compras-box" id="coz-compras-wrap">
         <div class="coz-sel-head">
           <span class="coz-sel-title">Lista de compras para o Cardápio</span>
-          <button type="button" class="btn-ghost li-open-btn" id="coz-compras-copy-btn" hidden>Copiar lista</button>
+          <div class="coz-inline-actions">
+            <button type="button" class="btn-ghost li-open-btn" id="coz-compras-pagar-btn" hidden>Comprar da Carteira</button>
+            <button type="button" class="btn-ghost li-open-btn" id="coz-compras-copy-btn" hidden>Copiar lista</button>
+          </div>
         </div>
         <div id="coz-compras-body"></div>
       </div>
@@ -645,7 +728,10 @@
           <h2 id="coz-sec-despensa">Despensa de Criaturas</h2>
           <p>Estoque de carnes preservadas e porções restantes (p. 31)</p>
         </div>
-        <button type="button" class="btn-ghost section-action" id="coz-desp-kit-btn">Kit nv. 1</button>
+        <div class="coz-inline-actions">
+          <button type="button" class="btn-ghost section-action" id="coz-desp-csv-btn">CSV</button>
+          <button type="button" class="btn-ghost section-action" id="coz-desp-kit-btn">Kit nv. 1</button>
+        </div>
       </header>
 
       <div class="coz-grid-2">
@@ -750,6 +836,7 @@
         <div class="coz-barril-list" id="coz-barril-list"></div>
         <div class="coz-inline-actions">
           <button type="button" class="btn-ghost" id="coz-barril-add-comp">+ Adicionar compartimento (1 / 8)</button>
+          <button type="button" class="btn-ghost" id="coz-barril-pagar-btn">Criar Barril (50 PO)</button>
         </div>
       </section>
 
@@ -784,6 +871,7 @@
         </header>
         <div class="coz-inline-actions">
           <button type="button" class="btn-ghost" id="coz-minichef-vincular">Vincular prato atual</button>
+          <button type="button" class="btn-ghost" id="coz-minichef-pagar-btn">Criar Mini Chef (25 PO)</button>
           <button type="button" class="btn-ghost" id="coz-minichef-copiar">Copiar ficha</button>
           <button type="button" class="btn-reset" id="coz-minichef-limpar" hidden>desvincular prato</button>
         </div>
@@ -867,6 +955,7 @@
       <div class="lista-actions">
         <button type="button" class="btn-ghost" id="lista-copy-btn">Copiar cardápio</button>
         <button type="button" class="btn-ghost" id="lista-share-btn">Copiar link</button>
+        <button type="button" class="btn-ghost" id="lista-csv-btn">CSV</button>
         <button type="button" class="btn-reset" id="lista-clear-done-btn" hidden>limpar consumidos</button>
         <button type="button" class="btn-reset" id="lista-clear-btn">limpar</button>
       </div>
@@ -882,6 +971,7 @@
     </div>
     <div class="foot-actions">
       <button type="button" class="btn-reset" id="novidades-foot-btn">o que tem de novo</button>
+      <button type="button" class="btn-reset" id="export-md-btn">ficha (.md)</button>
       <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
       <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
       <input type="file" id="backup-file-input" accept=".json,application/json" hidden />

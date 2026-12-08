@@ -92,8 +92,37 @@ const path = require('path');
   });
   if (overflowInfo.ox > 2) throw new Error('Estouro horizontal em 390px: ' + overflowInfo.ox + 'px -> ' + overflowInfo.culprit);
 
-  // 7) Backup v2 (prévia + Mesclar + Desfazer) e Diagnóstico (Limpar só a sessão + Ponto de Recuperação)
+  // 7) Carteira, Caderno, + Cardápio em Receitas, Filtros de Ramos e Conclusão integrada (v2.7)
   await page.setViewportSize({ width: 1280, height: 900 });
+  await page.locator('#coz-carteira-details > summary').click();
+  await page.locator('#coz-cart-quick-bar [data-cart-delta="50"]').click();
+  await page.locator('#coz-cart-quick-bar [data-cart-delta="50"]').click();
+  const saldoTxt = await page.locator('#coz-carteira-saldo').textContent();
+  if (!/100 PO/.test(saldoTxt)) throw new Error('Carteira não somou 100 PO: ' + saldoTxt);
+
+  await page.locator('#coz-caderno-details > summary').click();
+  await page.fill('#coz-caderno-ck-input', 'Caçar dragão jovem');
+  await page.click('#coz-caderno-ck-add');
+  const ckCount = await page.locator('#coz-caderno-ck-list .cad-ck-item').count();
+  if (ckCount !== 1) throw new Error('Item do Caderno não foi adicionado: ' + ckCount);
+
+  // Testar + Cardápio direto no Livro de Receitas
+  await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();
+  const cardPlusCount = await page.locator('#lista-items li').count();
+  if (cardPlusCount !== 2) throw new Error('+ Cardápio em Receitas não adicionou item (esperado 2): ' + cardPlusCount);
+  await page.click('#toast-undo');
+  const cardUndoPlus = await page.locator('#lista-items li').count();
+  if (cardUndoPlus !== 1) throw new Error('Desfazer + Cardápio não restaurou: ' + cardUndoPlus);
+
+  // Testar filtros nos 8 Ramos (Na mochila)
+  await page.click('#tab-despensa');
+  await page.locator('#coz-ramos-filtro-bar [data-ramos-filtro="mochila"]').click();
+  const ramosMochila = await page.locator('#coz-estoque-ramos-grid .coz-estoque-row').count();
+  if (ramosMochila !== 4) throw new Error('Filtro Na mochila após Kit nv. 1 deveria mostrar 4 ramos: ' + ramosMochila);
+  await page.locator('#coz-ramos-filtro-bar [data-ramos-filtro="todos"]').click();
+  await page.click('#tab-cozinha');
+
+  // 8) Backup v2 (prévia + Mesclar + Desfazer) e Diagnóstico (Limpar só a sessão + Ponto de Recuperação)
   const bkpJson = JSON.stringify({
     app: 'cozinheiro',
     v: 1,
@@ -193,7 +222,7 @@ const path = require('path');
     console.error('Erros no console/página:', errors);
     process.exit(1);
   }
-  console.log('E2E Cozinheiro OK: 9 fluxos sem erros.');
+  console.log('E2E Cozinheiro OK: 10 fluxos sem erros.');
 })().catch((err) => {
   console.error(err);
   process.exit(1);
