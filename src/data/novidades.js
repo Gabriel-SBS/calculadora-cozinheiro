@@ -1,9 +1,35 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v2.4';
+  var NOVIDADES_VERSAO = 'v2.6';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.6',
+      titulo: 'Backup seguro, Diagnóstico e links blindados',
+      novo: [
+        'Backup .json v2 com validação por checksum, janela de prévia por bloco e opção de Mesclar (soma estoque de ramos e junta listas sem apagar o que você já tem) ou Substituir, sempre com Desfazer.',
+        'Ponto de Recuperação automático salvo antes de importar backup, restaurar padrão, reparar dados ou limpar a sessão.',
+        'Janela Diagnóstico no rodapé mostrando quanto cada bloco ocupa no navegador, estado do Ponto de Recuperação, contagem de erros na sessão e os botões Verificar e reparar e Limpar só a sessão.'
+      ],
+      alterado: [
+        'Abrir um link ?s= agora guarda sua conta anterior e mostra o botão Voltar à minha conta no aviso; links ?l= somam os pratos ao seu Cardápio com Desfazer em vez de apagar o que já estava lá.',
+        'Links quebrados ou cortados mostram aviso claro e limpam o endereço, e copiar um link acima de 4.000 caracteres avisa para preferir o backup .json.'
+      ]
+    },
+    {
+      versao: 'v2.5',
+      titulo: 'Base atualizada, modo offline melhorado e mais testes',
+      novo: [
+        'Barra discreta de atualização quando sai versão nova do site (com botão Depois), junto com o arquivo manifest.webmanifest próprio.',
+        'Aviso na tela se o navegador bloquear ou lotar o armazenamento local ao salvar.'
+      ],
+      alterado: [
+        'Corrigi um erro na barra rápida de perfil ao calcular o BP nas abas Temperos e Despensa e Especialidades.',
+        'Sincronizei o núcleo compartilhado com a Calculadora do Forjador e dividi a interface da Cozinha em módulos menores (homebrew, mesa e backup).',
+        'Ampliei a suíte de testes unitários com checagem de integridade entre HTML e JavaScript e adicionei testes ponta a ponta no navegador.'
+      ]
+    },
     {
       versao: 'v2.4',
       titulo: 'Janela de novidades, busca na despensa e acertos visuais',

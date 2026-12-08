@@ -1,0 +1,200 @@
+'use strict';
+// Teste ponta a ponta (Playwright) da Cozinha do Cozinheiro.
+// Rode com Playwright instalado: node tests/e2e.js
+const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+
+  const rootDir = path.resolve(__dirname, '..');
+  const fileUrl = 'file:///' + path.join(rootDir, 'index.html').replace(/\\/g, '/');
+  await page.goto(fileUrl);
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  // 1) Cozinha: subir nível para 5, escolher arquétipo Mixologista, buscar criatura SRD e adicionar mutação + tempero
+  await page.fill('#coz-nivel', '5');
+  await page.dispatchEvent('#coz-nivel', 'input');
+  await page.selectOption('#coz-arquetipo', 'mixologista');
+  const cdText = await page.locator('#result').textContent();
+  if (!/CD 13/.test(cdText)) throw new Error('CD esperada 13 no nv. 5 (CON +2): ' + cdText);
+
+  await page.locator('#coz-criatura-combo-wrap input').click();
+  await page.locator('#coz-criatura-combo-wrap input').fill('Dragão Vermelho');
+  await page.locator('#coz-criatura-combo-wrap [role="option"]').first().click();
+
+  await page.locator('#coz-mut-combo-wrap input').click();
+  await page.locator('#coz-mut-combo-wrap [role="option"]').first().click();
+
+  await page.locator('#coz-temp-combo-wrap input').click();
+  await page.locator('#coz-temp-combo-wrap [role="option"]').first().click();
+
+  // Adicionar ao Cardápio da sessão e conferir que aparece
+  await page.click('#add-lista-btn');
+  const cardCount = await page.locator('#lista-items li').count();
+  if (cardCount !== 1) throw new Error('Prato não entrou no Cardápio: ' + cardCount);
+
+  // 2) Salvar no Livro de Receitas e adicionar membro no Grupo
+  await page.locator('#coz-receitas-details > summary').click();
+  await page.fill('#coz-receita-nome', 'Assado de Dragão');
+  await page.click('#coz-receita-save-btn');
+  const recCount = await page.locator('#coz-receitas-count').textContent();
+  if (!recCount.startsWith('1 ')) throw new Error('Receita favorita não salvou: ' + recCount);
+
+  await page.locator('#coz-grupo-details > summary').click();
+  await page.fill('#coz-grupo-nome', 'Jordan');
+  await page.click('#coz-grupo-add-btn');
+  const grpCount = await page.locator('#coz-grupo-count').textContent();
+  if (!grpCount.startsWith('1 ')) throw new Error('Membro do grupo não foi adicionado: ' + grpCount);
+
+  // 3) Aba Temperos e Despensa: Kit nv. 1 de Ramos e Kit nv. 1 de Despensa
+  await page.click('#tab-despensa');
+  await page.click('#coz-ramos-kit-btn');
+  await page.click('#coz-desp-kit-btn');
+  const despCards = await page.locator('#coz-desp-list .coz-sel-card').count();
+  if (despCards < 3) throw new Error('Kit inicial da Despensa não carregou 3 carnes: ' + despCards);
+
+  // 4) Aba Especialidades: Barril Arcano + Avançar dias
+  await page.click('#tab-especialidades');
+  await page.locator('#coz-barril-avancar-bar [data-avancar-dias="1"]').click();
+
+  // 5) Voltar para Cozinha, testar Descanso Longo e janela Novidades
+  await page.click('#tab-cozinha');
+  await page.click('#coz-descanso-longo-btn');
+  await page.click('#novidades-btn');
+  const novOpen = await page.evaluate(() => document.getElementById('novidades-dialog').open);
+  if (!novOpen) throw new Error('Modal de Novidades não abriu');
+  await page.click('#novidades-close');
+
+  // 6) Tema escuro + Mobile 390px sem estouro horizontal
+  await page.click('#theme-btn');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(150);
+  const overflowInfo = await page.evaluate(() => {
+    const ox = document.documentElement.scrollWidth - window.innerWidth;
+    if (ox <= 2) return { ox, culprit: '' };
+    const offenders = [];
+    for (const el of document.querySelectorAll('*')) {
+      const r = el.getBoundingClientRect();
+      if (r.right > window.innerWidth + 1) offenders.push(`${el.tagName}#${el.id}.${el.className}(right=${Math.round(r.right)})`);
+    }
+    return { ox, culprit: offenders.slice(0, 5).join(', ') };
+  });
+  if (overflowInfo.ox > 2) throw new Error('Estouro horizontal em 390px: ' + overflowInfo.ox + 'px -> ' + overflowInfo.culprit);
+
+  // 7) Backup v2 (prévia + Mesclar + Desfazer) e Diagnóstico (Limpar só a sessão + Ponto de Recuperação)
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const bkpJson = JSON.stringify({
+    app: 'cozinheiro',
+    v: 1,
+    backupV: 2,
+    exportadoEm: new Date().toISOString(),
+    receitas: [{ id: 'imp-1', nome: 'Torta de Fênix' }],
+    estoqueRamos: { amarelo: 4 }
+  });
+  await page.locator('#backup-file-input').setInputFiles({
+    name: 'backup-teste.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(bkpJson, 'utf8')
+  });
+  await page.waitForFunction(() => document.getElementById('backup-import-dialog').open);
+  await page.click('#backup-apply-merge');
+  await page.waitForFunction(() => !document.getElementById('backup-import-dialog').open);
+  const recAfterMerge = await page.locator('#coz-receitas-count').textContent();
+  if (!recAfterMerge.startsWith('2 ')) throw new Error('Mesclar backup não somou receita: ' + recAfterMerge);
+  // Testar Desfazer no toast
+  await page.click('#toast-undo');
+  const recAfterUndo = await page.locator('#coz-receitas-count').textContent();
+  if (!recAfterUndo.startsWith('1 ')) throw new Error('Desfazer backup não restaurou receitas: ' + recAfterUndo);
+
+  // Abrir Diagnóstico, limpar só a sessão e restaurar Ponto de Recuperação
+  await page.click('#diag-btn');
+  await page.waitForFunction(() => document.getElementById('diag-dialog').open);
+  await page.click('#diag-clear-sess-btn');
+  const cardAfterClear = await page.locator('#lista-items li').count();
+  if (cardAfterClear !== 0) throw new Error('Limpar só a sessão não limpou Cardápio: ' + cardAfterClear);
+  await page.click('#diag-btn');
+  await page.waitForFunction(() => document.getElementById('diag-dialog').open);
+  await page.click('#diag-restore-snap-btn');
+  const cardAfterSnap = await page.locator('#lista-items li').count();
+  if (cardAfterSnap !== 1) throw new Error('Ponto de Recuperação não restaurou Cardápio: ' + cardAfterSnap);
+
+  // 8) Links blindados (?s= com Voltar à minha conta, ?s= quebrado, e ?l= somando ao Cardápio com Desfazer)
+  const linkPage = await context.newPage();
+  linkPage.on('pageerror', (e) => errors.push('LINK: ' + e.message));
+  await linkPage.goto(fileUrl);
+  // Link ?s= quebrado limpa a URL e mostra aviso
+  await linkPage.goto(fileUrl + '?s=!!!invalido!!!');
+  const brokenToast = await linkPage.locator('#toast-msg').textContent();
+  if (!/inválido|cortado/i.test(brokenToast)) throw new Error('Aviso de link ?s= quebrado não apareceu: ' + brokenToast);
+  // Link ?s= válido oferece "Voltar à minha conta"
+  const b64Share = Buffer.from(JSON.stringify({ app: 'cozinheiro', v: 1, nivel: 12 }), 'utf8')
+    .toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  await linkPage.goto(fileUrl + '?s=' + b64Share);
+  const nivShared = await linkPage.locator('#coz-nivel').inputValue();
+  if (nivShared !== '12') throw new Error('Link ?s= não carregou nível 12: ' + nivShared);
+  const undoBtnTxt = await linkPage.locator('#toast-undo').textContent();
+  if (!/Voltar à minha conta/i.test(undoBtnTxt)) throw new Error('Botão Voltar à minha conta não apareceu: ' + undoBtnTxt);
+  await linkPage.click('#toast-undo');
+  const nivRestored = await linkPage.locator('#coz-nivel').inputValue();
+  if (nivRestored !== '5') throw new Error('Voltar à minha conta não restaurou nível 5: ' + nivRestored);
+  // Link ?l= soma ao Cardápio em vez de apagar o existente, e Desfazer volta
+  const b64List = Buffer.from(JSON.stringify({
+    app: 'cozinheiro', v: 1,
+    itens: [{ n: 'Caldo Compartilhado', cd: 14, v: 5, r: '1 porção', d: '', q: 1, f: false }]
+  }), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  await linkPage.goto(fileUrl + '?l=' + b64List);
+  const listSumCount = await linkPage.locator('#lista-items li').count();
+  if (listSumCount !== 2) throw new Error('Link ?l= não somou ao Cardápio existente (esperado 2): ' + listSumCount);
+  await linkPage.click('#toast-undo');
+  const listUndoCount = await linkPage.locator('#lista-items li').count();
+  if (listUndoCount !== 1) throw new Error('Desfazer em ?l= não restaurou Cardápio anterior: ' + listUndoCount);
+  await linkPage.close();
+
+  // 9) Teste real de Service Worker + manifest via servidor HTTP local
+  const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8' };
+  const server = http.createServer((req, res) => {
+    const clean = (req.url || '/').split('?')[0];
+    const rel = clean === '/' ? 'index.html' : clean.replace(/^\/+/, '');
+    const full = path.join(rootDir, rel);
+    if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+    res.writeHead(200, { 'Content-Type': mime[path.extname(full)] || 'application/octet-stream' });
+    fs.createReadStream(full).pipe(res);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  try {
+    const pwaPage = await context.newPage();
+    pwaPage.on('pageerror', (e) => errors.push('PWA: ' + e.message));
+    await pwaPage.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' });
+    const swReady = await pwaPage.evaluate(async () => {
+      if (!('serviceWorker' in navigator)) return false;
+      const reg = await navigator.serviceWorker.ready;
+      return !!reg.active;
+    });
+    if (!swReady) throw new Error('Service Worker não ficou ativo');
+    await pwaPage.close();
+  } finally {
+    server.close();
+  }
+
+  await browser.close();
+  if (errors.length) {
+    console.error('Erros no console/página:', errors);
+    process.exit(1);
+  }
+  console.log('E2E Cozinheiro OK: 9 fluxos sem erros.');
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

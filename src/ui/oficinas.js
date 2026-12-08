@@ -27,7 +27,7 @@
     if (ofi !== 'cozinha' && ofi !== 'despensa' && ofi !== 'especialidades') ofi = 'cozinha';
     state.oficina = ofi;
     document.documentElement.setAttribute('data-oficina', ofi);
-    try { localStorage.setItem(OFICINA_KEY, ofi); } catch (e) {}
+    safeStorageSet(OFICINA_KEY, ofi);
 
     var meta = OFICINA_META[ofi];
     if (heroTitleEl) heroTitleEl.textContent = meta.title;
@@ -68,7 +68,7 @@
     if (qpNivel && document.activeElement !== qpNivel) qpNivel.value = nv;
     if (qpArqWrap) qpArqWrap.hidden = isProg && (nv < 3 || !!state.iniciado);
     if (qpArq) qpArq.value = state.arquetipo || '';
-    if (qpBp) qpBp.textContent = 'BP +' + bonusProficiencia(nv);
+    if (qpBp) qpBp.textContent = 'BP +' + progressoNivel(nv).bp;
     if (qpHint) {
       qpHint.textContent = isProg
         ? (nv < 3 ? 'Progressão ativa (' + nv + 'º nv. · arquétipo no 3º)' : 'Progressão ativa (' + nv + 'º nv.)')

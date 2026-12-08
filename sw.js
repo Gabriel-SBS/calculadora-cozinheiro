@@ -1,13 +1,30 @@
-const CACHE = 'cozinheiro-v2-4';
+const CACHE = 'cozinheiro-v2-6';
 const PAGINA = './index.html';
+const PRECACHE = [PAGINA, './manifest.webmanifest'];
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE)
-      // Busca direto na rede: evita esperar o cache HTTP que a própria página está usando
-      .then((cache) => fetch(new Request(PAGINA, { cache: 'reload' }))
-        .then((res) => { if (!res.ok) throw new Error('sem página'); return cache.put(PAGINA, res); }))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) =>
+      Promise.all(
+        PRECACHE.map((url) =>
+          fetch(new Request(url, { cache: 'reload' }))
+            .then((res) => {
+              if (!res.ok) throw new Error('falha ao cachear ' + url);
+              return cache.put(url, res);
+            })
+            .catch(() => {
+              // Se apenas o manifest falhar, não impede o cache da página principal
+              if (url === PAGINA) throw new Error('sem página');
+            })
+        )
+      )
+    )
   );
 });
 
@@ -40,14 +57,21 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin) {
     event.respondWith(
       fetch(req).then((res) => {
-        if (res.ok) {
+        // Links ?s= / ?l= / ?p= levam dados no endereço: não viram entrada no cache
+        if (res.ok && !url.search) {
           const copia = res.clone();
           caches.open(CACHE).then((cache) => cache.put(req, copia));
         }
         return res;
       }).catch(() =>
         caches.match(req, { ignoreSearch: true })
-          .then((salvo) => salvo || (req.mode === 'navigate' ? caches.match(PAGINA) : undefined))
+          .then((salvo) => {
+            if (salvo) return salvo;
+            if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+              return caches.match(PAGINA);
+            }
+            return undefined;
+          })
           .then((resp) => resp || Response.error())
       )
     );

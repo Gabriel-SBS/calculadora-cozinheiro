@@ -4,7 +4,7 @@ Fiz esta calculadora para mesas de D&D 5e que usam a classe **O Cozinheiro**, do
 
 **Usar online:** https://gabriel-sbs.github.io/calculadora-cozinheiro/
 
-É um único arquivo `index.html`, sem instalação e sem dependências externas. Dá para abrir direto do computador ou hospedar no GitHub Pages; depois da primeira visita, o `sw.js` guarda a página para abrir mesmo sem internet. Não há rolagem automática de dados na página, porque na mesa presencial ou no Discord fica melhor rolar na vista do Mestre.
+É um único arquivo `index.html`, sem instalação e sem dependências externas. Dá para abrir direto do computador ou hospedar no GitHub Pages; depois da primeira visita, o `sw.js` e o `manifest.webmanifest` guardam a página para abrir mesmo sem internet e avisam quando sair uma atualização nova. Não há rolagem automática de dados na página, porque na mesa presencial ou no Discord fica melhor rolar na vista do Mestre.
 
 ## Como usar
 
@@ -22,9 +22,9 @@ Na aba **Cozinha**:
 4. Em **Temperos Metamágicos** (nv. 2+, até 2 com *Spice Bae* no nv. 9), adicione os temperos do prato e escolha se vai comprar os ramos (com ou sem *Artesão*), usar ramos forrageados ou descontar do seu estoque.
 5. No painel lateral (ou na barra fixa do rodapé no celular), aparecem a **CD de Degustação**, o custo em PO, PP e PC (com mínimo de 1 PC) e o resumo pronto para copiar pro Discord ou WhatsApp.
 
-Os dados ficam salvos no navegador e dá para exportar ou importar um backup `.json` no rodapé, além de abrir a janela **O que tem de novo** no topo ou no rodapé para ver o histórico de versões. No topo do perfil ficam os botões de **Descanso curto** e **Descanso longo**, que recuperam usos de arquétipo, avançam 1 dia no Barril e no Condensado, limpam buffs expirados e lembram da validade de 24h dos petiscos.
+Os dados ficam salvos no navegador e dá para exportar ou importar um backup `.json` v2 no rodapé, com prévia por bloco, opção de **Mesclar** (sem apagar o que você já tem) ou **Substituir**, validação por checksum e um **Ponto de Recuperação** salvo antes de ações destrutivas. O rodapé também traz a janela **Diagnóstico** (uso do navegador por bloco, restaurar ponto de recuperação, verificar e reparar dados ou limpar só a sessão) e **O que tem de novo** com o histórico de versões. No topo do perfil ficam os botões de **Descanso curto** e **Descanso longo**, que recuperam usos de arquétipo, avançam 1 dia no Barril e no Condensado, limpam buffs expirados e lembram da validade de 24h dos petiscos.
 
-Além dos links compartilháveis (`?s=` e `?l=`), a aba Cozinha traz cinco apoios para a mesa: **Economia de Ação em Combate**, **Livro de Receitas** (favoritos com filtro de busca para recarregar sem trabalho), **Efeitos Ativos no Grupo** (quem está sob qual prato agora, com duração e espaço extra de bebida para *Sommelier*), **Referência Rápida da Classe** (dado de vida, proficiências e tabela 1–20) e o **Cardápio da sessão** (pratos prontos na mochila, limite de refeições ativas igual ao BP, entrega direta pro grupo, fracionamento em petiscos e desconto de porção e ramos). Links da Calculadora do Forjador são ignorados com um aviso para não misturar estados.
+Além dos links compartilháveis blindados (`?s=` com *Voltar à minha conta* e `?l=` somando ao Cardápio com *Desfazer*), a aba Cozinha traz cinco apoios para a mesa: **Economia de Ação em Combate**, **Livro de Receitas** (favoritos com filtro de busca para recarregar sem trabalho), **Efeitos Ativos no Grupo** (quem está sob qual prato agora, com duração e espaço extra de bebida para *Sommelier*), **Referência Rápida da Classe** (dado de vida, proficiências e tabela 1–20) e o **Cardápio da sessão** (pratos prontos na mochila, limite de refeições ativas igual ao BP, entrega direta pro grupo, fracionamento em petiscos e desconto de porção e ramos). Links da Calculadora do Forjador ou endereços cortados são ignorados com um aviso para não misturar estados.
 
 ## Especialidades e talentos de arquétipo
 
@@ -49,6 +49,7 @@ O `build.py` junta os módulos de `src/` no `index.html` único, seguindo a sepa
 ```bash
 python build.py
 node --test tests/cozinheiro.test.js
+node tests/e2e.js
 ```
 
 ## Limites

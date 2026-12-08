@@ -13,7 +13,7 @@
       try { return localStorage.getItem(KEY_VISTO) || ''; } catch (e) { return ''; }
     }
     function marcarVisto() {
-      try { localStorage.setItem(KEY_VISTO, NOVIDADES_VERSAO); } catch (e) {}
+      safeStorageSet(KEY_VISTO, NOVIDADES_VERSAO);
       if (btnTop) btnTop.classList.remove('has-unread');
     }
 
