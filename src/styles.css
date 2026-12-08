@@ -2712,3 +2712,202 @@
     flex: 1;
     min-width: 0;
   }
+
+  /* Menu customizado (menu-sel.js) e botões segmentados PO/PP/PC */
+  .msel {
+    position: relative;
+    width: 100%;
+  }
+  .msel-nativo {
+    position: absolute !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  .msel-btn {
+    width: 100%;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-md);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--t-fast), background-color var(--t-fast);
+  }
+  .msel-btn:hover { border-color: var(--border-strong); }
+  .msel.is-aberto .msel-btn { border-color: var(--accent); }
+  .msel-txt {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .msel-seta {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--text-dim);
+    transition: transform var(--t-fast);
+  }
+  .msel.is-aberto .msel-seta { transform: rotate(180deg); }
+  .msel-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 60;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 4px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg, 0 12px 28px rgba(0, 0, 0, .28));
+  }
+  .msel-menu.para-cima {
+    top: auto;
+    bottom: calc(100% + 4px);
+  }
+  .msel-op {
+    width: 100%;
+    display: block;
+    padding: 7px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .msel-op:hover, .msel-op:focus-visible {
+    background: var(--surface-2);
+    outline: none;
+  }
+  .msel-op.is-atual {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .msel-seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    gap: 2px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+  .msel-seg-btn {
+    min-width: 34px;
+    min-height: 32px;
+    padding: 4px 7px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--t-fast), color var(--t-fast);
+  }
+  .msel-seg-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* Modal Ficha e Paleta Ctrl+K */
+  .ficha-dialog { max-width: min(720px, calc(100vw - 24px)); }
+  .ficha-body { gap: 10px; }
+  .paleta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .paleta-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .paleta-item:hover, .paleta-item.is-sel {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+  }
+  .paleta-item kbd {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-dim);
+  }
+
+  /* Toast por cima de <dialog> abertos via Popover API */
+  .toast[popover] {
+    inset: auto;
+    margin: 0;
+    left: 50%;
+    bottom: 24px;
+    border-color: var(--border-strong);
+  }
+
+  /* Abas sticky apenas acima de 640px */
+  @media (min-width: 641px) {
+    .oficina-nav {
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+    }
+  }
+
+  /* Alvos de toque confortáveis no celular (44px) */
+  @media (max-width: 640px), (pointer: coarse) {
+    .li-qty-btn, .msel-seg-btn {
+      min-width: 40px;
+      min-height: 40px;
+    }
+    .btn-chip { min-height: 38px; padding: 6px 12px; }
+  }
+
+  /* Acessibilidade: foco visível e movimento reduzido */
+  :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }

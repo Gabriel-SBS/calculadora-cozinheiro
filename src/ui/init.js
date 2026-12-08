@@ -136,6 +136,13 @@
     });
   });
 
+  if (typeof vestirSelect === 'function') {
+    ['coz-arquetipo', 'coz-criatura-tam', 'coz-desp-tam', 'coz-desp-tipo', 'coz-condensado-select', 'coz-cart-saque-n'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) vestirSelect(el);
+    });
+  }
+
   // Atalho '/' foca a busca principal da aba ativa
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;

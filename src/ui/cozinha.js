@@ -93,7 +93,10 @@
   function hideToast() {
     clearTimeout(toastTimer);
     toastEl.classList.remove('show');
-    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 220);
+    toastTimer = setTimeout(function () {
+      try { if (toastEl.hidePopover) toastEl.hidePopover(); } catch (e) {}
+      toastEl.hidden = true;
+    }, 220);
     toastFn = null;
   }
 
@@ -104,6 +107,7 @@
     toastAction.hidden = !actionFn;
     toastAction.textContent = actionLabel || '';
     toastEl.hidden = false;
+    try { if (toastEl.showPopover) toastEl.showPopover(); } catch (e) {}
     void toastEl.offsetWidth;
     toastEl.classList.add('show');
     toastTimer = setTimeout(hideToast, ms || (actionFn ? 7000 : 3000));

@@ -25,7 +25,7 @@ const path = require('path');
   // 1) Cozinha: subir nível para 5, escolher arquétipo Mixologista, buscar criatura SRD e adicionar mutação + tempero
   await page.fill('#coz-nivel', '5');
   await page.dispatchEvent('#coz-nivel', 'input');
-  await page.selectOption('#coz-arquetipo', 'mixologista');
+  await page.selectOption('#coz-arquetipo', 'mixologista', { force: true });
   const cdText = await page.locator('#result').textContent();
   if (!/CD 13/.test(cdText)) throw new Error('CD esperada 13 no nv. 5 (CON +2): ' + cdText);
 
@@ -44,18 +44,22 @@ const path = require('path');
   const cardCount = await page.locator('#lista-items li').count();
   if (cardCount !== 1) throw new Error('Prato não entrou no Cardápio: ' + cardCount);
 
-  // 2) Salvar no Livro de Receitas e adicionar membro no Grupo
+  // 2) Salvar no Livro de Receitas e adicionar membro no Grupo (dentro da Ficha Alt+F)
   await page.locator('#coz-receitas-details > summary').click();
   await page.fill('#coz-receita-nome', 'Assado de Dragão');
   await page.click('#coz-receita-save-btn');
   const recCount = await page.locator('#coz-receitas-count').textContent();
   if (!recCount.startsWith('1 ')) throw new Error('Receita favorita não salvou: ' + recCount);
 
+  await page.click('#ficha-btn');
+  await page.waitForFunction(() => document.getElementById('ficha-dialog').open);
   await page.locator('#coz-grupo-details > summary').click();
   await page.fill('#coz-grupo-nome', 'Jordan');
   await page.click('#coz-grupo-add-btn');
   const grpCount = await page.locator('#coz-grupo-count').textContent();
   if (!grpCount.startsWith('1 ')) throw new Error('Membro do grupo não foi adicionado: ' + grpCount);
+  await page.click('#ficha-close');
+  await page.waitForFunction(() => !document.getElementById('ficha-dialog').open);
 
   // 3) Aba Temperos e Despensa: Kit nv. 1 de Ramos e Kit nv. 1 de Despensa
   await page.click('#tab-despensa');
@@ -92,9 +96,10 @@ const path = require('path');
   });
   if (overflowInfo.ox > 2) throw new Error('Estouro horizontal em 390px: ' + overflowInfo.ox + 'px -> ' + overflowInfo.culprit);
 
-  // 7) Carteira, Caderno, + Cardápio em Receitas, Filtros de Ramos e Conclusão integrada (v2.7)
+  // 7) Ficha (Carteira + Caderno), Paleta Ctrl+K, Atalhos ?, + Cardápio em Receitas e Filtros de Ramos (v2.7 + v2.8)
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.locator('#coz-carteira-details > summary').click();
+  await page.click('#ficha-btn');
+  await page.waitForFunction(() => document.getElementById('ficha-dialog').open);
   await page.locator('#coz-cart-quick-bar [data-cart-delta="50"]').click();
   await page.locator('#coz-cart-quick-bar [data-cart-delta="50"]').click();
   const saldoTxt = await page.locator('#coz-carteira-saldo').textContent();
@@ -105,6 +110,23 @@ const path = require('path');
   await page.click('#coz-caderno-ck-add');
   const ckCount = await page.locator('#coz-caderno-ck-list .cad-ck-item').count();
   if (ckCount !== 1) throw new Error('Item do Caderno não foi adicionado: ' + ckCount);
+  await page.click('#ficha-close');
+  await page.waitForFunction(() => !document.getElementById('ficha-dialog').open);
+
+  // Testar Paleta Ctrl+K e Atalhos ?
+  await page.keyboard.press('Control+k');
+  await page.waitForFunction(() => document.getElementById('paleta-dialog').open);
+  await page.fill('#paleta-input', 'atalhos');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.getElementById('atalhos-dialog').open);
+  await page.click('#atalhos-close');
+  await page.waitForFunction(() => !document.getElementById('atalhos-dialog').open);
+
+  // Verificar botões PO/PP/PC segmentados no Barril (Especialidades)
+  await page.keyboard.press('3');
+  const segMoedaCount = await page.locator('#coz-barril-list .msel-seg-btn').count();
+  if (segMoedaCount < 3) throw new Error('Botões PO/PP/PC não renderizaram no Barril: ' + segMoedaCount);
+  await page.keyboard.press('1');
 
   // Testar + Cardápio direto no Livro de Receitas
   await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();

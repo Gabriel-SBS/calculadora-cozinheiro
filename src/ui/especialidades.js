@@ -221,6 +221,7 @@
         var selPreco = moedaSelectHtml('Moeda do preço');
         wPreco.appendChild(inPreco);
         wPreco.appendChild(selPreco);
+        if (typeof vestirSegmentado === 'function') vestirSegmentado(selPreco, { classe: 'msel-moeda' });
         fPreco.appendChild(lPreco);
         fPreco.appendChild(wPreco);
         var cmPreco = campoMoeda(inPreco, selPreco);
@@ -239,6 +240,7 @@
         var selDia = moedaSelectHtml('Moeda da cota diária');
         wDia.appendChild(inDia);
         wDia.appendChild(selDia);
+        if (typeof vestirSegmentado === 'function') vestirSegmentado(selDia, { classe: 'msel-moeda' });
         fDia.appendChild(lDia);
         fDia.appendChild(wDia);
         var cmDia = campoMoeda(inDia, selDia);

@@ -2739,6 +2739,205 @@
     min-width: 0;
   }
 
+  /* Menu customizado (menu-sel.js) e botões segmentados PO/PP/PC */
+  .msel {
+    position: relative;
+    width: 100%;
+  }
+  .msel-nativo {
+    position: absolute !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  .msel-btn {
+    width: 100%;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-md);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--t-fast), background-color var(--t-fast);
+  }
+  .msel-btn:hover { border-color: var(--border-strong); }
+  .msel.is-aberto .msel-btn { border-color: var(--accent); }
+  .msel-txt {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .msel-seta {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--text-dim);
+    transition: transform var(--t-fast);
+  }
+  .msel.is-aberto .msel-seta { transform: rotate(180deg); }
+  .msel-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 60;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 4px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg, 0 12px 28px rgba(0, 0, 0, .28));
+  }
+  .msel-menu.para-cima {
+    top: auto;
+    bottom: calc(100% + 4px);
+  }
+  .msel-op {
+    width: 100%;
+    display: block;
+    padding: 7px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .msel-op:hover, .msel-op:focus-visible {
+    background: var(--surface-2);
+    outline: none;
+  }
+  .msel-op.is-atual {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .msel-seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    gap: 2px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+  .msel-seg-btn {
+    min-width: 34px;
+    min-height: 32px;
+    padding: 4px 7px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--t-fast), color var(--t-fast);
+  }
+  .msel-seg-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* Modal Ficha e Paleta Ctrl+K */
+  .ficha-dialog { max-width: min(720px, calc(100vw - 24px)); }
+  .ficha-body { gap: 10px; }
+  .paleta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .paleta-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .paleta-item:hover, .paleta-item.is-sel {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+  }
+  .paleta-item kbd {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-dim);
+  }
+
+  /* Toast por cima de <dialog> abertos via Popover API */
+  .toast[popover] {
+    inset: auto;
+    margin: 0;
+    left: 50%;
+    bottom: 24px;
+    border-color: var(--border-strong);
+  }
+
+  /* Abas sticky apenas acima de 640px */
+  @media (min-width: 641px) {
+    .oficina-nav {
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+    }
+  }
+
+  /* Alvos de toque confortáveis no celular (44px) */
+  @media (max-width: 640px), (pointer: coarse) {
+    .li-qty-btn, .msel-seg-btn {
+      min-width: 40px;
+      min-height: 40px;
+    }
+    .btn-chip { min-height: 38px; padding: 6px 12px; }
+  }
+
+  /* Acessibilidade: foco visível e movimento reduzido */
+  :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -2768,9 +2967,10 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.7</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.8</span>
         </button>
-        <button type="button" class="nov-btn" id="resumo-mestre-btn" title="Copiar resumo completo do Cozinheiro para o Discord/Mestre">Resumo p/ Mestre</button>
+        <button type="button" class="nov-btn" id="ficha-btn" title="Ficha do Cozinheiro (Alt+F): Carteira, Grupo, Caderno, Economia e Tabela 1–20">Ficha</button>
+        <button type="button" class="nov-btn" id="resumo-mestre-btn" title="Copiar resumo completo do Cozinheiro para o Discord/Mestre (Alt+R)">Resumo p/ Mestre</button>
       </div>
       <p class="sub" id="hero-sub">Refeições Mágicas, Petiscos, Mutações e Temperos Metamágicos do Guia de Xyleff Sualky (p. 28–42).</p>
     </div>
@@ -3216,11 +3416,6 @@
       </div>
     </section>
 
-    <details class="mods" id="coz-economia-details">
-      <summary class="mods-summary">Economia de Ação em Combate <span class="mods-total" id="coz-economia-badge">Ação · Bônus · Livre</span></summary>
-      <div class="mods-body" id="coz-economia-body"></div>
-    </details>
-
     <details class="mods" id="coz-receitas-details">
       <summary class="mods-summary">Livro de Receitas (Favoritos) <span class="mods-total" id="coz-receitas-count">0 salvas</span></summary>
       <div class="mods-body">
@@ -3231,102 +3426,6 @@
         </div>
         <input id="coz-receitas-busca" type="search" class="coz-fav-search" placeholder="Filtrar receitas por nome ou detalhe..." aria-label="Filtrar livro de receitas" hidden />
         <div class="coz-sel-list" id="coz-receitas-list"></div>
-      </div>
-    </details>
-
-    <details class="mods" id="coz-grupo-details">
-      <summary class="mods-summary">Efeitos Ativos no Grupo <span class="mods-total" id="coz-grupo-count">0 aliados</span></summary>
-      <div class="mods-body">
-        <p class="magicos-note" id="coz-grupo-note">Quem está sob efeito de qual prato agora — a 2ª refeição substitui a 1ª (p. 31).</p>
-        <div class="coz-inline-form">
-          <input id="coz-grupo-nome" type="text" placeholder="Nome do aliado (ex.: Guerreiro, Mago)" autocomplete="off" />
-          <button type="button" class="btn-ghost" id="coz-grupo-add-btn">Adicionar aliado</button>
-          <button type="button" class="btn-reset" id="coz-grupo-clear-all" hidden>limpar todos</button>
-        </div>
-        <div class="coz-sel-list" id="coz-grupo-list"></div>
-      </div>
-    </details>
-
-    <details class="mods" id="coz-carteira-details">
-      <summary class="mods-summary">Carteira (PO, PP e PC) <span class="mods-total" id="coz-carteira-saldo">0 PO</span></summary>
-      <div class="mods-body">
-        <div class="cart-coins-grid">
-          <div class="field-group">
-            <label for="coz-cart-po">PO (Ouro)</label>
-            <input id="coz-cart-po" type="number" min="0" step="1" value="0" />
-          </div>
-          <div class="field-group">
-            <label for="coz-cart-pp">PP (Prata)</label>
-            <input id="coz-cart-pp" type="number" min="0" step="1" value="0" />
-          </div>
-          <div class="field-group">
-            <label for="coz-cart-pc">PC (Cobre)</label>
-            <input id="coz-cart-pc" type="number" min="0" step="1" value="0" />
-          </div>
-        </div>
-        <div class="coz-downtime-bar" id="coz-cart-quick-bar">
-          <span class="coz-downtime-lbl">Ajuste rápido:</span>
-          <button type="button" class="btn-chip" data-cart-delta="10">+10 PO</button>
-          <button type="button" class="btn-chip" data-cart-delta="25">+25 PO</button>
-          <button type="button" class="btn-chip" data-cart-delta="50">+50 PO</button>
-          <button type="button" class="btn-chip" data-cart-delta="-5">−5 PO</button>
-          <button type="button" class="btn-chip" data-cart-delta="-10">−10 PO</button>
-          <button type="button" class="btn-ghost li-open-btn" id="coz-cart-troco-btn">Converter troco</button>
-        </div>
-        <div class="coz-inline-form">
-          <input id="coz-cart-delta-val" type="number" min="0" step="0.01" placeholder="Valor em PO" style="max-width:120px" aria-label="Valor em PO para somar ou gastar" />
-          <input id="coz-cart-delta-motivo" type="text" placeholder="Motivo (ex.: Saque, Ramos, Taverna)" autocomplete="off" />
-          <button type="button" class="btn-ghost" id="coz-cart-delta-add">+ Ganho</button>
-          <button type="button" class="btn-ghost" id="coz-cart-delta-sub">− Gasto</button>
-        </div>
-        <div class="coz-inline-form cart-saque-row">
-          <input id="coz-cart-saque-val" type="number" min="0" step="0.01" placeholder="Saque total (PO)" style="max-width:140px" aria-label="Saque total em PO" />
-          <select id="coz-cart-saque-n" aria-label="Dividir saque por quantas pessoas" style="max-width:110px">
-            <option value="2">÷ 2</option>
-            <option value="3">÷ 3</option>
-            <option value="4" selected>÷ 4</option>
-            <option value="5">÷ 5</option>
-            <option value="6">÷ 6</option>
-          </select>
-          <button type="button" class="btn-ghost" id="coz-cart-saque-btn">Dividir e somar minha parte</button>
-        </div>
-        <p class="mao-obra-note" id="coz-cart-saque-out" hidden></p>
-        <div class="coz-downtime-bar" id="coz-cart-hist-filtros">
-          <span class="coz-downtime-lbl">Histórico:</span>
-          <button type="button" class="btn-chip active" data-cart-filtro="todos">Todos</button>
-          <button type="button" class="btn-chip" data-cart-filtro="ganho">Ganhos</button>
-          <button type="button" class="btn-chip" data-cart-filtro="gasto">Gastos</button>
-        </div>
-        <div class="cart-hist-list" id="coz-cart-hist-list"></div>
-      </div>
-    </details>
-
-    <details class="mods" id="coz-caderno-details">
-      <summary class="mods-summary">Caderno da Cozinha e Campanha <span class="mods-total" id="coz-caderno-count">0 itens</span></summary>
-      <div class="mods-body">
-        <div class="field-group">
-          <label for="coz-caderno-notas">Anotações livres</label>
-          <textarea id="coz-caderno-notas" rows="3" placeholder="Monstros que quer caçar, encomendas do grupo, ingredientes raros..."></textarea>
-        </div>
-        <div class="coz-inline-form">
-          <input id="coz-caderno-ck-input" type="text" placeholder="Novo item no checklist..." autocomplete="off" />
-          <button type="button" class="btn-ghost" id="coz-caderno-ck-add">Adicionar</button>
-        </div>
-        <ul class="cad-ck-list" id="coz-caderno-ck-list"></ul>
-      </div>
-    </details>
-
-    <details class="mods" id="coz-ref-classe-details">
-      <summary class="mods-summary">Referência Rápida da Classe (p. 29) <span class="mods-total">1d8 · CON / INT</span></summary>
-      <div class="mods-body">
-        <p class="coz-sel-desc"><strong>Dado de Vida:</strong> 1d8 por nível (8 + CON no 1º; 1d8 ou 5 + CON nos seguintes).</p>
-        <p class="coz-sel-desc"><strong>Proficiências:</strong> Armaduras leves · Armas simples · Utensílios de Cozinha, Kit de Envenenamento e Kit de Herbalismo · <strong>TR:</strong> Constituição e Inteligência · <strong>Perícias (2):</strong> Acrobacia, História, Arcanismo, Intuição, Medicina, Natureza, Percepção ou Sobrevivência.</p>
-        <div class="coz-ref-table-wrap">
-          <table class="coz-ref-table" id="coz-ref-table">
-            <thead><tr><th>Nv.</th><th>BP</th><th>Petiscos</th><th>Recursos</th></tr></thead>
-            <tbody id="coz-ref-tbody"></tbody>
-          </table>
-        </div>
       </div>
     </details>
 
@@ -3685,6 +3784,7 @@
     </div>
     <div class="foot-actions">
       <button type="button" class="btn-reset" id="novidades-foot-btn">o que tem de novo</button>
+      <button type="button" class="btn-reset" id="atalhos-foot-btn">atalhos (?)</button>
       <button type="button" class="btn-reset" id="export-md-btn">ficha (.md)</button>
       <button type="button" class="btn-reset" id="backup-export-btn">exportar backup (.json)</button>
       <button type="button" class="btn-reset" id="backup-import-btn">importar backup</button>
@@ -3703,7 +3803,7 @@
   <span class="cb-value" id="cb-value">CD 12</span>
 </button>
 <p class="sr-only" id="live-result" aria-live="polite"></p>
-<div class="toast" id="toast" role="status" hidden>
+<div class="toast" id="toast" role="status" popover="manual" hidden>
   <span id="toast-msg"></span>
   <button type="button" class="toast-btn" id="toast-undo" hidden></button>
 </div>
@@ -3768,6 +3868,166 @@
       <div class="bkp-foot">
         <button type="button" class="btn-ghost" id="diag-repair-btn">Verificar e reparar</button>
         <button type="button" class="btn-ghost" id="diag-clear-sess-btn">Limpar só a sessão</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog ficha-dialog" id="ficha-dialog" aria-labelledby="ficha-title">
+  <div class="nov-card ficha-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="ficha-title">Ficha do Cozinheiro</h2>
+        <p class="nov-sub">Carteira, Efeitos no Grupo, Caderno, Economia de Ação e Tabela 1–20 (Alt+F)</p>
+      </div>
+      <button type="button" class="nov-close" id="ficha-close" aria-label="Fechar ficha" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body ficha-body">
+      <details class="mods" id="coz-carteira-details" open>
+        <summary class="mods-summary">Carteira (PO, PP e PC) <span class="mods-total" id="coz-carteira-saldo">0 PO</span></summary>
+        <div class="mods-body">
+          <div class="cart-coins-grid">
+            <div class="field-group">
+              <label for="coz-cart-po">PO (Ouro)</label>
+              <input id="coz-cart-po" type="number" min="0" step="1" value="0" />
+            </div>
+            <div class="field-group">
+              <label for="coz-cart-pp">PP (Prata)</label>
+              <input id="coz-cart-pp" type="number" min="0" step="1" value="0" />
+            </div>
+            <div class="field-group">
+              <label for="coz-cart-pc">PC (Cobre)</label>
+              <input id="coz-cart-pc" type="number" min="0" step="1" value="0" />
+            </div>
+          </div>
+          <div class="coz-downtime-bar" id="coz-cart-quick-bar">
+            <span class="coz-downtime-lbl">Ajuste rápido:</span>
+            <button type="button" class="btn-chip" data-cart-delta="10">+10 PO</button>
+            <button type="button" class="btn-chip" data-cart-delta="25">+25 PO</button>
+            <button type="button" class="btn-chip" data-cart-delta="50">+50 PO</button>
+            <button type="button" class="btn-chip" data-cart-delta="-5">−5 PO</button>
+            <button type="button" class="btn-chip" data-cart-delta="-10">−10 PO</button>
+            <button type="button" class="btn-ghost li-open-btn" id="coz-cart-troco-btn">Converter troco</button>
+          </div>
+          <div class="coz-inline-form">
+            <input id="coz-cart-delta-val" type="number" min="0" step="0.01" placeholder="Valor em PO" style="max-width:120px" aria-label="Valor em PO para somar ou gastar" />
+            <input id="coz-cart-delta-motivo" type="text" placeholder="Motivo (ex.: Saque, Ramos, Taverna)" autocomplete="off" />
+            <button type="button" class="btn-ghost" id="coz-cart-delta-add">+ Ganho</button>
+            <button type="button" class="btn-ghost" id="coz-cart-delta-sub">− Gasto</button>
+          </div>
+          <div class="coz-inline-form cart-saque-row">
+            <input id="coz-cart-saque-val" type="number" min="0" step="0.01" placeholder="Saque total (PO)" style="max-width:140px" aria-label="Saque total em PO" />
+            <select id="coz-cart-saque-n" aria-label="Dividir saque por quantas pessoas" style="max-width:110px">
+              <option value="2">÷ 2</option>
+              <option value="3">÷ 3</option>
+              <option value="4" selected>÷ 4</option>
+              <option value="5">÷ 5</option>
+              <option value="6">÷ 6</option>
+            </select>
+            <button type="button" class="btn-ghost" id="coz-cart-saque-btn">Dividir e somar minha parte</button>
+          </div>
+          <p class="mao-obra-note" id="coz-cart-saque-out" hidden></p>
+          <div class="coz-downtime-bar" id="coz-cart-hist-filtros">
+            <span class="coz-downtime-lbl">Histórico:</span>
+            <button type="button" class="btn-chip active" data-cart-filtro="todos">Todos</button>
+            <button type="button" class="btn-chip" data-cart-filtro="ganho">Ganhos</button>
+            <button type="button" class="btn-chip" data-cart-filtro="gasto">Gastos</button>
+          </div>
+          <div class="cart-hist-list" id="coz-cart-hist-list"></div>
+        </div>
+      </details>
+
+      <details class="mods" id="coz-grupo-details">
+        <summary class="mods-summary">Efeitos Ativos no Grupo <span class="mods-total" id="coz-grupo-count">0 aliados</span></summary>
+        <div class="mods-body">
+          <p class="magicos-note" id="coz-grupo-note">Quem está sob efeito de qual prato agora — a 2ª refeição substitui a 1ª (p. 31).</p>
+          <div class="coz-inline-form">
+            <input id="coz-grupo-nome" type="text" placeholder="Nome do aliado (ex.: Guerreiro, Mago)" autocomplete="off" />
+            <button type="button" class="btn-ghost" id="coz-grupo-add-btn">Adicionar aliado</button>
+            <button type="button" class="btn-reset" id="coz-grupo-clear-all" hidden>limpar todos</button>
+          </div>
+          <div class="coz-sel-list" id="coz-grupo-list"></div>
+        </div>
+      </details>
+
+      <details class="mods" id="coz-caderno-details">
+        <summary class="mods-summary">Caderno da Cozinha e Campanha <span class="mods-total" id="coz-caderno-count">0 itens</span></summary>
+        <div class="mods-body">
+          <div class="field-group">
+            <label for="coz-caderno-notas">Anotações livres</label>
+            <textarea id="coz-caderno-notas" rows="3" placeholder="Monstros que quer caçar, encomendas do grupo, ingredientes raros..."></textarea>
+          </div>
+          <div class="coz-inline-form">
+            <input id="coz-caderno-ck-input" type="text" placeholder="Novo item no checklist..." autocomplete="off" />
+            <button type="button" class="btn-ghost" id="coz-caderno-ck-add">Adicionar</button>
+          </div>
+          <ul class="cad-ck-list" id="coz-caderno-ck-list"></ul>
+        </div>
+      </details>
+
+      <details class="mods" id="coz-economia-details">
+        <summary class="mods-summary">Economia de Ação em Combate <span class="mods-total" id="coz-economia-badge">Ação · Bônus · Livre</span></summary>
+        <div class="mods-body" id="coz-economia-body"></div>
+      </details>
+
+      <details class="mods" id="coz-ref-classe-details">
+        <summary class="mods-summary">Referência Rápida da Classe (p. 29) <span class="mods-total">1d8 · CON / INT</span></summary>
+        <div class="mods-body">
+          <p class="coz-sel-desc"><strong>Dado de Vida:</strong> 1d8 por nível (8 + CON no 1º; 1d8 ou 5 + CON nos seguintes).</p>
+          <p class="coz-sel-desc"><strong>Proficiências:</strong> Armaduras leves · Armas simples · Utensílios de Cozinha, Kit de Envenenamento e Kit de Herbalismo · <strong>TR:</strong> Constituição e Inteligência · <strong>Perícias (2):</strong> Acrobacia, História, Arcanismo, Intuição, Medicina, Natureza, Percepção ou Sobrevivência.</p>
+          <div class="coz-ref-table-wrap">
+            <table class="coz-ref-table" id="coz-ref-table">
+              <thead><tr><th>Nv.</th><th>BP</th><th>Petiscos</th><th>Recursos</th></tr></thead>
+              <tbody id="coz-ref-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="paleta-dialog" aria-labelledby="paleta-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="paleta-title">Paleta de comandos</h2>
+        <p class="nov-sub">Digite para filtrar ou use ↑ ↓ e Enter (Ctrl+K)</p>
+      </div>
+      <button type="button" class="nov-close" id="paleta-close" aria-label="Fechar paleta" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <input id="paleta-input" type="search" placeholder="Ex.: carteira, descanso, resumo, barril, backup..." autocomplete="off" aria-label="Filtrar comandos" />
+      <div class="paleta-list" id="paleta-list" role="listbox" aria-label="Ações disponíveis"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog" id="atalhos-dialog" aria-labelledby="atalhos-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="atalhos-title">Atalhos de teclado</h2>
+        <p class="nov-sub">Navegação rápida durante a sessão</p>
+      </div>
+      <button type="button" class="nov-close" id="atalhos-close" aria-label="Fechar atalhos" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="diag-box">
+        <div class="diag-row"><span>Alternar abas (Cozinha / Temperos / Especialidades)</span><strong>1 · 2 · 3</strong></div>
+        <div class="diag-row"><span>Focar busca principal da aba ativa</span><strong>/</strong></div>
+        <div class="diag-row"><span>Abrir Ficha do Cozinheiro</span><strong>Alt + F</strong></div>
+        <div class="diag-row"><span>Abrir Carteira na Ficha</span><strong>Alt + C</strong></div>
+        <div class="diag-row"><span>Copiar Resumo p/ Mestre (Discord)</span><strong>Alt + R</strong></div>
+        <div class="diag-row"><span>Abrir Paleta de comandos</span><strong>Ctrl + K</strong></div>
+        <div class="diag-row"><span>Abrir esta janela de atalhos</span><strong>?</strong></div>
+        <div class="diag-row"><span>Fechar janela ou menu aberto</span><strong>Esc</strong></div>
       </div>
     </div>
   </div>
@@ -4302,9 +4562,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v2.7';
+  var NOVIDADES_VERSAO = 'v2.8';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.8',
+      titulo: 'Ficha do Cozinheiro (Alt+F), Paleta Ctrl+K, menus e celular',
+      novo: [
+        'Janela Ficha do Cozinheiro no topo (atalho Alt+F, ou Alt+C direto na Carteira) reunindo Carteira, Efeitos no Grupo, Caderno, Economia de Ação e Tabela 1–20 — deixando a aba Cozinha mais limpa para montar pratos.',
+        'Paleta de comandos (Ctrl+K) para navegar entre abas, abrir blocos da Ficha, copiar Resumo p/ Mestre ou rodar descansos sem tirar a mão do teclado.',
+        'Atalhos de teclado (1, 2, 3, /, Alt+F, Alt+C, Alt+R, Ctrl+K) e janela de consulta no rodapé ou teclando ?.'
+      ],
+      alterado: [
+        'Listas de seleção do dia a dia agora usam o menu customizado no tema do site, e o Barril Arcano troca o seletor de moeda por botões PO / PP / PC.',
+        'Ajustes de celular e acessibilidade: abas fixas só acima de 640 px, botões de quantidade maiores no toque, foco visível padronizado, respeito a movimento reduzido e avisos com Desfazer flutuando acima de janelas abertas.'
+      ]
+    },
     {
       versao: 'v2.7',
       titulo: 'Carteira, Caderno da Cozinha e Mesa rápida',
@@ -6706,7 +6979,10 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
   function hideToast() {
     clearTimeout(toastTimer);
     toastEl.classList.remove('show');
-    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 220);
+    toastTimer = setTimeout(function () {
+      try { if (toastEl.hidePopover) toastEl.hidePopover(); } catch (e) {}
+      toastEl.hidden = true;
+    }, 220);
     toastFn = null;
   }
 
@@ -6717,6 +6993,7 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     toastAction.hidden = !actionFn;
     toastAction.textContent = actionLabel || '';
     toastEl.hidden = false;
+    try { if (toastEl.showPopover) toastEl.showPopover(); } catch (e) {}
     void toastEl.offsetWidth;
     toastEl.classList.add('show');
     toastTimer = setTimeout(hideToast, ms || (actionFn ? 7000 : 3000));
@@ -10029,6 +10306,7 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
         var selPreco = moedaSelectHtml('Moeda do preço');
         wPreco.appendChild(inPreco);
         wPreco.appendChild(selPreco);
+        if (typeof vestirSegmentado === 'function') vestirSegmentado(selPreco, { classe: 'msel-moeda' });
         fPreco.appendChild(lPreco);
         fPreco.appendChild(wPreco);
         var cmPreco = campoMoeda(inPreco, selPreco);
@@ -10047,6 +10325,7 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
         var selDia = moedaSelectHtml('Moeda da cota diária');
         wDia.appendChild(inDia);
         wDia.appendChild(selDia);
+        if (typeof vestirSegmentado === 'function') vestirSegmentado(selDia, { classe: 'msel-moeda' });
         fDia.appendChild(lDia);
         fDia.appendChild(wDia);
         var cmDia = campoMoeda(inDia, selDia);
@@ -12034,6 +12313,227 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
       });
     });
   }
+  // Ficha do Cozinheiro (Alt+F), Paleta de comandos (Ctrl+K) e Atalhos de teclado (?)
+  var fichaBtn = document.getElementById('ficha-btn');
+  var fichaDlg = document.getElementById('ficha-dialog');
+  var fichaClose = document.getElementById('ficha-close');
+  var paletaDlg = document.getElementById('paleta-dialog');
+  var paletaClose = document.getElementById('paleta-close');
+  var paletaInput = document.getElementById('paleta-input');
+  var paletaList = document.getElementById('paleta-list');
+  var atalhosFootBtn = document.getElementById('atalhos-foot-btn');
+  var atalhosDlg = document.getElementById('atalhos-dialog');
+  var atalhosClose = document.getElementById('atalhos-close');
+
+  var ultimoFocoFicha = null;
+  var ultimoFocoPaleta = null;
+  var ultimoFocoAtalhos = null;
+
+  function abrirFicha(secaoId) {
+    if (!fichaDlg) return;
+    if (!fichaDlg.open) {
+      ultimoFocoFicha = document.activeElement;
+      if (typeof renderCarteira === 'function') renderCarteira();
+      if (typeof renderGrupo === 'function') renderGrupo();
+      if (typeof renderCaderno === 'function') renderCaderno();
+      if (typeof renderEconomiaAcao === 'function') renderEconomiaAcao();
+      if (typeof renderRefTabela === 'function') renderRefTabela();
+      fichaDlg.showModal();
+    }
+    if (secaoId) {
+      var det = document.getElementById(secaoId);
+      if (det) {
+        det.open = true;
+        det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        var firstIn = det.querySelector('input, textarea, button');
+        if (firstIn && secaoId === 'coz-carteira-details') {
+          setTimeout(function () { firstIn.focus(); }, 30);
+        }
+      }
+    }
+  }
+  function fecharFicha() {
+    if (fichaDlg && fichaDlg.open) fichaDlg.close();
+  }
+  if (fichaBtn && fichaDlg) {
+    fichaBtn.addEventListener('click', function () { abrirFicha(); });
+    fichaDlg.addEventListener('close', function () {
+      if (ultimoFocoFicha && typeof ultimoFocoFicha.focus === 'function') ultimoFocoFicha.focus();
+    });
+    fichaDlg.addEventListener('click', function (ev) {
+      if (ev.target === fichaDlg) fecharFicha();
+    });
+  }
+  if (fichaClose) fichaClose.addEventListener('click', fecharFicha);
+
+  // Atalhos dialog
+  function abrirAtalhos() {
+    if (!atalhosDlg) return;
+    ultimoFocoAtalhos = document.activeElement;
+    atalhosDlg.showModal();
+  }
+  function fecharAtalhos() {
+    if (atalhosDlg && atalhosDlg.open) atalhosDlg.close();
+  }
+  if (atalhosFootBtn) atalhosFootBtn.addEventListener('click', abrirAtalhos);
+  if (atalhosDlg) {
+    atalhosDlg.addEventListener('close', function () {
+      if (ultimoFocoAtalhos && typeof ultimoFocoAtalhos.focus === 'function') ultimoFocoAtalhos.focus();
+    });
+    atalhosDlg.addEventListener('click', function (ev) {
+      if (ev.target === atalhosDlg) fecharAtalhos();
+    });
+  }
+  if (atalhosClose) atalhosClose.addEventListener('click', fecharAtalhos);
+
+  // Paleta de comandos (Ctrl+K)
+  var PALETA_ACOES = [
+    { nome: 'Ir para aba Cozinha', atalho: '1', run: function () { setOficina('cozinha'); } },
+    { nome: 'Ir para aba Temperos e Despensa', atalho: '2', run: function () { setOficina('despensa'); } },
+    { nome: 'Ir para aba Especialidades', atalho: '3', run: function () { setOficina('especialidades'); } },
+    { nome: 'Abrir Ficha do Cozinheiro', atalho: 'Alt+F', run: function () { abrirFicha(); } },
+    { nome: 'Abrir Carteira (PO, PP e PC)', atalho: 'Alt+C', run: function () { abrirFicha('coz-carteira-details'); } },
+    { nome: 'Abrir Efeitos Ativos no Grupo', atalho: '', run: function () { abrirFicha('coz-grupo-details'); } },
+    { nome: 'Abrir Caderno da Cozinha', atalho: '', run: function () { abrirFicha('coz-caderno-details'); } },
+    { nome: 'Abrir Economia de Ação em Combate', atalho: '', run: function () { abrirFicha('coz-economia-details'); } },
+    { nome: 'Abrir Referência da Classe (1–20)', atalho: '', run: function () { abrirFicha('coz-ref-classe-details'); } },
+    { nome: 'Copiar Resumo p/ Mestre (Discord)', atalho: 'Alt+R', run: function () { var b = document.getElementById('resumo-mestre-btn'); if (b) b.click(); } },
+    { nome: 'Aplicar Descanso Curto', atalho: '', run: function () { if (typeof executarDescanso === 'function') executarDescanso('curto'); } },
+    { nome: 'Aplicar Descanso Longo (+1 dia)', atalho: '', run: function () { if (typeof executarDescanso === 'function') executarDescanso('longo'); } },
+    { nome: 'Alternar Tema claro/escuro', atalho: '', run: function () { var b = document.getElementById('theme-btn'); if (b) b.click(); } },
+    { nome: 'Alternar Modo Progressão', atalho: '', run: function () { var b = document.getElementById('prog-switch'); if (b) b.click(); } },
+    { nome: 'Exportar Backup (.json)', atalho: '', run: function () { var b = document.getElementById('backup-export-btn'); if (b) b.click(); } },
+    { nome: 'Exportar Ficha em Markdown (.md)', atalho: '', run: function () { var b = document.getElementById('export-md-btn'); if (b) b.click(); } },
+    { nome: 'Abrir Diagnóstico e Ponto de Recuperação', atalho: '', run: function () { var b = document.getElementById('diag-btn'); if (b) b.click(); } },
+    { nome: 'Ver Novidades da versão', atalho: '', run: function () { var b = document.getElementById('novidades-btn'); if (b) b.click(); } },
+    { nome: 'Ver Atalhos de teclado', atalho: '?', run: function () { abrirAtalhos(); } }
+  ];
+
+  var paletaIdx = 0;
+  var paletaFiltradas = PALETA_ACOES.slice();
+
+  function renderPaleta() {
+    if (!paletaList) return;
+    var q = paletaInput ? normalizeSearch(paletaInput.value || '') : '';
+    paletaFiltradas = PALETA_ACOES.filter(function (a) {
+      return !q || normalizeSearch(a.nome + ' ' + a.atalho).indexOf(q) !== -1;
+    });
+    if (paletaIdx >= paletaFiltradas.length) paletaIdx = 0;
+    paletaList.innerHTML = '';
+    if (!paletaFiltradas.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.style.margin = '6px 0';
+      p.textContent = 'Nenhum comando encontrado.';
+      paletaList.appendChild(p);
+      return;
+    }
+    paletaFiltradas.forEach(function (a, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'paleta-item' + (i === paletaIdx ? ' is-sel' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', i === paletaIdx ? 'true' : 'false');
+      var nm = document.createElement('span');
+      nm.textContent = a.nome;
+      btn.appendChild(nm);
+      if (a.atalho) {
+        var kbd = document.createElement('kbd');
+        kbd.textContent = a.atalho;
+        btn.appendChild(kbd);
+      }
+      btn.addEventListener('click', function () {
+        fecharPaleta(false);
+        a.run();
+      });
+      paletaList.appendChild(btn);
+    });
+  }
+
+  function abrirPaleta() {
+    if (!paletaDlg) return;
+    ultimoFocoPaleta = document.activeElement;
+    paletaIdx = 0;
+    if (paletaInput) paletaInput.value = '';
+    renderPaleta();
+    paletaDlg.showModal();
+    if (paletaInput) setTimeout(function () { paletaInput.focus(); }, 20);
+  }
+  function fecharPaleta(devolverFoco) {
+    if (paletaDlg && paletaDlg.open) {
+      if (devolverFoco === false) ultimoFocoPaleta = null;
+      paletaDlg.close();
+    }
+  }
+  if (paletaDlg) {
+    paletaDlg.addEventListener('close', function () {
+      if (ultimoFocoPaleta && typeof ultimoFocoPaleta.focus === 'function') ultimoFocoPaleta.focus();
+    });
+    paletaDlg.addEventListener('click', function (ev) {
+      if (ev.target === paletaDlg) fecharPaleta(true);
+    });
+  }
+  if (paletaClose) paletaClose.addEventListener('click', function () { fecharPaleta(true); });
+  if (paletaInput) {
+    paletaInput.addEventListener('input', function () {
+      paletaIdx = 0;
+      renderPaleta();
+    });
+    paletaInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        if (paletaFiltradas.length) { paletaIdx = (paletaIdx + 1) % paletaFiltradas.length; renderPaleta(); }
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (paletaFiltradas.length) { paletaIdx = (paletaIdx - 1 + paletaFiltradas.length) % paletaFiltradas.length; renderPaleta(); }
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        var item = paletaFiltradas[paletaIdx];
+        if (item) { fecharPaleta(false); item.run(); }
+      }
+    });
+  }
+
+  // Atalhos globais de teclado
+  document.addEventListener('keydown', function (ev) {
+    var k = (ev.key || '').toLowerCase();
+    // Ctrl+K ou Cmd+K abre a paleta em qualquer lugar
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && k === 'k') {
+      ev.preventDefault();
+      if (paletaDlg && paletaDlg.open) fecharPaleta(true);
+      else abrirPaleta();
+      return;
+    }
+    // Alt+F (Ficha), Alt+C (Carteira), Alt+R (Resumo p/ Mestre)
+    if (ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+      if (k === 'f') {
+        ev.preventDefault();
+        if (fichaDlg && fichaDlg.open) fecharFicha();
+        else abrirFicha();
+        return;
+      }
+      if (k === 'c') {
+        ev.preventDefault();
+        abrirFicha('coz-carteira-details');
+        return;
+      }
+      if (k === 'r') {
+        ev.preventDefault();
+        var rb = document.getElementById('resumo-mestre-btn');
+        if (rb) rb.click();
+        return;
+      }
+    }
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (ev.key === '1') { ev.preventDefault(); setOficina('cozinha'); }
+    else if (ev.key === '2') { ev.preventDefault(); setOficina('despensa'); }
+    else if (ev.key === '3') { ev.preventDefault(); setOficina('especialidades'); }
+    else if (ev.key === '?') { ev.preventDefault(); abrirAtalhos(); }
+  });
   function hydrateForm() {
     nivelInput.value = clampNivel(state.nivel);
     conInput.value = Math.floor(num(state.modCon, 2));
@@ -12171,6 +12671,13 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
       });
     });
   });
+
+  if (typeof vestirSelect === 'function') {
+    ['coz-arquetipo', 'coz-criatura-tam', 'coz-desp-tam', 'coz-desp-tipo', 'coz-condensado-select', 'coz-cart-saque-n'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) vestirSelect(el);
+    });
+  }
 
   // Atalho '/' foca a busca principal da aba ativa
   document.addEventListener('keydown', function (ev) {

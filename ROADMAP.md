@@ -19,7 +19,7 @@ Este documento organiza como a **Cozinha do Cozinheiro** evolui daqui para frent
 - [x] **v2.7 — Carteira, Caderno e Mesa rápida**
   Carteira (PO, PP e PC) integrada às 3 abas (compra de ramos, Barril Arcano, Mini Chef, ajuste rápido, dividir saque e converter troco), Caderno da Cozinha/Campanha, botão **Resumo p/ Mestre** (Discord), conclusão integrada no Cardápio, filtros nos 8 Ramos, botão `+ Cardápio` no Livro de Receitas, exportação Ficha `.md` e CSV.
 
-- [ ] **v2.8 — Visual, celular e atalhos**
+- [x] **v2.8 — Visual, celular e atalhos**
   Menu customizado (`menu-sel.js`) nas listas do dia a dia, moeda em botões `PO / PP / PC` no Barril, abas mais enxutas com janela **Ficha (`Alt+F`)**, paleta `Ctrl+K`, janela de atalhos (`?`) e revisão mobile/acessibilidade.
 
 - [ ] **v2.9 — Cartão PNG, Enciclopédia e Regras da Casa**
