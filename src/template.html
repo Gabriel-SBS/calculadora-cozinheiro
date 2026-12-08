@@ -54,9 +54,14 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.9</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.0</span>
         </button>
-        <button type="button" class="nov-btn" id="ficha-btn" title="Ficha do Cozinheiro (Alt+F): Carteira, Grupo, Caderno, Economia e Tabela 1–20">Ficha</button>
+        <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
+          <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
+          <span id="pers-btn-nome">Cozinheiro Principal</span>
+        </button>
+        <button type="button" class="nov-btn" id="sessao-btn" title="Iniciar ou encerrar Modo Sessão com resumo automático">Iniciar sessão</button>
+        <button type="button" class="nov-btn" id="ficha-btn" title="Ficha do Cozinheiro (Alt+F): Carteira, Grupo, Caderno, Diário, Regras da Casa e Tabela 1–20">Ficha</button>
         <button type="button" class="nov-btn" id="enciclopedia-btn" title="Enciclopédia de Criaturas (308+) e Mutações (21)">Enciclopédia</button>
         <button type="button" class="nov-btn" id="resumo-mestre-btn" title="Copiar resumo completo do Cozinheiro para o Discord/Mestre (Alt+R)">Resumo p/ Mestre</button>
         <button type="button" class="nov-btn rc-badge" id="regras-casa-badge" hidden></button>
@@ -1057,6 +1062,22 @@
         </div>
       </details>
 
+      <details class="mods" id="coz-diario-details">
+        <summary class="mods-summary">Modo Sessão &amp; Diário de Campanha <span class="mods-total" id="coz-diario-count">0 sessões</span></summary>
+        <div class="mods-body">
+          <div class="coz-sel-head">
+            <span class="mao-obra-note" id="coz-sessao-status" style="margin:0">Nenhuma sessão ativa no momento.</span>
+            <button type="button" class="btn-ghost btn-strong" id="coz-sessao-toggle-btn">Iniciar sessão</button>
+          </div>
+          <div class="coz-inline-form">
+            <input id="coz-diario-titulo" type="text" placeholder="Título do registro (ex.: Sessão 12 — Caverna do Dragão)" autocomplete="off" />
+            <input id="coz-diario-notas" type="text" placeholder="Nota curta (opcional)" autocomplete="off" />
+            <button type="button" class="btn-ghost" id="coz-diario-add-btn">Registrar</button>
+          </div>
+          <div class="coz-sel-list" id="coz-diario-list"></div>
+        </div>
+      </details>
+
       <details class="mods" id="coz-economia-details">
         <summary class="mods-summary">Economia de Ação em Combate <span class="mods-total" id="coz-economia-badge">Ação · Bônus · Livre</span></summary>
         <div class="mods-body" id="coz-economia-body"></div>
@@ -1155,6 +1176,7 @@
         <div class="diag-row"><span>Alternar abas (Cozinha / Temperos / Especialidades)</span><strong>1 · 2 · 3</strong></div>
         <div class="diag-row"><span>Focar busca principal da aba ativa</span><strong>/</strong></div>
         <div class="diag-row"><span>Abrir Ficha do Cozinheiro</span><strong>Alt + F</strong></div>
+        <div class="diag-row"><span>Abrir Personagens e Mesas</span><strong>Alt + P</strong></div>
         <div class="diag-row"><span>Abrir Carteira na Ficha</span><strong>Alt + C</strong></div>
         <div class="diag-row"><span>Copiar Resumo p/ Mestre (Discord)</span><strong>Alt + R</strong></div>
         <div class="diag-row"><span>Abrir Paleta de comandos</span><strong>Ctrl + K</strong></div>
@@ -1259,6 +1281,58 @@
           </select>
         </div>
         <div class="coz-sel-list enc-list" id="enc-mut-list"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog ficha-dialog" id="personagens-dialog" aria-labelledby="personagens-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="personagens-title">Personagens &amp; Mesas</h2>
+        <p class="nov-sub">Perfis independentes com placa de cor, Mesas compartilhando Homebrew/Regras e link ?p= (Alt+P)</p>
+      </div>
+      <button type="button" class="nov-close" id="personagens-close" aria-label="Fechar personagens" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="segmented" id="pers-tabs" role="tablist">
+        <button type="button" class="seg-btn active" data-pers-tab="personagens" role="tab" aria-selected="true">Personagens</button>
+        <button type="button" class="seg-btn" data-pers-tab="mesas" role="tab" aria-selected="false">Mesas locais</button>
+      </div>
+      <div id="pers-view-personagens">
+        <div class="coz-inline-actions" style="margin-bottom:8px">
+          <button type="button" class="btn-ghost" id="pers-share-btn">Copiar link do personagem (?p=)</button>
+          <button type="button" class="btn-ghost" id="pers-cartao-btn">Cartão PNG do Personagem</button>
+        </div>
+        <div class="coz-inline-form" style="margin-bottom:8px">
+          <input id="pers-novo-nome" type="text" placeholder="Nome do novo Cozinheiro..." autocomplete="off" />
+          <div class="coz-inline-actions" id="pers-novo-cores">
+            <button type="button" class="cartao-cor-btn active" data-pers-cor="#2b6cb0" style="--c:#2b6cb0" aria-label="Azul"></button>
+            <button type="button" class="cartao-cor-btn" data-pers-cor="#2f855a" style="--c:#2f855a" aria-label="Verde"></button>
+            <button type="button" class="cartao-cor-btn" data-pers-cor="#805ad5" style="--c:#805ad5" aria-label="Roxo"></button>
+            <button type="button" class="cartao-cor-btn" data-pers-cor="#c53030" style="--c:#c53030" aria-label="Carmesim"></button>
+            <button type="button" class="cartao-cor-btn" data-pers-cor="#c07a1a" style="--c:#c07a1a" aria-label="Dourado"></button>
+            <button type="button" class="cartao-cor-btn" data-pers-cor="#0d9488" style="--c:#0d9488" aria-label="Turquesa"></button>
+          </div>
+          <button type="button" class="btn-ghost btn-strong" id="pers-novo-add-btn">+ Criar</button>
+        </div>
+        <div class="coz-sel-list" id="pers-list"></div>
+      </div>
+      <div id="pers-view-mesas" hidden>
+        <p class="magicos-note">Cada Mesa guarda Criaturas Homebrew e Regras da Casa compartilhadas pelos personagens ligados a ela.</p>
+        <div class="coz-inline-form" style="margin-bottom:8px">
+          <input id="mesa-nova-nome" type="text" placeholder="Nome da nova Mesa / Campanha..." autocomplete="off" />
+          <button type="button" class="btn-ghost btn-strong" id="mesa-nova-add-btn">+ Criar Mesa</button>
+        </div>
+        <div class="coz-inline-actions" style="margin-bottom:10px">
+          <button type="button" class="btn-ghost" id="mesa-export-btn">Exportar Pacote da Mesa (.json)</button>
+          <button type="button" class="btn-ghost" id="mesa-import-btn">Importar Pacote da Mesa</button>
+          <input type="file" id="mesa-import-file" accept=".json,application/json" hidden />
+        </div>
+        <div class="coz-sel-list" id="mesa-list"></div>
       </div>
     </div>
   </div>

@@ -18,6 +18,7 @@ const ARQUIVOS = [
   'regras/regras-casa.js',
   'regras/carteira.js',
   'regras/backup.js',
+  'regras/campanha.js',
   'regras/comum.js',
   'regras/temperos.js',
   'regras/cozinha.js',
@@ -760,6 +761,62 @@ test('Regras da Casa (Artesão, economia, Barril) e JSON VTT do Prato', () => {
   assert.equal(vtt.system.save.dc, 13);
   assert.match(vtt.name, /Urso-Coruja/);
   assert.equal(vtt.flags['cozinha-do-cozinheiro'].mutacoes.length, 1);
+});
+
+test('v3.0: Personagens, Mesas, Pacote da Mesa, link ?p= e resumo automático do Modo Sessão', () => {
+  // Pacote da Mesa: monta com checksum e valida, rejeitando outro app
+  const mesa = app.criarMesaObj('Campanha do Norte', [{ id: 'hb1', nome: 'Lobo Ártico', tamanho: 'medio', tipo: 'Besta' }], { artesaoDescPct: 30 });
+  const pkt = app.montarPacoteMesa(mesa);
+  assert.equal(pkt.tipo, 'pacote-mesa');
+  assert.equal(pkt.checksum.length, 8);
+  const valOk = app.validarPacoteMesa(pkt);
+  assert.equal(valOk.ok, true);
+  assert.equal(valOk.nome, 'Campanha do Norte');
+  assert.equal(valOk.homebrewCriaturas.length, 1);
+  assert.equal(valOk.regrasCasa.artesaoDescPct, 30);
+  assert.equal(app.validarPacoteMesa({ app: 'forjador', tipo: 'pacote-mesa' }).ok, false);
+
+  // Link de personagem (?p=) faz round-trip completo
+  const pers = app.criarPersonagemObj('Chef Torin', '#2f855a', mesa.id, {});
+  const b64 = app.codificarLinkPersonagem(pers, {
+    state: estado({ nivel: 9, arquetipo: 'exotico' }),
+    carteira: { po: 75, pp: 4, pc: 0, historico: [] },
+    estoqueRamos: Object.assign(app.estoqueRamosVazio(), { azul: 3 }),
+    receitas: [{ id: 'r1', nome: 'Guisado de Hidra' }]
+  });
+  const dec = app.decodificarLinkPersonagem(b64);
+  assert.equal(dec.ok, true);
+  assert.equal(dec.nome, 'Chef Torin');
+  assert.equal(dec.cor, '#2f855a');
+  assert.equal(dec.dados.state.nivel, 9);
+  assert.equal(dec.dados.carteira.po, 75);
+  assert.equal(dec.dados.estoqueRamos.azul, 3);
+  assert.equal(dec.dados.receitas.length, 1);
+  assert.equal(app.decodificarLinkPersonagem('!!!quebrado!!!').ok, false);
+
+  // Modo Sessão compara início vs fim e monta resumo + Discord
+  const fotoIni = app.capturarFotoSessao({
+    state: estado({ condensadoDias: 0 }),
+    cardapio: [{ feito: false }],
+    despensa: [{ porcoes: 20 }],
+    estoqueRamos: Object.assign(app.estoqueRamosVazio(), { amarelo: 4 }),
+    carteira: { po: 100, pp: 0, pc: 0, historico: [] }
+  });
+  const resSess = app.resumirSessao(fotoIni, {
+    state: estado({ condensadoDias: 1 }),
+    cardapio: [{ feito: true }, { feito: false }],
+    despensa: [{ porcoes: 18 }],
+    estoqueRamos: Object.assign(app.estoqueRamosVazio(), { amarelo: 2 }),
+    carteira: { po: 145, pp: 0, pc: 0, historico: [] }
+  }, 'Chef Torin');
+  assert.equal(resSess.pratosNovos, 1);
+  assert.equal(resSess.pratosConsumidos, 1);
+  assert.equal(resSess.deltaPorcoes, -2);
+  assert.equal(resSess.deltaRamos, -2);
+  approx(resSess.deltaOuroPo, 45);
+  assert.equal(resSess.deltaCond, 1);
+  assert.match(resSess.discordTexto, /Chef Torin/);
+  assert.match(resSess.discordTexto, /\+45 PO/);
 });
 
 test('index.html compilado não contém placeholders pendentes', () => {

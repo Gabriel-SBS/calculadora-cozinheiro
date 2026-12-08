@@ -2950,3 +2950,23 @@
     overflow-y: auto;
     padding-right: 4px;
   }
+
+  /* Personagens, Mesas e Modo Sessão */
+  .pers-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--pers-cor, var(--accent));
+    flex-shrink: 0;
+  }
+  .pers-pill-btn {
+    border-color: color-mix(in srgb, var(--pers-cor, var(--accent)) 55%, var(--border));
+  }
+  #sessao-btn.is-active {
+    border-color: var(--ok, #2f855a);
+    color: var(--ok, #2f855a);
+    font-weight: 700;
+  }
+  .pers-card-active {
+    border-color: var(--accent) !important;
+  }

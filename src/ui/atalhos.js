@@ -77,6 +77,10 @@
     { nome: 'Ir para aba Temperos e Despensa', atalho: '2', run: function () { setOficina('despensa'); } },
     { nome: 'Ir para aba Especialidades', atalho: '3', run: function () { setOficina('especialidades'); } },
     { nome: 'Abrir Ficha do Cozinheiro', atalho: 'Alt+F', run: function () { abrirFicha(); } },
+    { nome: 'Trocar Personagem ou Mesa', atalho: 'Alt+P', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('personagens'); } },
+    { nome: 'Iniciar / Encerrar Modo Sessão', atalho: '', run: function () { if (typeof alternarModoSessao === 'function') alternarModoSessao(); } },
+    { nome: 'Abrir Diário de Campanha', atalho: '', run: function () { abrirFicha('coz-diario-details'); } },
+    { nome: 'Gerar Cartão PNG do Personagem', atalho: '', run: function () { if (typeof abrirCartaoPersonagem === 'function') abrirCartaoPersonagem(); } },
     { nome: 'Abrir Carteira (PO, PP e PC)', atalho: 'Alt+C', run: function () { abrirFicha('coz-carteira-details'); } },
     { nome: 'Abrir Regras da Casa', atalho: '', run: function () { abrirFicha('coz-regras-casa-details'); } },
     { nome: 'Abrir Enciclopédia de Criaturas e Mutações', atalho: '', run: function () { if (typeof abrirEnciclopedia === 'function') abrirEnciclopedia('criaturas'); } },
@@ -198,6 +202,11 @@
         ev.preventDefault();
         if (fichaDlg && fichaDlg.open) fecharFicha();
         else abrirFicha();
+        return;
+      }
+      if (k === 'p') {
+        ev.preventDefault();
+        if (typeof abrirPersonagens === 'function') abrirPersonagens('personagens');
         return;
       }
       if (k === 'c') {

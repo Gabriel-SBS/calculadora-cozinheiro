@@ -11,6 +11,7 @@
 
   var cartaoTema = 'cozinha';
   var cartaoCor = '#2b6cb0';
+  var cartaoModo = 'prato';
   var cartaoStateRef = null;
   var ultimoFocoCartao = null;
 
@@ -213,11 +214,178 @@
     ctx.fillText(custoTxt, W - pad - 56 - cw, footY);
   }
 
+  function desenharCartaoPersonagem() {
+    if (!cartaoCanvas) return;
+    var p = typeof personagemAtivo === 'function' ? personagemAtivo() : null;
+    var m = typeof mesaAtiva === 'function' ? mesaAtiva() : null;
+    var calc = calcCozinha(state);
+    var nv = clampNivel(state.nivel);
+    var prog = progressoNivel(nv, state.iniciado);
+    var arqObj = arquetipoById(state.arquetipo);
+    var tm = CARTAO_TEMAS[cartaoTema] || CARTAO_TEMAS.cozinha;
+    var acc = (p && p.cor) || cartaoCor || '#2b6cb0';
+
+    var W = 1080, H = 1360;
+    cartaoCanvas.width = W;
+    cartaoCanvas.height = H;
+    var ctx = cartaoCanvas.getContext('2d');
+
+    var grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, tm.bg1);
+    grad.addColorStop(1, tm.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    var rad = ctx.createRadialGradient(W * 0.82, H * 0.14, 20, W * 0.82, H * 0.14, 520);
+    rad.addColorStop(0, acc + '40');
+    rad.addColorStop(1, 'transparent');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, W, H);
+
+    var pad = 54;
+    ctx.fillStyle = tm.card;
+    ctx.strokeStyle = tm.border;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, W - pad * 2, H - pad * 2, 28);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = acc;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, W - pad * 2, 16, [28, 28, 0, 0]);
+    ctx.fill();
+
+    var x = pad + 56;
+    var maxW = W - (pad + 56) * 2;
+    var y = pad + 90;
+
+    ctx.font = '700 24px "Work Sans", sans-serif';
+    ctx.fillStyle = acc;
+    ctx.fillText('FICHA DO COZINHEIRO' + (m ? ' · ' + m.nome.toUpperCase() : ''), x, y);
+
+    var cdTxt = 'CD ' + calc.cd;
+    ctx.font = '700 42px "JetBrains Mono", monospace';
+    var cdW = ctx.measureText(cdTxt).width + 52;
+    ctx.fillStyle = acc;
+    ctx.beginPath();
+    ctx.roundRect(W - pad - 56 - cdW, y - 34, cdW, 66, 16);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(cdTxt, W - pad - 56 - cdW + 26, y + 14);
+
+    y += 88;
+    ctx.font = '800 62px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.text;
+    wrapCanvasText(ctx, p ? p.nome : 'Cozinheiro', maxW).slice(0, 2).forEach(function (ln) {
+      ctx.fillText(ln, x, y);
+      y += 68;
+    });
+
+    y += 8;
+    ctx.font = '600 28px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.dim;
+    ctx.fillText('Nível ' + nv + ' (BP +' + prog.bp + ')' + (arqObj ? '  ·  ' + arqObj.nome : '') + '  ·  Petiscos ' + prog.dadosPetiscos + 'd4', x, y);
+    y += 46;
+
+    ctx.strokeStyle = tm.border;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(W - pad - 56, y);
+    ctx.stroke();
+    y += 52;
+
+    // Resumo de recursos
+    ctx.font = '700 24px "Work Sans", sans-serif';
+    ctx.fillStyle = acc;
+    ctx.fillText('RECURSOS & ESTOQUE', x, y);
+    y += 42;
+    var cart = sanitizarCarteira(typeof carteira !== 'undefined' ? carteira : carteiraPadrao());
+    var stats = [
+      'Carteira: ' + fmtMoeda(carteiraTotalPo(cart)) + ' (' + cart.po + ' PO, ' + cart.pp + ' PP, ' + cart.pc + ' PC)',
+      'Estoque de Ramos: ' + contarItensRamos(typeof estoqueRamos !== 'undefined' ? estoqueRamos : {}) + ' ramo(s)',
+      'Despensa de Criaturas: ' + (typeof despensa !== 'undefined' ? despensa.length : 0) + ' criatura(s) (' + contarPorcoesDespensa(typeof despensa !== 'undefined' ? despensa : []) + ' porções)',
+      'Cardápio da Sessão: ' + (typeof cardapio !== 'undefined' ? cardapio.length : 0) + ' prato(s)  ·  Livro de Receitas: ' + (typeof receitas !== 'undefined' ? receitas.length : 0)
+    ];
+    ctx.font = '600 26px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.text;
+    stats.forEach(function (s) {
+      ctx.fillText('• ' + s, x, y);
+      y += 44;
+    });
+
+    // Especialidade ativa (Barril) se Mixologista
+    var hab = habilidadesArquetipoAtivas(state);
+    if (hab.tem('mixologista', 3)) {
+      y += 18;
+      var rb = calcBarril(state.barril);
+      ctx.font = '700 24px "Work Sans", sans-serif';
+      ctx.fillStyle = acc;
+      ctx.fillText('BARRIL ARCANO DE DESTILAÇÃO', x, y);
+      y += 38;
+      ctx.font = '600 25px "Work Sans", sans-serif';
+      ctx.fillStyle = tm.dim;
+      ctx.fillText(fmtMoeda(rb.totalPoDia) + ' / ' + (rb.limitePoDia || 50) + ' PO/dia  ·  Peso atual: ' + fmtKg(rb.pesoKg), x, y);
+      y += 42;
+    }
+
+    // Última sessão no Diário
+    var ult = (typeof diario !== 'undefined' && diario.length) ? diario[0] : null;
+    if (ult) {
+      y += 22;
+      ctx.font = '700 24px "Work Sans", sans-serif';
+      ctx.fillStyle = acc;
+      ctx.fillText('ÚLTIMA SESSÃO NO DIÁRIO', x, y);
+      y += 38;
+      ctx.font = '700 27px "Work Sans", sans-serif';
+      ctx.fillStyle = tm.text;
+      ctx.fillText(ult.titulo + (ult.data ? ' (' + ult.data + ')' : ''), x, y);
+      y += 36;
+      ctx.font = '400 23px "Work Sans", sans-serif';
+      ctx.fillStyle = tm.dim;
+      wrapCanvasText(ctx, ult.resumo || ult.notas || '', maxW).slice(0, 3).forEach(function (ln) {
+        ctx.fillText(ln, x, y);
+        y += 30;
+      });
+    }
+
+    var footY = H - pad - 54;
+    ctx.strokeStyle = tm.border;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, footY - 46);
+    ctx.lineTo(W - pad - 56, footY - 46);
+    ctx.stroke();
+    ctx.font = '600 24px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.dim;
+    ctx.fillText('Cozinha do Cozinheiro · Guia de Xyleff Sualky (p. 28–42)', x, footY);
+  }
+
+  function renderCartaoAtual() {
+    if (cartaoModo === 'personagem') desenharCartaoPersonagem();
+    else desenharCartaoPrato();
+  }
+
   function abrirCartaoPrato(customSt) {
     if (!cartaoDlg) return;
+    cartaoModo = 'prato';
     cartaoStateRef = customSt || null;
+    if (cartaoVttBtn) cartaoVttBtn.hidden = false;
+    var tit = document.getElementById('cartao-title');
+    if (tit) tit.textContent = 'Cartão PNG 2× HD do Prato';
     ultimoFocoCartao = document.activeElement;
-    desenharCartaoPrato();
+    renderCartaoAtual();
+    cartaoDlg.showModal();
+  }
+  function abrirCartaoPersonagem() {
+    if (!cartaoDlg) return;
+    cartaoModo = 'personagem';
+    if (cartaoVttBtn) cartaoVttBtn.hidden = true;
+    var tit = document.getElementById('cartao-title');
+    if (tit) tit.textContent = 'Cartão PNG 2× HD do Personagem';
+    ultimoFocoCartao = document.activeElement;
+    renderCartaoAtual();
     cartaoDlg.showModal();
   }
   function fecharCartao() {
@@ -239,14 +407,14 @@
     b.addEventListener('click', function () {
       cartaoTema = b.dataset.cartaoTema || 'cozinha';
       cartaoTemaBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
-      desenharCartaoPrato();
+      renderCartaoAtual();
     });
   });
   cartaoCorBtns.forEach(function (b) {
     b.addEventListener('click', function () {
       cartaoCor = b.dataset.cartaoCor || '#2b6cb0';
       cartaoCorBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
-      desenharCartaoPrato();
+      renderCartaoAtual();
     });
   });
 

@@ -2977,6 +2977,26 @@
     padding-right: 4px;
   }
 
+  /* Personagens, Mesas e Modo Sessão */
+  .pers-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--pers-cor, var(--accent));
+    flex-shrink: 0;
+  }
+  .pers-pill-btn {
+    border-color: color-mix(in srgb, var(--pers-cor, var(--accent)) 55%, var(--border));
+  }
+  #sessao-btn.is-active {
+    border-color: var(--ok, #2f855a);
+    color: var(--ok, #2f855a);
+    font-weight: 700;
+  }
+  .pers-card-active {
+    border-color: var(--accent) !important;
+  }
+
 </style>
 </head>
 <body>
@@ -3006,9 +3026,14 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.9</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.0</span>
         </button>
-        <button type="button" class="nov-btn" id="ficha-btn" title="Ficha do Cozinheiro (Alt+F): Carteira, Grupo, Caderno, Economia e Tabela 1–20">Ficha</button>
+        <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
+          <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
+          <span id="pers-btn-nome">Cozinheiro Principal</span>
+        </button>
+        <button type="button" class="nov-btn" id="sessao-btn" title="Iniciar ou encerrar Modo Sessão com resumo automático">Iniciar sessão</button>
+        <button type="button" class="nov-btn" id="ficha-btn" title="Ficha do Cozinheiro (Alt+F): Carteira, Grupo, Caderno, Diário, Regras da Casa e Tabela 1–20">Ficha</button>
         <button type="button" class="nov-btn" id="enciclopedia-btn" title="Enciclopédia de Criaturas (308+) e Mutações (21)">Enciclopédia</button>
         <button type="button" class="nov-btn" id="resumo-mestre-btn" title="Copiar resumo completo do Cozinheiro para o Discord/Mestre (Alt+R)">Resumo p/ Mestre</button>
         <button type="button" class="nov-btn rc-badge" id="regras-casa-badge" hidden></button>
@@ -4009,6 +4034,22 @@
         </div>
       </details>
 
+      <details class="mods" id="coz-diario-details">
+        <summary class="mods-summary">Modo Sessão &amp; Diário de Campanha <span class="mods-total" id="coz-diario-count">0 sessões</span></summary>
+        <div class="mods-body">
+          <div class="coz-sel-head">
+            <span class="mao-obra-note" id="coz-sessao-status" style="margin:0">Nenhuma sessão ativa no momento.</span>
+            <button type="button" class="btn-ghost btn-strong" id="coz-sessao-toggle-btn">Iniciar sessão</button>
+          </div>
+          <div class="coz-inline-form">
+            <input id="coz-diario-titulo" type="text" placeholder="Título do registro (ex.: Sessão 12 — Caverna do Dragão)" autocomplete="off" />
+            <input id="coz-diario-notas" type="text" placeholder="Nota curta (opcional)" autocomplete="off" />
+            <button type="button" class="btn-ghost" id="coz-diario-add-btn">Registrar</button>
+          </div>
+          <div class="coz-sel-list" id="coz-diario-list"></div>
+        </div>
+      </details>
+
       <details class="mods" id="coz-economia-details">
         <summary class="mods-summary">Economia de Ação em Combate <span class="mods-total" id="coz-economia-badge">Ação · Bônus · Livre</span></summary>
         <div class="mods-body" id="coz-economia-body"></div>
@@ -4107,6 +4148,7 @@
         <div class="diag-row"><span>Alternar abas (Cozinha / Temperos / Especialidades)</span><strong>1 · 2 · 3</strong></div>
         <div class="diag-row"><span>Focar busca principal da aba ativa</span><strong>/</strong></div>
         <div class="diag-row"><span>Abrir Ficha do Cozinheiro</span><strong>Alt + F</strong></div>
+        <div class="diag-row"><span>Abrir Personagens e Mesas</span><strong>Alt + P</strong></div>
         <div class="diag-row"><span>Abrir Carteira na Ficha</span><strong>Alt + C</strong></div>
         <div class="diag-row"><span>Copiar Resumo p/ Mestre (Discord)</span><strong>Alt + R</strong></div>
         <div class="diag-row"><span>Abrir Paleta de comandos</span><strong>Ctrl + K</strong></div>
@@ -4211,6 +4253,58 @@
           </select>
         </div>
         <div class="coz-sel-list enc-list" id="enc-mut-list"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog ficha-dialog" id="personagens-dialog" aria-labelledby="personagens-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="personagens-title">Personagens &amp; Mesas</h2>
+        <p class="nov-sub">Perfis independentes com placa de cor, Mesas compartilhando Homebrew/Regras e link ?p= (Alt+P)</p>
+      </div>
+      <button type="button" class="nov-close" id="personagens-close" aria-label="Fechar personagens" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="segmented" id="pers-tabs" role="tablist">
+        <button type="button" class="seg-btn active" data-pers-tab="personagens" role="tab" aria-selected="true">Personagens</button>
+        <button type="button" class="seg-btn" data-pers-tab="mesas" role="tab" aria-selected="false">Mesas locais</button>
+      </div>
+      <div id="pers-view-personagens">
+        <div class="coz-inline-actions" style="margin-bottom:8px">
+          <button type="button" class="btn-ghost" id="pers-share-btn">Copiar link do personagem (?p=)</button>
+          <button type="button" class="btn-ghost" id="pers-cartao-btn">Cartão PNG do Personagem</button>
+        </div>
+        <div class="coz-inline-form" style="margin-bottom:8px">
+          <input id="pers-novo-nome" type="text" placeholder="Nome do novo Cozinheiro..." autocomplete="off" />
+          <div class="coz-inline-actions" id="pers-novo-cores">
+            <button type="button" class="cartao-cor-btn active" data-pers-cor="#2b6cb0" style="--c:#2b6cb0" aria-label="Azul"></button>
+            <button type="button" class="cartao-cor-btn" data-pers-cor="#2f855a" style="--c:#2f855a" aria-label="Verde"></button>
+            <button type="button" class="cartao-cor-btn" data-pers-cor="#805ad5" style="--c:#805ad5" aria-label="Roxo"></button>
+            <button type="button" class="cartao-cor-btn" data-pers-cor="#c53030" style="--c:#c53030" aria-label="Carmesim"></button>
+            <button type="button" class="cartao-cor-btn" data-pers-cor="#c07a1a" style="--c:#c07a1a" aria-label="Dourado"></button>
+            <button type="button" class="cartao-cor-btn" data-pers-cor="#0d9488" style="--c:#0d9488" aria-label="Turquesa"></button>
+          </div>
+          <button type="button" class="btn-ghost btn-strong" id="pers-novo-add-btn">+ Criar</button>
+        </div>
+        <div class="coz-sel-list" id="pers-list"></div>
+      </div>
+      <div id="pers-view-mesas" hidden>
+        <p class="magicos-note">Cada Mesa guarda Criaturas Homebrew e Regras da Casa compartilhadas pelos personagens ligados a ela.</p>
+        <div class="coz-inline-form" style="margin-bottom:8px">
+          <input id="mesa-nova-nome" type="text" placeholder="Nome da nova Mesa / Campanha..." autocomplete="off" />
+          <button type="button" class="btn-ghost btn-strong" id="mesa-nova-add-btn">+ Criar Mesa</button>
+        </div>
+        <div class="coz-inline-actions" style="margin-bottom:10px">
+          <button type="button" class="btn-ghost" id="mesa-export-btn">Exportar Pacote da Mesa (.json)</button>
+          <button type="button" class="btn-ghost" id="mesa-import-btn">Importar Pacote da Mesa</button>
+          <input type="file" id="mesa-import-file" accept=".json,application/json" hidden />
+        </div>
+        <div class="coz-sel-list" id="mesa-list"></div>
       </div>
     </div>
   </div>
@@ -4745,9 +4839,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v2.9';
+  var NOVIDADES_VERSAO = 'v3.0';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.0',
+      titulo: 'Personagens, Mesas locais, Modo Sessão e Diário de Campanha',
+      novo: [
+        'Múltiplos Personagens com placa de cor (botão no topo ou Alt+P), cada um com sua Carteira, Despensa, Ramos, Cardápio, Receitas, Caderno e Diário independentes, além de trava automática entre abas abertas.',
+        'Mesas locais compartilhando Criaturas Homebrew e Regras da Casa entre personagens, com exportação e importação do Pacote da Mesa (.json) e link compartilhável de personagem (?p=).',
+        'Modo Sessão (Iniciar/Encerrar sessão no topo ou na Ficha) comparando início e fim automaticamente e salvando o resumo no Diário de Campanha pronto para copiar pro Discord.',
+        'Cartão PNG 2× HD do Personagem acessível pelo menu de Personagens ou pela paleta Ctrl+K.'
+      ],
+      alterado: [
+        'Fecha a paridade de arquitetura com a Calculadora do Forjador v9.1, pronta para o futuro Hub Multi-Classes.'
+      ]
+    },
     {
       versao: 'v2.9',
       titulo: 'Cartão PNG 2× HD, Enciclopédia e Regras da Casa',
@@ -5757,6 +5864,211 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
   });
 
   return out;
+}
+// Regras puras da v3.0: Múltiplos Personagens, Mesas locais, Pacote da Mesa, link ?p=, Modo Sessão e Diário.
+
+var PERSONAGEM_CORES = ['#2b6cb0', '#2f855a', '#805ad5', '#c53030', '#c07a1a', '#0d9488'];
+
+function criarMesaObj(nome, homebrewCriaturas, rc) {
+  return {
+    id: 'mesa-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+    nome: String(nome || 'Mesa Principal').trim() || 'Mesa Principal',
+    criadoEm: new Date().toISOString(),
+    homebrewCriaturas: Array.isArray(homebrewCriaturas) ? homebrewCriaturas : [],
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(rc) : (rc || {})
+  };
+}
+
+function sanitizarMesas(raw) {
+  var lista = Array.isArray(raw) ? raw.filter(function (m) { return m && typeof m === 'object' && m.id; }) : [];
+  if (!lista.length) return [criarMesaObj('Mesa Principal', [], null)];
+  return lista.map(function (m) {
+    return {
+      id: String(m.id),
+      nome: String(m.nome || 'Mesa').trim() || 'Mesa',
+      criadoEm: String(m.criadoEm || ''),
+      homebrewCriaturas: Array.isArray(m.homebrewCriaturas) ? m.homebrewCriaturas : [],
+      regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {})
+    };
+  });
+}
+
+function montarPacoteMesa(mesa) {
+  var m = mesa || criarMesaObj('Mesa Principal', [], null);
+  var corpo = {
+    nome: m.nome,
+    homebrewCriaturas: Array.isArray(m.homebrewCriaturas) ? m.homebrewCriaturas : [],
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {})
+  };
+  var str = JSON.stringify(corpo);
+  var h = 2166136261;
+  for (var i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return {
+    app: APP_ID,
+    tipo: 'pacote-mesa',
+    v: 1,
+    exportadoEm: new Date().toISOString(),
+    checksum: ('00000000' + (h >>> 0).toString(16)).slice(-8),
+    nome: corpo.nome,
+    homebrewCriaturas: corpo.homebrewCriaturas,
+    regrasCasa: corpo.regrasCasa
+  };
+}
+
+function validarPacoteMesa(data) {
+  if (!data || typeof data !== 'object' || data.app !== APP_ID || data.tipo !== 'pacote-mesa') {
+    return { ok: false, erro: 'Arquivo inválido ou não é um Pacote da Mesa da Cozinha do Cozinheiro.' };
+  }
+  return {
+    ok: true,
+    nome: String(data.nome || 'Mesa Importada').trim() || 'Mesa Importada',
+    homebrewCriaturas: Array.isArray(data.homebrewCriaturas) ? data.homebrewCriaturas.filter(function (x) { return x && typeof x === 'object'; }) : [],
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(data.regrasCasa) : (data.regrasCasa || {})
+  };
+}
+
+function sanitizarDiario(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(function (e) { return e && typeof e === 'object'; })
+    .slice(0, 60)
+    .map(function (e, i) {
+      return {
+        id: String(e.id || ('dia-' + i)),
+        titulo: String(e.titulo || 'Sessão').trim() || 'Sessão',
+        data: String(e.data || ''),
+        resumo: String(e.resumo || ''),
+        notas: String(e.notas || '')
+      };
+    });
+}
+
+function criarPersonagemObj(nome, cor, mesaId, dados) {
+  return {
+    id: 'pers-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+    nome: String(nome || 'Cozinheiro Principal').trim() || 'Cozinheiro Principal',
+    cor: PERSONAGEM_CORES.indexOf(cor) !== -1 ? cor : PERSONAGEM_CORES[0],
+    mesaId: String(mesaId || ''),
+    criadoEm: new Date().toISOString(),
+    dados: dados && typeof dados === 'object' ? dados : {}
+  };
+}
+
+function sanitizarPersonagens(raw, mesaPadraoId) {
+  var lista = Array.isArray(raw) ? raw.filter(function (p) { return p && typeof p === 'object' && p.id; }) : [];
+  if (!lista.length) return [criarPersonagemObj('Cozinheiro Principal', PERSONAGEM_CORES[0], mesaPadraoId, {})];
+  return lista.map(function (p) {
+    return {
+      id: String(p.id),
+      nome: String(p.nome || 'Cozinheiro').trim() || 'Cozinheiro',
+      cor: PERSONAGEM_CORES.indexOf(p.cor) !== -1 ? p.cor : PERSONAGEM_CORES[0],
+      mesaId: String(p.mesaId || mesaPadraoId || ''),
+      criadoEm: String(p.criadoEm || ''),
+      dados: p.dados && typeof p.dados === 'object' ? p.dados : {}
+    };
+  });
+}
+
+function codificarLinkPersonagem(pers, snapAtual) {
+  var p = pers || criarPersonagemObj('Cozinheiro', PERSONAGEM_CORES[0], '', {});
+  var d = snapAtual || p.dados || {};
+  var st = d.state || estadoPadrao();
+  var diffSt = {};
+  Object.keys(DEFAULTS).forEach(function (k) {
+    if (JSON.stringify(st[k]) !== JSON.stringify(DEFAULTS[k])) diffSt[k] = st[k];
+  });
+  var payload = {
+    app: APP_ID,
+    tipo: 'personagem',
+    v: 1,
+    n: p.nome,
+    c: p.cor,
+    st: diffSt,
+    ca: d.carteira ? { po: d.carteira.po || 0, pp: d.carteira.pp || 0, pc: d.carteira.pc || 0 } : undefined,
+    er: d.estoqueRamos || undefined,
+    rc: Array.isArray(d.receitas) ? d.receitas.slice(0, 12) : undefined
+  };
+  return encodeJsonB64(payload);
+}
+
+function decodificarLinkPersonagem(b64) {
+  var parsed = decodeJsonB64(b64);
+  if (!parsed || typeof parsed !== 'object') return { ok: false, motivo: 'broken' };
+  if (parsed.app !== APP_ID || parsed.tipo !== 'personagem') return { ok: false, motivo: 'foreign' };
+  return {
+    ok: true,
+    nome: String(parsed.n || 'Cozinheiro Importado').trim() || 'Cozinheiro Importado',
+    cor: PERSONAGEM_CORES.indexOf(parsed.c) !== -1 ? parsed.c : PERSONAGEM_CORES[0],
+    dados: {
+      state: parsed.st && typeof parsed.st === 'object' ? parsed.st : {},
+      carteira: parsed.ca && typeof parsed.ca === 'object' ? parsed.ca : carteiraPadrao(),
+      estoqueRamos: parsed.er && typeof parsed.er === 'object' ? parsed.er : estoqueRamosVazio(),
+      receitas: Array.isArray(parsed.rc) ? parsed.rc : []
+    }
+  };
+}
+
+function contarPorcoesDespensa(desp) {
+  return (Array.isArray(desp) ? desp : []).reduce(function (acc, d) {
+    return acc + (d && d.porcoes != null ? Math.max(0, Math.floor(num(d.porcoes, 0))) : 0);
+  }, 0);
+}
+
+function capturarFotoSessao(ctx) {
+  var card = Array.isArray(ctx.cardapio) ? ctx.cardapio : [];
+  return {
+    tsInicio: new Date().toISOString(),
+    ouroPo: carteiraTotalPo(ctx.carteira),
+    pratosTotal: card.length,
+    pratosFeitos: card.filter(function (it) { return !!it.feito; }).length,
+    porcoesTotal: contarPorcoesDespensa(ctx.despensa),
+    ramosTotal: contarItensRamos(ctx.estoqueRamos),
+    condDias: ctx.state ? Math.floor(num(ctx.state.condensadoDias, 0)) : 0
+  };
+}
+
+function resumirSessao(fotoInicio, ctxFim, nomePers) {
+  var fim = capturarFotoSessao(ctxFim);
+  var ini = fotoInicio || fim;
+  var ms = Math.max(0, new Date(fim.tsInicio).getTime() - new Date(ini.tsInicio).getTime());
+  var durMin = Math.round(ms / 60000);
+  var deltaOuro = Math.round((fim.ouroPo - ini.ouroPo) * 100) / 100;
+  var pratosNovos = Math.max(0, fim.pratosTotal - ini.pratosTotal);
+  var pratosConsumidos = Math.max(0, fim.pratosFeitos - ini.pratosFeitos);
+  var deltaPorcoes = fim.porcoesTotal - ini.porcoesTotal;
+  var deltaRamos = fim.ramosTotal - ini.ramosTotal;
+  var deltaCond = Math.max(0, fim.condDias - ini.condDias);
+
+  var partes = [];
+  if (pratosNovos > 0) partes.push('+' + pratosNovos + ' prato(s) no Cardápio');
+  if (pratosConsumidos > 0) partes.push(pratosConsumidos + ' servido(s)');
+  if (deltaPorcoes !== 0) partes.push((deltaPorcoes > 0 ? '+' : '') + deltaPorcoes + ' porção(ões) na Despensa');
+  if (deltaRamos !== 0) partes.push((deltaRamos > 0 ? '+' : '') + deltaRamos + ' ramo(s)');
+  if (deltaOuro !== 0) partes.push((deltaOuro > 0 ? '+' : '−') + fmtMoeda(Math.abs(deltaOuro)));
+  if (deltaCond > 0) partes.push('+' + deltaCond + ' dia(s) no Condensado');
+  if (!partes.length) partes.push('Nenhuma alteração registrada nos estoques ou ouro');
+
+  var resumoLinha = partes.join(' · ');
+  var discordTexto = [
+    '**Resumo da Sessão — ' + (nomePers || 'Cozinheiro') + '**' + (durMin > 0 ? ' (' + durMin + ' min)' : ''),
+    '• ' + resumoLinha,
+    '• Saldo final: ' + fmtMoeda(fim.ouroPo)
+  ].join('\n');
+
+  return {
+    duracaoMin: durMin,
+    deltaOuroPo: deltaOuro,
+    pratosNovos: pratosNovos,
+    pratosConsumidos: pratosConsumidos,
+    deltaPorcoes: deltaPorcoes,
+    deltaRamos: deltaRamos,
+    deltaCond: deltaCond,
+    resumoTexto: resumoLinha,
+    discordTexto: discordTexto
+  };
 }
   // Regras que valem para mais de uma classe. Talento Artesão: 20% de desconto
   // na compra de itens não mágicos (a Forja aplica uma ou duas vezes, p. 124).
@@ -12520,6 +12832,9 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     { key: 'cozinheiro-carteira-v1', label: 'Carteira (PO, PP e PC)' },
     { key: 'cozinheiro-caderno-v1', label: 'Caderno da Cozinha' },
     { key: 'cozinheiro-regras-casa-v1', label: 'Regras da Casa' },
+    { key: 'cozinheiro-personagens-v1', label: 'Personagens' },
+    { key: 'cozinheiro-mesas-v1', label: 'Mesas locais' },
+    { key: 'cozinheiro-diario-v1', label: 'Diário de Campanha' },
     { key: AUTOSNAP_KEY, label: 'Ponto de Recuperação' }
   ];
 
@@ -12747,6 +13062,7 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
 
   var cartaoTema = 'cozinha';
   var cartaoCor = '#2b6cb0';
+  var cartaoModo = 'prato';
   var cartaoStateRef = null;
   var ultimoFocoCartao = null;
 
@@ -12949,11 +13265,178 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     ctx.fillText(custoTxt, W - pad - 56 - cw, footY);
   }
 
+  function desenharCartaoPersonagem() {
+    if (!cartaoCanvas) return;
+    var p = typeof personagemAtivo === 'function' ? personagemAtivo() : null;
+    var m = typeof mesaAtiva === 'function' ? mesaAtiva() : null;
+    var calc = calcCozinha(state);
+    var nv = clampNivel(state.nivel);
+    var prog = progressoNivel(nv, state.iniciado);
+    var arqObj = arquetipoById(state.arquetipo);
+    var tm = CARTAO_TEMAS[cartaoTema] || CARTAO_TEMAS.cozinha;
+    var acc = (p && p.cor) || cartaoCor || '#2b6cb0';
+
+    var W = 1080, H = 1360;
+    cartaoCanvas.width = W;
+    cartaoCanvas.height = H;
+    var ctx = cartaoCanvas.getContext('2d');
+
+    var grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, tm.bg1);
+    grad.addColorStop(1, tm.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    var rad = ctx.createRadialGradient(W * 0.82, H * 0.14, 20, W * 0.82, H * 0.14, 520);
+    rad.addColorStop(0, acc + '40');
+    rad.addColorStop(1, 'transparent');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, W, H);
+
+    var pad = 54;
+    ctx.fillStyle = tm.card;
+    ctx.strokeStyle = tm.border;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, W - pad * 2, H - pad * 2, 28);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = acc;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, W - pad * 2, 16, [28, 28, 0, 0]);
+    ctx.fill();
+
+    var x = pad + 56;
+    var maxW = W - (pad + 56) * 2;
+    var y = pad + 90;
+
+    ctx.font = '700 24px "Work Sans", sans-serif';
+    ctx.fillStyle = acc;
+    ctx.fillText('FICHA DO COZINHEIRO' + (m ? ' · ' + m.nome.toUpperCase() : ''), x, y);
+
+    var cdTxt = 'CD ' + calc.cd;
+    ctx.font = '700 42px "JetBrains Mono", monospace';
+    var cdW = ctx.measureText(cdTxt).width + 52;
+    ctx.fillStyle = acc;
+    ctx.beginPath();
+    ctx.roundRect(W - pad - 56 - cdW, y - 34, cdW, 66, 16);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(cdTxt, W - pad - 56 - cdW + 26, y + 14);
+
+    y += 88;
+    ctx.font = '800 62px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.text;
+    wrapCanvasText(ctx, p ? p.nome : 'Cozinheiro', maxW).slice(0, 2).forEach(function (ln) {
+      ctx.fillText(ln, x, y);
+      y += 68;
+    });
+
+    y += 8;
+    ctx.font = '600 28px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.dim;
+    ctx.fillText('Nível ' + nv + ' (BP +' + prog.bp + ')' + (arqObj ? '  ·  ' + arqObj.nome : '') + '  ·  Petiscos ' + prog.dadosPetiscos + 'd4', x, y);
+    y += 46;
+
+    ctx.strokeStyle = tm.border;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(W - pad - 56, y);
+    ctx.stroke();
+    y += 52;
+
+    // Resumo de recursos
+    ctx.font = '700 24px "Work Sans", sans-serif';
+    ctx.fillStyle = acc;
+    ctx.fillText('RECURSOS & ESTOQUE', x, y);
+    y += 42;
+    var cart = sanitizarCarteira(typeof carteira !== 'undefined' ? carteira : carteiraPadrao());
+    var stats = [
+      'Carteira: ' + fmtMoeda(carteiraTotalPo(cart)) + ' (' + cart.po + ' PO, ' + cart.pp + ' PP, ' + cart.pc + ' PC)',
+      'Estoque de Ramos: ' + contarItensRamos(typeof estoqueRamos !== 'undefined' ? estoqueRamos : {}) + ' ramo(s)',
+      'Despensa de Criaturas: ' + (typeof despensa !== 'undefined' ? despensa.length : 0) + ' criatura(s) (' + contarPorcoesDespensa(typeof despensa !== 'undefined' ? despensa : []) + ' porções)',
+      'Cardápio da Sessão: ' + (typeof cardapio !== 'undefined' ? cardapio.length : 0) + ' prato(s)  ·  Livro de Receitas: ' + (typeof receitas !== 'undefined' ? receitas.length : 0)
+    ];
+    ctx.font = '600 26px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.text;
+    stats.forEach(function (s) {
+      ctx.fillText('• ' + s, x, y);
+      y += 44;
+    });
+
+    // Especialidade ativa (Barril) se Mixologista
+    var hab = habilidadesArquetipoAtivas(state);
+    if (hab.tem('mixologista', 3)) {
+      y += 18;
+      var rb = calcBarril(state.barril);
+      ctx.font = '700 24px "Work Sans", sans-serif';
+      ctx.fillStyle = acc;
+      ctx.fillText('BARRIL ARCANO DE DESTILAÇÃO', x, y);
+      y += 38;
+      ctx.font = '600 25px "Work Sans", sans-serif';
+      ctx.fillStyle = tm.dim;
+      ctx.fillText(fmtMoeda(rb.totalPoDia) + ' / ' + (rb.limitePoDia || 50) + ' PO/dia  ·  Peso atual: ' + fmtKg(rb.pesoKg), x, y);
+      y += 42;
+    }
+
+    // Última sessão no Diário
+    var ult = (typeof diario !== 'undefined' && diario.length) ? diario[0] : null;
+    if (ult) {
+      y += 22;
+      ctx.font = '700 24px "Work Sans", sans-serif';
+      ctx.fillStyle = acc;
+      ctx.fillText('ÚLTIMA SESSÃO NO DIÁRIO', x, y);
+      y += 38;
+      ctx.font = '700 27px "Work Sans", sans-serif';
+      ctx.fillStyle = tm.text;
+      ctx.fillText(ult.titulo + (ult.data ? ' (' + ult.data + ')' : ''), x, y);
+      y += 36;
+      ctx.font = '400 23px "Work Sans", sans-serif';
+      ctx.fillStyle = tm.dim;
+      wrapCanvasText(ctx, ult.resumo || ult.notas || '', maxW).slice(0, 3).forEach(function (ln) {
+        ctx.fillText(ln, x, y);
+        y += 30;
+      });
+    }
+
+    var footY = H - pad - 54;
+    ctx.strokeStyle = tm.border;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, footY - 46);
+    ctx.lineTo(W - pad - 56, footY - 46);
+    ctx.stroke();
+    ctx.font = '600 24px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.dim;
+    ctx.fillText('Cozinha do Cozinheiro · Guia de Xyleff Sualky (p. 28–42)', x, footY);
+  }
+
+  function renderCartaoAtual() {
+    if (cartaoModo === 'personagem') desenharCartaoPersonagem();
+    else desenharCartaoPrato();
+  }
+
   function abrirCartaoPrato(customSt) {
     if (!cartaoDlg) return;
+    cartaoModo = 'prato';
     cartaoStateRef = customSt || null;
+    if (cartaoVttBtn) cartaoVttBtn.hidden = false;
+    var tit = document.getElementById('cartao-title');
+    if (tit) tit.textContent = 'Cartão PNG 2× HD do Prato';
     ultimoFocoCartao = document.activeElement;
-    desenharCartaoPrato();
+    renderCartaoAtual();
+    cartaoDlg.showModal();
+  }
+  function abrirCartaoPersonagem() {
+    if (!cartaoDlg) return;
+    cartaoModo = 'personagem';
+    if (cartaoVttBtn) cartaoVttBtn.hidden = true;
+    var tit = document.getElementById('cartao-title');
+    if (tit) tit.textContent = 'Cartão PNG 2× HD do Personagem';
+    ultimoFocoCartao = document.activeElement;
+    renderCartaoAtual();
     cartaoDlg.showModal();
   }
   function fecharCartao() {
@@ -12975,14 +13458,14 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     b.addEventListener('click', function () {
       cartaoTema = b.dataset.cartaoTema || 'cozinha';
       cartaoTemaBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
-      desenharCartaoPrato();
+      renderCartaoAtual();
     });
   });
   cartaoCorBtns.forEach(function (b) {
     b.addEventListener('click', function () {
       cartaoCor = b.dataset.cartaoCor || '#2b6cb0';
       cartaoCorBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
-      desenharCartaoPrato();
+      renderCartaoAtual();
     });
   });
 
@@ -13270,6 +13753,673 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
   [encMutBusca, encMutGrau, encMutTipo].forEach(function (el) {
     if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', renderEncMutacoes);
   });
+  // Múltiplos Personagens, Mesas locais, Pacote da Mesa, link ?p=, Trava entre abas, Modo Sessão e Diário
+  var PERSONAGENS_KEY = 'cozinheiro-personagens-v1';
+  var MESAS_KEY = 'cozinheiro-mesas-v1';
+  var PERS_ATIVO_KEY = 'cozinheiro-personagem-ativo-v1';
+  var DIARIO_KEY = 'cozinheiro-diario-v1';
+  var SESSAO_KEY = 'cozinheiro-sessao-ativa-v1';
+
+  var mesas = [];
+  var personagens = [];
+  var personagemAtivoId = '';
+  var diario = [];
+  var sessaoAtiva = null;
+  var persTab = 'personagens';
+  var persCorNova = PERSONAGEM_CORES[0];
+  var ultimoFocoPers = null;
+
+  var persBtn = document.getElementById('pers-btn');
+  var persDotEl = document.getElementById('pers-dot');
+  var persBtnNomeEl = document.getElementById('pers-btn-nome');
+  var sessaoBtn = document.getElementById('sessao-btn');
+  var persDlg = document.getElementById('personagens-dialog');
+  var persClose = document.getElementById('personagens-close');
+  var persTabBtns = Array.prototype.slice.call(document.querySelectorAll('#pers-tabs [data-pers-tab]'));
+  var persViewPers = document.getElementById('pers-view-personagens');
+  var persViewMesas = document.getElementById('pers-view-mesas');
+  var persShareBtn = document.getElementById('pers-share-btn');
+  var persCartaoBtn = document.getElementById('pers-cartao-btn');
+  var persNovoNomeIn = document.getElementById('pers-novo-nome');
+  var persNovoCorBtns = Array.prototype.slice.call(document.querySelectorAll('#pers-novo-cores [data-pers-cor]'));
+  var persNovoAddBtn = document.getElementById('pers-novo-add-btn');
+  var persListEl = document.getElementById('pers-list');
+
+  var mesaNovaNomeIn = document.getElementById('mesa-nova-nome');
+  var mesaNovaAddBtn = document.getElementById('mesa-nova-add-btn');
+  var mesaExportBtn = document.getElementById('mesa-export-btn');
+  var mesaImportBtn = document.getElementById('mesa-import-btn');
+  var mesaImportFile = document.getElementById('mesa-import-file');
+  var mesaListEl = document.getElementById('mesa-list');
+
+  var diarioCountEl = document.getElementById('coz-diario-count');
+  var sessaoStatusEl = document.getElementById('coz-sessao-status');
+  var sessaoToggleBtn = document.getElementById('coz-sessao-toggle-btn');
+  var diarioTituloIn = document.getElementById('coz-diario-titulo');
+  var diarioNotasIn = document.getElementById('coz-diario-notas');
+  var diarioAddBtn = document.getElementById('coz-diario-add-btn');
+  var diarioListEl = document.getElementById('coz-diario-list');
+
+  // Trava entre abas: evita sobrescrever dados editados em outra aba aberta
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', function (ev) {
+      if (!ev || !ev.key) return;
+      if (ev.key === PERSONAGENS_KEY || ev.key === MESAS_KEY || ev.key === PERS_ATIVO_KEY) {
+        window._storageFrozen = true;
+        showToast(
+          'Personagens ou Mesas foram alterados em outra aba. Recarregue para sincronizar.',
+          'Recarregar',
+          function () { window.location.reload(); },
+          15000
+        );
+      }
+    });
+  }
+
+  function personagemAtivo() {
+    for (var i = 0; i < personagens.length; i++) {
+      if (personagens[i].id === personagemAtivoId) return personagens[i];
+    }
+    return personagens[0] || null;
+  }
+
+  function mesaPorId(id) {
+    for (var i = 0; i < mesas.length; i++) {
+      if (mesas[i].id === id) return mesas[i];
+    }
+    return mesas[0] || null;
+  }
+
+  function mesaAtiva() {
+    var p = personagemAtivo();
+    return mesaPorId(p ? p.mesaId : '');
+  }
+
+  function coletarDadosPersonagemAtual() {
+    return {
+      state: JSON.parse(JSON.stringify(state)),
+      cardapio: JSON.parse(JSON.stringify(cardapio)),
+      despensa: JSON.parse(JSON.stringify(despensa)),
+      estoqueRamos: JSON.parse(JSON.stringify(estoqueRamos)),
+      receitas: JSON.parse(JSON.stringify(receitas)),
+      grupo: JSON.parse(JSON.stringify(grupo)),
+      carteira: JSON.parse(JSON.stringify(carteira)),
+      caderno: JSON.parse(JSON.stringify(caderno)),
+      diario: JSON.parse(JSON.stringify(diario)),
+      sessaoAtiva: sessaoAtiva ? JSON.parse(JSON.stringify(sessaoAtiva)) : null
+    };
+  }
+
+  function persistirCampanha() {
+    var p = personagemAtivo();
+    if (p) p.dados = coletarDadosPersonagemAtual();
+    var m = mesaAtiva();
+    if (m) {
+      m.homebrewCriaturas = JSON.parse(JSON.stringify(homebrewCriaturas));
+      m.regrasCasa = JSON.parse(JSON.stringify(regrasCasa));
+    }
+    safeStorageSet(MESAS_KEY, JSON.stringify(mesas));
+    safeStorageSet(PERSONAGENS_KEY, JSON.stringify(personagens));
+    if (p) safeStorageSet(PERS_ATIVO_KEY, p.id);
+    safeStorageSet(DIARIO_KEY, JSON.stringify(diario));
+    if (sessaoAtiva) safeStorageSet(SESSAO_KEY, JSON.stringify(sessaoAtiva));
+    else { try { localStorage.removeItem(SESSAO_KEY); } catch (e) {} }
+  }
+
+  function aplicarPersonagemNaTela(p) {
+    if (!p) return;
+    personagemAtivoId = p.id;
+    var d = p.dados || {};
+    state = mergeEstado(d.state || estadoPadrao());
+    cardapio = Array.isArray(d.cardapio) ? JSON.parse(JSON.stringify(d.cardapio)) : [];
+    despensa = Array.isArray(d.despensa) ? JSON.parse(JSON.stringify(d.despensa)) : [];
+    estoqueRamos = Object.assign(estoqueRamosVazio(), d.estoqueRamos || {});
+    receitas = Array.isArray(d.receitas) ? JSON.parse(JSON.stringify(d.receitas)) : [];
+    grupo = Array.isArray(d.grupo) ? JSON.parse(JSON.stringify(d.grupo)) : [];
+    carteira = sanitizarCarteira(d.carteira || carteiraPadrao());
+    caderno = sanitizarCaderno(d.caderno || cadernoPadrao());
+    diario = sanitizarDiario(d.diario || []);
+    sessaoAtiva = d.sessaoAtiva || null;
+
+    var m = mesaPorId(p.mesaId);
+    if (m) {
+      p.mesaId = m.id;
+      homebrewCriaturas = Array.isArray(m.homebrewCriaturas) ? JSON.parse(JSON.stringify(m.homebrewCriaturas)) : [];
+      regrasCasa = sanitizarRegrasCasa(m.regrasCasa || regrasCasaPadrao());
+    }
+
+    saveState();
+    saveCardapio();
+    saveDespensa();
+    saveEstoqueRamos();
+    saveReceitas();
+    saveGrupo();
+    saveHomebrewCriaturas();
+    saveCarteira();
+    saveCaderno();
+    saveRegrasCasa();
+    safeStorageSet(PERS_ATIVO_KEY, p.id);
+    safeStorageSet(DIARIO_KEY, JSON.stringify(diario));
+    if (sessaoAtiva) safeStorageSet(SESSAO_KEY, JSON.stringify(sessaoAtiva));
+    else { try { localStorage.removeItem(SESSAO_KEY); } catch (e) {} }
+
+    hydrateForm();
+    renderCardapio();
+    renderDespensaLista();
+    renderEstoqueRamos();
+    renderReceitas();
+    renderGrupo();
+    renderHomebrewLista();
+    renderCarteira();
+    renderCaderno();
+    renderRegrasCasa();
+    renderCampanhaUI();
+  }
+
+  function loadCampanha() {
+    try {
+      var rawD = localStorage.getItem(DIARIO_KEY);
+      diario = rawD ? sanitizarDiario(JSON.parse(rawD)) : [];
+    } catch (e) { diario = []; }
+    try {
+      var rawS = localStorage.getItem(SESSAO_KEY);
+      sessaoAtiva = rawS ? JSON.parse(rawS) : null;
+    } catch (e) { sessaoAtiva = null; }
+
+    var rawMesas = null;
+    var rawPers = null;
+    var rawAtivo = '';
+    try {
+      rawMesas = JSON.parse(localStorage.getItem(MESAS_KEY) || 'null');
+      rawPers = JSON.parse(localStorage.getItem(PERSONAGENS_KEY) || 'null');
+      rawAtivo = localStorage.getItem(PERS_ATIVO_KEY) || '';
+    } catch (e) {}
+
+    if (!Array.isArray(rawMesas) || !rawMesas.length) {
+      mesas = [criarMesaObj('Mesa Principal', homebrewCriaturas, regrasCasa)];
+    } else {
+      mesas = sanitizarMesas(rawMesas);
+    }
+
+    if (!Array.isArray(rawPers) || !rawPers.length) {
+      var p0 = criarPersonagemObj('Cozinheiro Principal', PERSONAGEM_CORES[0], mesas[0].id, coletarDadosPersonagemAtual());
+      personagens = [p0];
+      personagemAtivoId = p0.id;
+      persistirCampanha();
+    } else {
+      personagens = sanitizarPersonagens(rawPers, mesas[0].id);
+      personagemAtivoId = rawAtivo && personagens.some(function (x) { return x.id === rawAtivo; })
+        ? rawAtivo
+        : personagens[0].id;
+    }
+    renderCampanhaUI();
+  }
+
+  function renderCampanhaUI() {
+    var p = personagemAtivo();
+    var m = mesaAtiva();
+    if (persBtnNomeEl && p) persBtnNomeEl.textContent = p.nome;
+    if (persDotEl && p) persDotEl.style.setProperty('--pers-cor', p.cor);
+    if (persBtn && p) {
+      persBtn.style.setProperty('--pers-cor', p.cor);
+      persBtn.title = p.nome + (m ? ' · ' + m.nome : '') + ' (Alt+P)';
+    }
+
+    var ativa = !!sessaoAtiva;
+    if (sessaoBtn) {
+      sessaoBtn.classList.toggle('is-active', ativa);
+      sessaoBtn.textContent = ativa ? 'Sessão ativa' : 'Iniciar sessão';
+    }
+    if (sessaoToggleBtn) {
+      sessaoToggleBtn.textContent = ativa ? 'Encerrar sessão' : 'Iniciar sessão';
+    }
+    if (sessaoStatusEl) {
+      sessaoStatusEl.textContent = ativa
+        ? ('Sessão iniciada em ' + (fmtDataBackup(sessaoAtiva.tsInicio) || 'agora') + '. Clique em Encerrar para gerar o resumo automático.')
+        : 'Nenhuma sessão ativa no momento.';
+    }
+
+    renderDiario();
+    if (persDlg && persDlg.open) {
+      renderPersonagensLista();
+      renderMesasLista();
+    }
+  }
+
+  function renderDiario() {
+    if (diarioCountEl) diarioCountEl.textContent = diario.length + (diario.length === 1 ? ' sessão' : ' sessões');
+    if (!diarioListEl) return;
+    diarioListEl.innerHTML = '';
+    if (!diario.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.style.margin = '0';
+      p.textContent = 'Nenhuma sessão registrada ainda. Use "Iniciar sessão" acima ou registre manualmente.';
+      diarioListEl.appendChild(p);
+      return;
+    }
+    diario.forEach(function (entry, idx) {
+      var card = document.createElement('div');
+      card.className = 'coz-sel-card';
+      var head = document.createElement('div');
+      head.className = 'coz-sel-head';
+      var title = document.createElement('span');
+      title.className = 'coz-sel-title';
+      title.textContent = entry.titulo + (entry.data ? ' · ' + entry.data : '');
+
+      var acts = document.createElement('div');
+      acts.className = 'coz-inline-actions';
+      var cpBtn = document.createElement('button');
+      cpBtn.type = 'button';
+      cpBtn.className = 'btn-ghost li-open-btn';
+      cpBtn.textContent = 'Copiar';
+      cpBtn.addEventListener('click', function () {
+        var txt = '**' + entry.titulo + '**' + (entry.data ? ' (' + entry.data + ')' : '') +
+          (entry.resumo ? '\n• ' + entry.resumo : '') + (entry.notas ? '\n• ' + entry.notas : '');
+        copyText(txt, cpBtn, 'Registro copiado!');
+      });
+      var rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'btn-remove';
+      rmBtn.style.height = '26px';
+      rmBtn.style.width = '26px';
+      rmBtn.innerHTML = ICON_X;
+      rmBtn.setAttribute('aria-label', 'Remover registro do diário');
+      rmBtn.addEventListener('click', function () {
+        var rem = diario.splice(idx, 1)[0];
+        persistirCampanha();
+        renderDiario();
+        showToast('Registro removido do Diário.', 'Desfazer', function () {
+          diario.splice(idx, 0, rem);
+          persistirCampanha();
+          renderDiario();
+        });
+      });
+      acts.appendChild(cpBtn);
+      acts.appendChild(rmBtn);
+      head.appendChild(title);
+      head.appendChild(acts);
+      card.appendChild(head);
+      if (entry.resumo) {
+        var r = document.createElement('p');
+        r.className = 'coz-sel-desc';
+        r.textContent = entry.resumo;
+        card.appendChild(r);
+      }
+      if (entry.notas) {
+        var n = document.createElement('p');
+        n.className = 'coz-sel-desc';
+        n.textContent = entry.notas;
+        card.appendChild(n);
+      }
+      diarioListEl.appendChild(card);
+    });
+  }
+
+  function alternarModoSessao() {
+    var ctx = {
+      state: state,
+      cardapio: cardapio,
+      despensa: despensa,
+      estoqueRamos: estoqueRamos,
+      carteira: carteira
+    };
+    if (!sessaoAtiva) {
+      sessaoAtiva = capturarFotoSessao(ctx);
+      persistirCampanha();
+      renderCampanhaUI();
+      showToast('Modo Sessão iniciado! Quando terminar, clique em "Sessão ativa" para gerar o resumo.');
+      return;
+    }
+    var p = personagemAtivo();
+    var res = resumirSessao(sessaoAtiva, ctx, p ? p.nome : 'Cozinheiro');
+    var agora = new Date();
+    var dataFmt = String(agora.getDate()).padStart(2, '0') + '/' + String(agora.getMonth() + 1).padStart(2, '0') + '/' + agora.getFullYear();
+    diario.unshift({
+      id: 'dia-' + Date.now().toString(36),
+      titulo: 'Sessão #' + (diario.length + 1),
+      data: dataFmt,
+      resumo: res.resumoTexto,
+      notas: ''
+    });
+    sessaoAtiva = null;
+    persistirCampanha();
+    renderCampanhaUI();
+    showToast('Sessão encerrada: ' + res.resumoTexto, 'Copiar Discord', function () {
+      copyText(res.discordTexto, sessaoBtn, 'Resumo da sessão copiado!');
+    }, 9000);
+  }
+
+  if (sessaoBtn) sessaoBtn.addEventListener('click', alternarModoSessao);
+  if (sessaoToggleBtn) sessaoToggleBtn.addEventListener('click', alternarModoSessao);
+
+  if (diarioAddBtn) {
+    diarioAddBtn.addEventListener('click', function () {
+      var tit = diarioTituloIn ? diarioTituloIn.value.trim() : '';
+      var nts = diarioNotasIn ? diarioNotasIn.value.trim() : '';
+      if (!tit && !nts) { showToast('Informe um título ou nota para registrar.'); return; }
+      var agora = new Date();
+      var dataFmt = String(agora.getDate()).padStart(2, '0') + '/' + String(agora.getMonth() + 1).padStart(2, '0') + '/' + agora.getFullYear();
+      diario.unshift({
+        id: 'dia-' + Date.now().toString(36),
+        titulo: tit || ('Sessão #' + (diario.length + 1)),
+        data: dataFmt,
+        resumo: '',
+        notas: nts
+      });
+      if (diarioTituloIn) diarioTituloIn.value = '';
+      if (diarioNotasIn) diarioNotasIn.value = '';
+      persistirCampanha();
+      renderDiario();
+      showToast('Registro adicionado ao Diário.');
+    });
+  }
+
+  // Modal Personagens & Mesas
+  function renderPersonagensLista() {
+    if (!persListEl) return;
+    persListEl.innerHTML = '';
+    personagens.forEach(function (p, idx) {
+      var isAtivo = p.id === personagemAtivoId;
+      var card = document.createElement('div');
+      card.className = 'coz-sel-card' + (isAtivo ? ' pers-card-active' : '');
+      var head = document.createElement('div');
+      head.className = 'coz-sel-head';
+
+      var title = document.createElement('div');
+      title.className = 'coz-sel-title';
+      var dot = document.createElement('span');
+      dot.className = 'pers-dot';
+      dot.style.setProperty('--pers-cor', p.cor);
+      title.appendChild(dot);
+      title.appendChild(document.createTextNode(p.nome + (isAtivo ? ' (ativo)' : '')));
+
+      var mObj = mesaPorId(p.mesaId);
+      var stP = isAtivo ? state : ((p.dados && p.dados.state) || estadoPadrao());
+      var tag = document.createElement('span');
+      tag.className = 'coz-grau';
+      tag.textContent = 'Nv. ' + clampNivel(stP.nivel) + (mObj ? ' · ' + mObj.nome : '');
+      title.appendChild(tag);
+
+      var acts = document.createElement('div');
+      acts.className = 'coz-inline-actions';
+      if (!isAtivo) {
+        var useBtn = document.createElement('button');
+        useBtn.type = 'button';
+        useBtn.className = 'btn-ghost li-open-btn';
+        useBtn.textContent = 'Usar';
+        useBtn.addEventListener('click', function () {
+          persistirCampanha();
+          aplicarPersonagemNaTela(p);
+          fecharPersonagens();
+          showToast('Personagem ativo: ' + p.nome);
+        });
+        acts.appendChild(useBtn);
+      }
+      if (personagens.length > 1) {
+        var rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'btn-remove';
+        rmBtn.style.height = '26px';
+        rmBtn.style.width = '26px';
+        rmBtn.innerHTML = ICON_X;
+        rmBtn.setAttribute('aria-label', 'Remover personagem ' + p.nome);
+        rmBtn.addEventListener('click', function () {
+          var prevList = JSON.parse(JSON.stringify(personagens));
+          var prevId = personagemAtivoId;
+          personagens.splice(idx, 1);
+          if (isAtivo) aplicarPersonagemNaTela(personagens[0]);
+          persistirCampanha();
+          renderPersonagensLista();
+          showToast('Personagem removido: ' + p.nome, 'Desfazer', function () {
+            personagens = prevList;
+            personagemAtivoId = prevId;
+            aplicarPersonagemNaTela(personagemAtivo());
+            persistirCampanha();
+            renderPersonagensLista();
+          });
+        });
+        acts.appendChild(rmBtn);
+      }
+      head.appendChild(title);
+      head.appendChild(acts);
+      card.appendChild(head);
+      persListEl.appendChild(card);
+    });
+  }
+
+  function renderMesasLista() {
+    if (!mesaListEl) return;
+    mesaListEl.innerHTML = '';
+    var pAtivo = personagemAtivo();
+    mesas.forEach(function (m) {
+      var isAtiva = pAtivo && pAtivo.mesaId === m.id;
+      var card = document.createElement('div');
+      card.className = 'coz-sel-card' + (isAtiva ? ' pers-card-active' : '');
+      var head = document.createElement('div');
+      head.className = 'coz-sel-head';
+      var title = document.createElement('div');
+      title.className = 'coz-sel-title';
+      title.textContent = m.nome + (isAtiva ? ' (vinculada)' : '');
+      var hbN = isAtiva ? homebrewCriaturas.length : (m.homebrewCriaturas ? m.homebrewCriaturas.length : 0);
+      var rcN = regrasCasaAlteradas(isAtiva ? regrasCasa : m.regrasCasa).length;
+      var tag = document.createElement('span');
+      tag.className = 'coz-grau';
+      tag.textContent = hbN + ' homebrew · ' + (rcN ? rcN + ' regra(s)' : 'Guia padrão');
+      title.appendChild(tag);
+
+      var acts = document.createElement('div');
+      acts.className = 'coz-inline-actions';
+      if (!isAtiva) {
+        var linkBtn = document.createElement('button');
+        linkBtn.type = 'button';
+        linkBtn.className = 'btn-ghost li-open-btn';
+        linkBtn.textContent = 'Usar nesta conta';
+        linkBtn.addEventListener('click', function () {
+          persistirCampanha();
+          if (pAtivo) pAtivo.mesaId = m.id;
+          aplicarPersonagemNaTela(pAtivo);
+          persistirCampanha();
+          renderMesasLista();
+          showToast('Personagem vinculado à mesa: ' + m.nome);
+        });
+        acts.appendChild(linkBtn);
+      }
+      head.appendChild(title);
+      head.appendChild(acts);
+      card.appendChild(head);
+      mesaListEl.appendChild(card);
+    });
+  }
+
+  function setPersTab(t) {
+    persTab = t === 'mesas' ? 'mesas' : 'personagens';
+    persTabBtns.forEach(function (b) {
+      var on = b.dataset.persTab === persTab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (persViewPers) persViewPers.hidden = persTab !== 'personagens';
+    if (persViewMesas) persViewMesas.hidden = persTab !== 'mesas';
+    if (persTab === 'personagens') renderPersonagensLista();
+    else renderMesasLista();
+  }
+  persTabBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setPersTab(b.dataset.persTab); });
+  });
+
+  function abrirPersonagens(tab) {
+    if (!persDlg) return;
+    persistirCampanha();
+    ultimoFocoPers = document.activeElement;
+    setPersTab(tab || 'personagens');
+    persDlg.showModal();
+  }
+  function fecharPersonagens() {
+    if (persDlg && persDlg.open) persDlg.close();
+  }
+
+  if (persBtn) persBtn.addEventListener('click', function () { abrirPersonagens('personagens'); });
+  if (persClose) persClose.addEventListener('click', fecharPersonagens);
+  if (persDlg) {
+    persDlg.addEventListener('close', function () {
+      if (ultimoFocoPers && typeof ultimoFocoPers.focus === 'function') ultimoFocoPers.focus();
+    });
+    persDlg.addEventListener('click', function (ev) {
+      if (ev.target === persDlg) fecharPersonagens();
+    });
+  }
+
+  persNovoCorBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      persCorNova = b.dataset.persCor || PERSONAGEM_CORES[0];
+      persNovoCorBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
+    });
+  });
+
+  if (persNovoAddBtn) {
+    persNovoAddBtn.addEventListener('click', function () {
+      var nome = persNovoNomeIn ? persNovoNomeIn.value.trim() : '';
+      if (!nome) { showToast('Informe o nome do novo personagem.'); return; }
+      persistirCampanha();
+      var mAtual = mesaAtiva();
+      var novo = criarPersonagemObj(nome, persCorNova, mAtual ? mAtual.id : mesas[0].id, {
+        state: estadoPadrao(),
+        cardapio: [],
+        despensa: [],
+        estoqueRamos: estoqueRamosVazio(),
+        receitas: [],
+        grupo: [],
+        carteira: carteiraPadrao(),
+        caderno: cadernoPadrao(),
+        diario: [],
+        sessaoAtiva: null
+      });
+      personagens.push(novo);
+      if (persNovoNomeIn) persNovoNomeIn.value = '';
+      aplicarPersonagemNaTela(novo);
+      persistirCampanha();
+      renderPersonagensLista();
+      showToast('Personagem criado e ativado: ' + nome);
+    });
+  }
+
+  if (mesaNovaAddBtn) {
+    mesaNovaAddBtn.addEventListener('click', function () {
+      var nome = mesaNovaNomeIn ? mesaNovaNomeIn.value.trim() : '';
+      if (!nome) { showToast('Informe o nome da nova Mesa.'); return; }
+      persistirCampanha();
+      var nova = criarMesaObj(nome, [], regrasCasaPadrao());
+      mesas.push(nova);
+      if (mesaNovaNomeIn) mesaNovaNomeIn.value = '';
+      var pAt = personagemAtivo();
+      if (pAt) pAt.mesaId = nova.id;
+      aplicarPersonagemNaTela(pAt);
+      persistirCampanha();
+      renderMesasLista();
+      showToast('Mesa criada e vinculada: ' + nome);
+    });
+  }
+
+  if (mesaExportBtn) {
+    mesaExportBtn.addEventListener('click', function () {
+      persistirCampanha();
+      var m = mesaAtiva();
+      var pkt = montarPacoteMesa(m);
+      baixarArquivo('pacote-mesa-' + normalizeSearch(m.nome).replace(/[^a-z0-9]+/g, '-') + '.json', JSON.stringify(pkt, null, 2), 'application/json;charset=utf-8');
+      showToast('Pacote da Mesa exportado: ' + m.nome);
+    });
+  }
+
+  if (mesaImportBtn && mesaImportFile) {
+    mesaImportBtn.addEventListener('click', function () { mesaImportFile.click(); });
+    mesaImportFile.addEventListener('change', function () {
+      var file = mesaImportFile.files && mesaImportFile.files[0];
+      mesaImportFile.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var val = validarPacoteMesa(JSON.parse(String(reader.result || '')));
+          if (!val.ok) { showToast(val.erro); return; }
+          persistirCampanha();
+          var nova = criarMesaObj(val.nome, val.homebrewCriaturas, val.regrasCasa);
+          mesas.push(nova);
+          var pAt = personagemAtivo();
+          if (pAt) pAt.mesaId = nova.id;
+          aplicarPersonagemNaTela(pAt);
+          persistirCampanha();
+          renderMesasLista();
+          showToast('Pacote da Mesa importado: ' + val.nome);
+        } catch (e) {
+          showToast('Não foi possível ler o Pacote da Mesa.');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  if (persShareBtn) {
+    persShareBtn.addEventListener('click', function () {
+      persistirCampanha();
+      var p = personagemAtivo();
+      var base = /^https?:$/.test(location.protocol) ? (location.origin + location.pathname) : SITE_URL;
+      var url = base + '?p=' + codificarLinkPersonagem(p, coletarDadosPersonagemAtual());
+      var msg = url.length > 4000
+        ? 'Link copiado (longo: ' + url.length + ' caracteres; prefira backup .json).'
+        : 'Link do personagem (?p=) copiado!';
+      copyText(url, persShareBtn, msg);
+    });
+  }
+
+  if (persCartaoBtn) {
+    persCartaoBtn.addEventListener('click', function () {
+      fecharPersonagens();
+      if (typeof abrirCartaoPersonagem === 'function') abrirCartaoPersonagem();
+    });
+  }
+
+  function checkSharedPersonagem() {
+    var q = window.location.search || '';
+    var m = q.match(/[?&]p=([^&]*)/);
+    if (!m) return;
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } catch (e) {}
+    if (!m[1]) { showToast('Link de personagem inválido ou cortado.'); return; }
+    var res = decodificarLinkPersonagem(m[1]);
+    if (!res.ok) {
+      showToast(res.motivo === 'foreign' ? 'Este link de personagem pertence a outra calculadora.' : 'Link de personagem inválido ou cortado.');
+      return;
+    }
+    var prevPers = JSON.parse(JSON.stringify(personagens));
+    var prevId = personagemAtivoId;
+    persistirCampanha();
+    var mAtual = mesaAtiva();
+    var novo = criarPersonagemObj(res.nome, res.cor, mAtual ? mAtual.id : mesas[0].id, {
+      state: mergeEstado(res.dados.state),
+      cardapio: [],
+      despensa: [],
+      estoqueRamos: Object.assign(estoqueRamosVazio(), res.dados.estoqueRamos || {}),
+      receitas: res.dados.receitas || [],
+      grupo: [],
+      carteira: sanitizarCarteira(res.dados.carteira),
+      caderno: cadernoPadrao(),
+      diario: [],
+      sessaoAtiva: null
+    });
+    personagens.push(novo);
+    aplicarPersonagemNaTela(novo);
+    persistirCampanha();
+    showToast('Personagem importado do link: ' + novo.nome, 'Desfazer', function () {
+      personagens = prevPers;
+      personagemAtivoId = prevId;
+      aplicarPersonagemNaTela(personagemAtivo());
+      persistirCampanha();
+    }, 9000);
+  }
   // Ficha do Cozinheiro (Alt+F), Paleta de comandos (Ctrl+K) e Atalhos de teclado (?)
   var fichaBtn = document.getElementById('ficha-btn');
   var fichaDlg = document.getElementById('ficha-dialog');
@@ -13349,6 +14499,10 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     { nome: 'Ir para aba Temperos e Despensa', atalho: '2', run: function () { setOficina('despensa'); } },
     { nome: 'Ir para aba Especialidades', atalho: '3', run: function () { setOficina('especialidades'); } },
     { nome: 'Abrir Ficha do Cozinheiro', atalho: 'Alt+F', run: function () { abrirFicha(); } },
+    { nome: 'Trocar Personagem ou Mesa', atalho: 'Alt+P', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('personagens'); } },
+    { nome: 'Iniciar / Encerrar Modo Sessão', atalho: '', run: function () { if (typeof alternarModoSessao === 'function') alternarModoSessao(); } },
+    { nome: 'Abrir Diário de Campanha', atalho: '', run: function () { abrirFicha('coz-diario-details'); } },
+    { nome: 'Gerar Cartão PNG do Personagem', atalho: '', run: function () { if (typeof abrirCartaoPersonagem === 'function') abrirCartaoPersonagem(); } },
     { nome: 'Abrir Carteira (PO, PP e PC)', atalho: 'Alt+C', run: function () { abrirFicha('coz-carteira-details'); } },
     { nome: 'Abrir Regras da Casa', atalho: '', run: function () { abrirFicha('coz-regras-casa-details'); } },
     { nome: 'Abrir Enciclopédia de Criaturas e Mutações', atalho: '', run: function () { if (typeof abrirEnciclopedia === 'function') abrirEnciclopedia('criaturas'); } },
@@ -13472,6 +14626,11 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
         else abrirFicha();
         return;
       }
+      if (k === 'p') {
+        ev.preventDefault();
+        if (typeof abrirPersonagens === 'function') abrirPersonagens('personagens');
+        return;
+      }
       if (k === 'c') {
         ev.preventDefault();
         abrirFicha('coz-carteira-details');
@@ -13559,7 +14718,9 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
   renderCarteira();
   renderCaderno();
   renderRegrasCasa();
+  if (typeof loadCampanha === 'function') loadCampanha();
   checkSharedCardapio();
+  if (typeof checkSharedPersonagem === 'function') checkSharedPersonagem();
 
   window._onStorageError = function () {
     showToast('Não foi possível salvar no navegador (armazenamento cheio ou bloqueado). Faça um backup .json.');

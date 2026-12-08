@@ -290,6 +290,9 @@
     { key: 'cozinheiro-carteira-v1', label: 'Carteira (PO, PP e PC)' },
     { key: 'cozinheiro-caderno-v1', label: 'Caderno da Cozinha' },
     { key: 'cozinheiro-regras-casa-v1', label: 'Regras da Casa' },
+    { key: 'cozinheiro-personagens-v1', label: 'Personagens' },
+    { key: 'cozinheiro-mesas-v1', label: 'Mesas locais' },
+    { key: 'cozinheiro-diario-v1', label: 'Diário de Campanha' },
     { key: AUTOSNAP_KEY, label: 'Ponto de Recuperação' }
   ];
 
