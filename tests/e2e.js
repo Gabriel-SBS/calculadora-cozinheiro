@@ -128,6 +128,40 @@ const path = require('path');
   if (segMoedaCount < 3) throw new Error('Botões PO/PP/PC não renderizaram no Barril: ' + segMoedaCount);
   await page.keyboard.press('1');
 
+  // 8) Cartão PNG 2x HD, Enciclopédia (Criaturas + Mutações) e Regras da Casa (v2.9)
+  await page.click('#cartao-prato-btn');
+  await page.waitForFunction(() => document.getElementById('cartao-dialog').open);
+  await page.locator('#cartao-temas [data-cartao-tema="pergaminho"]').click();
+  const canvasW = await page.evaluate(() => document.getElementById('cartao-canvas').width);
+  if (canvasW !== 1080) throw new Error('Cartão PNG não renderizou em 1080px: ' + canvasW);
+  await page.click('#cartao-close');
+  await page.waitForFunction(() => !document.getElementById('cartao-dialog').open);
+
+  await page.click('#enciclopedia-btn');
+  await page.waitForFunction(() => document.getElementById('enciclopedia-dialog').open);
+  await page.fill('#enc-cri-busca', 'Urso');
+  const encRes = await page.locator('#enc-cri-list .coz-sel-card').count();
+  if (encRes < 1) throw new Error('Enciclopédia não encontrou Urso: ' + encRes);
+  await page.locator('#enc-tabs [data-enc-tab="mutacoes"]').click();
+  const mutRes = await page.locator('#enc-mut-list .coz-sel-card').count();
+  if (mutRes !== 21) throw new Error('Enciclopédia deveria listar 21 mutações: ' + mutRes);
+  await page.click('#enciclopedia-close');
+  await page.waitForFunction(() => !document.getElementById('enciclopedia-dialog').open);
+
+  // Regras da Casa ativa selo discreto no topo e restaura ao padrão
+  await page.click('#ficha-btn');
+  await page.waitForFunction(() => document.getElementById('ficha-dialog').open);
+  await page.locator('#coz-regras-casa-details > summary').click();
+  await page.fill('#coz-rc-artesao', '30');
+  await page.dispatchEvent('#coz-rc-artesao', 'input');
+  const badgeHidden = await page.evaluate(() => document.getElementById('regras-casa-badge').hidden);
+  if (badgeHidden) throw new Error('Selo Regras da Casa não apareceu ao alterar Artesão');
+  await page.click('#coz-rc-reset-btn');
+  const badgeRestored = await page.evaluate(() => document.getElementById('regras-casa-badge').hidden);
+  if (!badgeRestored) throw new Error('Selo Regras da Casa não sumiu após restaurar padrão');
+  await page.click('#ficha-close');
+  await page.waitForFunction(() => !document.getElementById('ficha-dialog').open);
+
   // Testar + Cardápio direto no Livro de Receitas
   await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();
   const cardPlusCount = await page.locator('#lista-items li').count();
@@ -244,7 +278,7 @@ const path = require('path');
     console.error('Erros no console/página:', errors);
     process.exit(1);
   }
-  console.log('E2E Cozinheiro OK: 10 fluxos sem erros.');
+  console.log('E2E Cozinheiro OK: 11 fluxos sem erros.');
 })().catch((err) => {
   console.error(err);
   process.exit(1);

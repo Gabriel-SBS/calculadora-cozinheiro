@@ -2938,6 +2938,45 @@
     }
   }
 
+  /* Cartão PNG 2x HD, Enciclopédia e selo Regras da Casa */
+  .rc-badge {
+    border-color: color-mix(in srgb, var(--warn, #d69e2e) 55%, var(--border));
+    color: var(--warn, #d69e2e);
+  }
+  .cartao-cor-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: var(--c);
+    cursor: pointer;
+    padding: 0;
+  }
+  .cartao-cor-btn.active {
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .cartao-preview-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  #cartao-canvas {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+  }
+  .enc-list {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
 </style>
 </head>
 <body>
@@ -2967,10 +3006,12 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.8</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.9</span>
         </button>
         <button type="button" class="nov-btn" id="ficha-btn" title="Ficha do Cozinheiro (Alt+F): Carteira, Grupo, Caderno, Economia e Tabela 1–20">Ficha</button>
+        <button type="button" class="nov-btn" id="enciclopedia-btn" title="Enciclopédia de Criaturas (308+) e Mutações (21)">Enciclopédia</button>
         <button type="button" class="nov-btn" id="resumo-mestre-btn" title="Copiar resumo completo do Cozinheiro para o Discord/Mestre (Alt+R)">Resumo p/ Mestre</button>
+        <button type="button" class="nov-btn rc-badge" id="regras-casa-badge" hidden></button>
       </div>
       <p class="sub" id="hero-sub">Refeições Mágicas, Petiscos, Mutações e Temperos Metamágicos do Guia de Xyleff Sualky (p. 28–42).</p>
     </div>
@@ -3749,6 +3790,7 @@
     <div class="result-actions">
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar ao cardápio</button>
       <button type="button" class="btn-ghost" id="copy-btn">Copiar prato</button>
+      <button type="button" class="btn-ghost" id="cartao-prato-btn">Cartão PNG</button>
       <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
     </div>
     <div class="receipt">
@@ -3972,6 +4014,48 @@
         <div class="mods-body" id="coz-economia-body"></div>
       </details>
 
+      <details class="mods" id="coz-regras-casa-details">
+        <summary class="mods-summary">Regras da Casa <span class="mods-total" id="coz-rc-status">Padrão do Guia</span></summary>
+        <div class="mods-body">
+          <p class="magicos-note">100% igual ao Guia por padrão. Altere só se a mesa combinar ajustes próprios (um selo discreto aparece no topo).</p>
+          <div class="coz-grid-2">
+            <div class="field-group">
+              <label for="coz-rc-artesao">Desconto Artesão (%)</label>
+              <input id="coz-rc-artesao" type="number" min="0" max="50" step="5" value="20" />
+            </div>
+            <div class="field-group">
+              <label for="coz-rc-economia">Economia da campanha (×)</label>
+              <input id="coz-rc-economia" type="number" min="0.5" max="2" step="0.1" value="1" />
+            </div>
+            <div class="field-group">
+              <label for="coz-rc-frasco">Volume padrão do frasco no Barril (L, 0 = manual)</label>
+              <input id="coz-rc-frasco" type="number" min="0" max="5" step="0.05" value="0" />
+            </div>
+            <div class="field-group">
+              <label for="coz-rc-barril-po">Limite do Barril (PO/dia)</label>
+              <input id="coz-rc-barril-po" type="number" min="5" max="500" step="5" value="50" />
+            </div>
+            <div class="field-group">
+              <label for="coz-rc-barril-lit">Limite líquido barato (L/dia)</label>
+              <input id="coz-rc-barril-lit" type="number" min="0.5" max="10" step="0.5" value="3" />
+            </div>
+            <div class="field-group">
+              <label for="coz-rc-ativas-modo">Limite de refeições ativas</label>
+              <div class="coz-inline-form">
+                <select id="coz-rc-ativas-modo">
+                  <option value="bp">Igual ao BP (padrão)</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+                <input id="coz-rc-ativas-custom" type="number" min="1" max="20" step="1" value="2" style="max-width:72px" aria-label="Limite personalizado de refeições ativas" hidden />
+              </div>
+            </div>
+          </div>
+          <div class="coz-inline-actions">
+            <button type="button" class="btn-reset" id="coz-rc-reset-btn">restaurar padrão do Guia</button>
+          </div>
+        </div>
+      </details>
+
       <details class="mods" id="coz-ref-classe-details">
         <summary class="mods-summary">Referência Rápida da Classe (p. 29) <span class="mods-total">1d8 · CON / INT</span></summary>
         <div class="mods-body">
@@ -4028,6 +4112,105 @@
         <div class="diag-row"><span>Abrir Paleta de comandos</span><strong>Ctrl + K</strong></div>
         <div class="diag-row"><span>Abrir esta janela de atalhos</span><strong>?</strong></div>
         <div class="diag-row"><span>Fechar janela ou menu aberto</span><strong>Esc</strong></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog ficha-dialog" id="cartao-dialog" aria-labelledby="cartao-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="cartao-title">Cartão PNG 2× HD do Prato</h2>
+        <p class="nov-sub">Escolha tema e cor para baixar, colar no Discord ou exportar JSON (VTT)</p>
+      </div>
+      <button type="button" class="nov-close" id="cartao-close" aria-label="Fechar cartão" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="coz-downtime-bar" id="cartao-temas">
+        <span class="coz-downtime-lbl">Tema:</span>
+        <button type="button" class="btn-chip active" data-cartao-tema="cozinha">Cozinha</button>
+        <button type="button" class="btn-chip" data-cartao-tema="despensa">Temperos</button>
+        <button type="button" class="btn-chip" data-cartao-tema="especialidades">Especialidades</button>
+        <button type="button" class="btn-chip" data-cartao-tema="pergaminho">Pergaminho</button>
+        <button type="button" class="btn-chip" data-cartao-tema="mitica">Carta Mítica</button>
+      </div>
+      <div class="coz-downtime-bar" id="cartao-cores">
+        <span class="coz-downtime-lbl">Destaque:</span>
+        <button type="button" class="cartao-cor-btn active" data-cartao-cor="#2b6cb0" style="--c:#2b6cb0" aria-label="Azul"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#2f855a" style="--c:#2f855a" aria-label="Verde"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#805ad5" style="--c:#805ad5" aria-label="Roxo"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#c53030" style="--c:#c53030" aria-label="Carmesim"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#c07a1a" style="--c:#c07a1a" aria-label="Dourado"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#0d9488" style="--c:#0d9488" aria-label="Turquesa"></button>
+      </div>
+      <div class="cartao-preview-wrap">
+        <canvas id="cartao-canvas" width="1080" height="1360"></canvas>
+      </div>
+      <div class="bkp-foot">
+        <button type="button" class="btn-ghost btn-strong" id="cartao-baixar-btn">Baixar PNG</button>
+        <button type="button" class="btn-ghost" id="cartao-copiar-btn">Copiar imagem</button>
+        <button type="button" class="btn-ghost" id="cartao-vtt-btn">JSON (VTT)</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog ficha-dialog" id="enciclopedia-dialog" aria-labelledby="enciclopedia-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="enciclopedia-title">Enciclopédia de Criaturas &amp; Mutações</h2>
+        <p class="nov-sub">308+ criaturas (SRD e Homebrew) integradas à Despensa + 21 mutações</p>
+      </div>
+      <button type="button" class="nov-close" id="enciclopedia-close" aria-label="Fechar enciclopédia" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="segmented" id="enc-tabs" role="tablist">
+        <button type="button" class="seg-btn active" data-enc-tab="criaturas" role="tab" aria-selected="true">Criaturas (308+)</button>
+        <button type="button" class="seg-btn" data-enc-tab="mutacoes" role="tab" aria-selected="false">Mutações (21)</button>
+      </div>
+      <div id="enc-view-criaturas">
+        <div class="coz-inline-form" style="margin-bottom:8px">
+          <input id="enc-cri-busca" type="search" placeholder="Buscar criatura (PT-BR ou inglês)..." autocomplete="off" aria-label="Buscar criatura na enciclopédia" />
+          <select id="enc-cri-tipo" aria-label="Filtrar por tipo de criatura"><option value="">Todos os tipos</option></select>
+          <select id="enc-cri-tam" aria-label="Filtrar por tamanho">
+            <option value="">Todos tamanhos</option>
+            <option value="miudo">Miúdo</option>
+            <option value="pequeno">Pequeno</option>
+            <option value="medio">Médio</option>
+            <option value="grande">Grande</option>
+            <option value="enorme">Enorme</option>
+            <option value="imenso">Imenso</option>
+          </select>
+        </div>
+        <div class="coz-sel-head" style="margin-bottom:8px">
+          <label class="coz-check-inline"><input type="checkbox" id="enc-cri-desp-chk" /> Só na Despensa</label>
+          <span class="mao-obra-note" id="enc-cri-count" style="margin:0"></span>
+        </div>
+        <div class="coz-sel-list enc-list" id="enc-cri-list"></div>
+      </div>
+      <div id="enc-view-mutacoes" hidden>
+        <div class="coz-inline-form" style="margin-bottom:8px">
+          <input id="enc-mut-busca" type="search" placeholder="Filtrar mutações por nome ou efeito..." autocomplete="off" aria-label="Filtrar mutações" />
+          <select id="enc-mut-grau" aria-label="Filtrar por grau">
+            <option value="">Todos os graus</option>
+            <option value="fraco">Fraco</option>
+            <option value="medio">Médio</option>
+            <option value="forte">Forte</option>
+            <option value="incalculavel">Incalculável</option>
+          </select>
+          <select id="enc-mut-tipo" aria-label="Filtrar por tipo de mutação">
+            <option value="">Benéficas e Maléficas</option>
+            <option value="benefica">Só Benéficas</option>
+            <option value="malefica">Só Maléficas</option>
+          </select>
+        </div>
+        <div class="coz-sel-list enc-list" id="enc-mut-list"></div>
       </div>
     </div>
   </div>
@@ -4562,9 +4745,21 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v2.8';
+  var NOVIDADES_VERSAO = 'v2.9';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.9',
+      titulo: 'Cartão PNG 2× HD, Enciclopédia e Regras da Casa',
+      novo: [
+        'Cartão PNG 2× HD do Prato (botão no painel de resultado e na paleta Ctrl+K) com 5 temas (Cozinha, Temperos, Especialidades, Pergaminho e Carta Mítica), 6 cores de destaque, Baixar PNG, Copiar imagem pro Discord e exportar JSON (VTT).',
+        'Enciclopédia de Criaturas & Mutações no topo: explora todas as 308+ criaturas (SRD e Homebrew) com filtro por tipo, tamanho e "Só na Despensa" (mostrando porções restantes), botões Cozinhar com esta e + Despensa, além da aba das 21 mutações.',
+        'Bloco Regras da Casa dentro da Ficha (100% igual ao Guia por padrão, com selo discreto no topo quando alterado): desconto Artesão, economia da campanha, volume padrão do frasco no Barril, limites diários do Barril e limite de refeições ativas.'
+      ],
+      alterado: [
+        'As Regras da Casa entram no Backup v2 e no Diagnóstico para viajar junto com o resto da campanha.'
+      ]
+    },
     {
       versao: 'v2.8',
       titulo: 'Ficha do Cozinheiro (Alt+F), Paleta Ctrl+K, menus e celular',
@@ -4894,6 +5089,103 @@
   function estadoPadrao() {
     return JSON.parse(JSON.stringify(DEFAULTS));
   }
+// Regras da Casa da Cozinha (100% igual ao Guia por padrão) e exportação JSON (VTT) do Prato.
+
+function regrasCasaPadrao() {
+  return {
+    artesaoDescPct: 20,
+    multEconomia: 1,
+    barrilVolumeFrascoL: 0,
+    barrilLimitePoDia: 50,
+    barrilLimiteLitrosBarato: 3,
+    limiteAtivasModo: 'bp',
+    limiteAtivasCustom: 2
+  };
+}
+
+var regrasCasa = regrasCasaPadrao();
+
+function sanitizarRegrasCasa(raw) {
+  var def = regrasCasaPadrao();
+  if (!raw || typeof raw !== 'object') return def;
+  return {
+    artesaoDescPct: Math.max(0, Math.min(50, Math.round(num(raw.artesaoDescPct, def.artesaoDescPct)))),
+    multEconomia: Math.max(0.5, Math.min(2, Math.round(num(raw.multEconomia, def.multEconomia) * 20) / 20)),
+    barrilVolumeFrascoL: Math.max(0, Math.min(5, Math.round(num(raw.barrilVolumeFrascoL, def.barrilVolumeFrascoL) * 100) / 100)),
+    barrilLimitePoDia: Math.max(5, Math.min(500, Math.round(num(raw.barrilLimitePoDia, def.barrilLimitePoDia)))),
+    barrilLimiteLitrosBarato: Math.max(0.5, Math.min(10, Math.round(num(raw.barrilLimiteLitrosBarato, def.barrilLimiteLitrosBarato) * 10) / 10)),
+    limiteAtivasModo: raw.limiteAtivasModo === 'custom' ? 'custom' : 'bp',
+    limiteAtivasCustom: Math.max(1, Math.min(20, Math.floor(num(raw.limiteAtivasCustom, def.limiteAtivasCustom))))
+  };
+}
+
+function regrasCasaAlteradas(rc) {
+  var c = sanitizarRegrasCasa(rc);
+  var def = regrasCasaPadrao();
+  var lista = [];
+  if (c.artesaoDescPct !== def.artesaoDescPct) lista.push('Artesão −' + c.artesaoDescPct + '%');
+  if (Math.abs(c.multEconomia - def.multEconomia) > 1e-6) lista.push('Economia ×' + c.multEconomia);
+  if (c.barrilVolumeFrascoL > 0) lista.push('Frasco ' + c.barrilVolumeFrascoL + ' L');
+  if (c.barrilLimitePoDia !== def.barrilLimitePoDia) lista.push('Barril ' + c.barrilLimitePoDia + ' PO/dia');
+  if (Math.abs(c.barrilLimiteLitrosBarato - def.barrilLimiteLitrosBarato) > 1e-6) lista.push('Barato ' + c.barrilLimiteLitrosBarato + ' L/dia');
+  if (c.limiteAtivasModo === 'custom') lista.push('Ativas máx. ' + c.limiteAtivasCustom);
+  return lista;
+}
+
+function gerarJsonVttPrato(st, calc) {
+  var s = st || estadoPadrao();
+  var c = calc || calcCozinha(s);
+  var semMut = !!c.formatoInfo.semMutacoes;
+  var nome = c.formatoInfo.nome + (!semMut && s.criaturaNome ? ' de ' + s.criaturaNome : '');
+  var muts = semMut ? [] : (s.mutacoes || []).map(function (x) {
+    var m = x.id ? mutacaoById(x.id) : null;
+    return {
+      nome: m ? m.nome : (x.customNome || 'Personalizada'),
+      grau: m ? m.grau : (x.grau || 'fraco'),
+      detalhe: (x.detalhe || '').trim(),
+      efeito: m ? m.efeito : ''
+    };
+  });
+  var temps = c.custoTemperos.itens.map(function (ct) {
+    return {
+      nome: ct.tempero.nome,
+      efeitoRefeicao: ct.tempero.efeitoRefeicao,
+      efeitoPetisco: ct.tempero.efeitoPetisco
+    };
+  });
+  var descLinhas = [
+    '<p><strong>' + nome + '</strong> — CD de Degustação ' + c.cd + '</p>',
+    '<p>Rende: ' + c.formatoInfo.quantidade + ' · Consumo: ' + c.formatoInfo.consumo + ' · Duração: ' + c.formatoInfo.duracao + '</p>'
+  ];
+  if (muts.length) {
+    descLinhas.push('<ul>' + muts.map(function (m) {
+      return '<li><strong>' + m.nome + '</strong>' + (m.detalhe ? ' (' + m.detalhe + ')' : '') + (m.efeito ? ': ' + m.efeito : '') + '</li>';
+    }).join('') + '</ul>');
+  }
+  if (temps.length) {
+    descLinhas.push('<p><strong>Temperos:</strong> ' + temps.map(function (t) { return t.nome; }).join(', ') + '</p>');
+  }
+  return {
+    name: nome,
+    type: 'consumable',
+    system: {
+      description: { value: descLinhas.join('') },
+      quantity: 1,
+      price: { value: Math.round((c.custoTemperos.final || 0) * 100) / 100, denomination: 'gp' },
+      consumableType: c.formatoInfo.formato === 'bebida' ? 'potion' : 'food',
+      save: { ability: 'con', dc: c.cd, scaling: 'flat' }
+    },
+    flags: {
+      'cozinha-do-cozinheiro': {
+        versao: typeof NOVIDADES_VERSAO !== 'undefined' ? NOVIDADES_VERSAO : 'v2.9',
+        cd: c.cd,
+        formato: c.formatoInfo.formato,
+        mutacoes: muts,
+        temperos: temps
+      }
+    }
+  };
+}
 // Regras puras da Carteira (PO/PP/PC), Caderno da Cozinha, Resumo pro Mestre, Ficha .md e CSV.
 
 function carteiraPadrao() {
@@ -5191,7 +5483,8 @@ var BACKUP_BLOCOS = [
   { key: 'grupo', label: 'Efeitos Ativos no Grupo', colecao: true },
   { key: 'homebrewCriaturas', label: 'Criaturas Homebrew', colecao: true },
   { key: 'carteira', label: 'Carteira (PO, PP e PC)', colecao: true },
-  { key: 'caderno', label: 'Caderno da Cozinha', colecao: true }
+  { key: 'caderno', label: 'Caderno da Cozinha', colecao: true },
+  { key: 'regrasCasa', label: 'Regras da Casa', colecao: true }
 ];
 
 function extrairDadosBackup(obj) {
@@ -5331,6 +5624,21 @@ function validarBackupPayload(data) {
       }
       return;
     }
+    if (b.key === 'regrasCasa') {
+      if (data.regrasCasa && typeof data.regrasCasa === 'object') {
+        var limpoRc = typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(data.regrasCasa) : data.regrasCasa;
+        dados.regrasCasa = limpoRc;
+        var altsRc = typeof regrasCasaAlteradas === 'function' ? regrasCasaAlteradas(limpoRc) : [];
+        resumo.push({
+          key: 'regrasCasa',
+          label: b.label,
+          detalhe: altsRc.length ? (altsRc.length + ' alterada(s)') : 'Padrão do Guia',
+          disponivel: true,
+          colecao: true
+        });
+      }
+      return;
+    }
     if (Array.isArray(data[b.key])) {
       var limpo = sanitizarListaObjetos(data[b.key]);
       dados[b.key] = limpo;
@@ -5438,6 +5746,10 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
           checklist: mesclarArrayPorChave(cadAt.checklist, cadRec.checklist)
         };
       }
+      return;
+    }
+    if (k === 'regrasCasa') {
+      out.regrasCasa = typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(recebido.regrasCasa) : recebido.regrasCasa;
       return;
     }
     var arrRec = sanitizarListaObjetos(recebido[k]);
@@ -5968,12 +6280,16 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     var ramos = ramosDoTempero(t, opts.nectarRamos);
     var nectarValido = !t.ramosEscolha || ramos.length === t.ramosEscolha;
 
+    var rc = opts.regrasCasa || (typeof regrasCasa !== 'undefined' ? regrasCasa : null);
+    var descPct = rc ? rc.artesaoDescPct : ARTESAO_DESCONTO;
+    var multEco = rc ? rc.multEconomia : 1;
+
     var cheioUnit = ramos.reduce(function (acc, rm) {
       var r = RAMOS_MAP[rm.id];
       return acc + (r ? r.preco : 5) * rm.qtd;
-    }, 0);
+    }, 0) * multEco;
     var cheioTotal = cheioUnit * qtd;
-    var disc = (artesao && origem === 'comprar-ramos') ? (1 - ARTESAO_DESCONTO / 100) : 1;
+    var disc = (artesao && origem === 'comprar-ramos') ? (1 - descPct / 100) : 1;
     var bruto = origem === 'comprar-ramos' ? cheioTotal * disc : 0;
     var final = minimoPc(bruto);
 
@@ -6130,7 +6446,11 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
   var BARRIL_CUSTO_CRIACAO_PO = 50;
   var BARRIL_HORAS_CRIACAO = 1;
 
-  function calcBarril(compartimentos) {
+  function calcBarril(compartimentos, rcOpt) {
+    var rc = rcOpt || (typeof regrasCasa !== 'undefined' ? regrasCasa : null);
+    var limPoDia = rc ? rc.barrilLimitePoDia : BARRIL_LIMITE_PO_DIA;
+    var limLitBarato = rc ? rc.barrilLimiteLitrosBarato : BARRIL_LIMITE_LITROS_DIA_BARATO;
+    var volPadrao = rc ? rc.barrilVolumeFrascoL : 0;
     var lista = Array.isArray(compartimentos) ? compartimentos.slice(0, BARRIL_COMPARTIMENTOS) : [];
     var totalPoDia = 0;
     var litrosTotais = 0;
@@ -6145,6 +6465,7 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
       var poAcumulado = Math.max(0, num(c.poAcumulado, 0));
       var litros = Math.max(0, Math.min(BARRIL_LITROS_COMP, num(c.litros, 0)));
       var volUn = num(c.volumeUnidade, 0);
+      if (volUn <= 0 && volPadrao > 0) volUn = volPadrao;
       var cheio = bebidaMagica ? (diasBebida >= 1 || litros >= BARRIL_LITROS_COMP) : (litros >= BARRIL_LITROS_COMP);
 
       totalPoDia += poDiaPo;
@@ -6159,11 +6480,11 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
       if (!bebidaMagica) {
         if (volUn > 0 && precoPo > 0 && poDiaPo > 0) {
           litrosPorDia = (poDiaPo / precoPo) * volUn;
-          if (c.barato && litrosPorDia > BARRIL_LIMITE_LITROS_DIA_BARATO) {
-            litrosPorDia = BARRIL_LIMITE_LITROS_DIA_BARATO;
+          if (c.barato && litrosPorDia > limLitBarato) {
+            litrosPorDia = limLitBarato;
           }
         } else if (c.barato && poDiaPo > 0) {
-          litrosPorDia = BARRIL_LIMITE_LITROS_DIA_BARATO;
+          litrosPorDia = limLitBarato;
         }
       }
 
@@ -6195,12 +6516,13 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     }
 
     totalPoDia = Math.round(totalPoDia * 1e8) / 1e8;
-    var restantePoDia = Math.max(0, Math.round((BARRIL_LIMITE_PO_DIA - totalPoDia) * 1e8) / 1e8);
-    var excedeu = totalPoDia > BARRIL_LIMITE_PO_DIA + 1e-9;
+    var restantePoDia = Math.max(0, Math.round((limPoDia - totalPoDia) * 1e8) / 1e8);
+    var excedeu = totalPoDia > limPoDia + 1e-9;
 
     return {
       compartimentos: detalhes,
       totalPoDia: totalPoDia,
+      limitePoDia: limPoDia,
       restantePoDia: restantePoDia,
       excedeuLimite: excedeu,
       litrosTotais: Math.round(litrosTotais * 100) / 100,
@@ -11455,8 +11777,10 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     });
 
     if (listaAtivasBadge) {
-      listaAtivasBadge.textContent = 'Ativas: ' + ativas + ' / ' + progAtual.bp + ' (limite BP)';
-      listaAtivasBadge.classList.toggle('is-over', ativas > progAtual.bp);
+      var limAtivas = (typeof regrasCasa !== 'undefined' && regrasCasa.limiteAtivasModo === 'custom') ? regrasCasa.limiteAtivasCustom : progAtual.bp;
+      var lblLim = (typeof regrasCasa !== 'undefined' && regrasCasa.limiteAtivasModo === 'custom') ? ' (regra da casa)' : ' (limite BP)';
+      listaAtivasBadge.textContent = 'Ativas: ' + ativas + ' / ' + limAtivas + lblLim;
+      listaAtivasBadge.classList.toggle('is-over', ativas > limAtivas);
     }
 
     listaClearDoneBtn.hidden = feitos === 0;
@@ -11933,7 +12257,8 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
       grupo: JSON.parse(JSON.stringify(grupo)),
       homebrewCriaturas: JSON.parse(JSON.stringify(homebrewCriaturas)),
       carteira: typeof carteira !== 'undefined' ? JSON.parse(JSON.stringify(carteira)) : carteiraPadrao(),
-      caderno: typeof caderno !== 'undefined' ? JSON.parse(JSON.stringify(caderno)) : cadernoPadrao()
+      caderno: typeof caderno !== 'undefined' ? JSON.parse(JSON.stringify(caderno)) : cadernoPadrao(),
+      regrasCasa: typeof regrasCasa !== 'undefined' ? JSON.parse(JSON.stringify(regrasCasa)) : regrasCasaPadrao()
     };
   }
 
@@ -11960,6 +12285,10 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
       caderno = sanitizarCaderno(snap.caderno);
       saveCaderno();
     }
+    if (snap.regrasCasa && typeof snap.regrasCasa === 'object' && typeof regrasCasa !== 'undefined') {
+      regrasCasa = sanitizarRegrasCasa(snap.regrasCasa);
+      if (typeof saveRegrasCasa === 'function') saveRegrasCasa();
+    }
     hydrateForm();
     renderCardapio();
     renderDespensaLista();
@@ -11969,6 +12298,7 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     renderHomebrewLista();
     if (typeof renderCarteira === 'function') renderCarteira();
     if (typeof renderCaderno === 'function') renderCaderno();
+    if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
   }
 
   function salvarPontoRecuperacao(motivo, snapCustom) {
@@ -12189,6 +12519,7 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     { key: 'cozinheiro-homebrew-criaturas-v1', label: 'Criaturas Homebrew' },
     { key: 'cozinheiro-carteira-v1', label: 'Carteira (PO, PP e PC)' },
     { key: 'cozinheiro-caderno-v1', label: 'Caderno da Cozinha' },
+    { key: 'cozinheiro-regras-casa-v1', label: 'Regras da Casa' },
     { key: AUTOSNAP_KEY, label: 'Ponto de Recuperação' }
   ];
 
@@ -12313,6 +12644,632 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
       });
     });
   }
+  // Regras da Casa da Cozinha (salvas no localStorage e no Backup v2)
+  var REGRAS_CASA_KEY = 'cozinheiro-regras-casa-v1';
+
+  var rcBadgeTop = document.getElementById('regras-casa-badge');
+  var rcStatusEl = document.getElementById('coz-rc-status');
+  var rcArtesaoIn = document.getElementById('coz-rc-artesao');
+  var rcEcoIn = document.getElementById('coz-rc-economia');
+  var rcFrascoIn = document.getElementById('coz-rc-frasco');
+  var rcBarrilPoIn = document.getElementById('coz-rc-barril-po');
+  var rcBarrilLitIn = document.getElementById('coz-rc-barril-lit');
+  var rcAtivasModoSel = document.getElementById('coz-rc-ativas-modo');
+  var rcAtivasCustomIn = document.getElementById('coz-rc-ativas-custom');
+  var rcResetBtn = document.getElementById('coz-rc-reset-btn');
+
+  function loadRegrasCasa() {
+    try {
+      var raw = localStorage.getItem(REGRAS_CASA_KEY);
+      return raw ? sanitizarRegrasCasa(JSON.parse(raw)) : regrasCasaPadrao();
+    } catch (e) { return regrasCasaPadrao(); }
+  }
+  function saveRegrasCasa() {
+    safeStorageSet(REGRAS_CASA_KEY, JSON.stringify(regrasCasa));
+  }
+
+  function renderRegrasCasa() {
+    regrasCasa = sanitizarRegrasCasa(regrasCasa);
+    if (rcArtesaoIn && document.activeElement !== rcArtesaoIn) rcArtesaoIn.value = String(regrasCasa.artesaoDescPct);
+    if (rcEcoIn && document.activeElement !== rcEcoIn) rcEcoIn.value = String(regrasCasa.multEconomia);
+    if (rcFrascoIn && document.activeElement !== rcFrascoIn) rcFrascoIn.value = String(regrasCasa.barrilVolumeFrascoL);
+    if (rcBarrilPoIn && document.activeElement !== rcBarrilPoIn) rcBarrilPoIn.value = String(regrasCasa.barrilLimitePoDia);
+    if (rcBarrilLitIn && document.activeElement !== rcBarrilLitIn) rcBarrilLitIn.value = String(regrasCasa.barrilLimiteLitrosBarato);
+    if (rcAtivasModoSel) rcAtivasModoSel.value = regrasCasa.limiteAtivasModo;
+    if (rcAtivasCustomIn) {
+      rcAtivasCustomIn.hidden = regrasCasa.limiteAtivasModo !== 'custom';
+      if (document.activeElement !== rcAtivasCustomIn) rcAtivasCustomIn.value = String(regrasCasa.limiteAtivasCustom);
+    }
+
+    var alts = regrasCasaAlteradas(regrasCasa);
+    if (rcStatusEl) rcStatusEl.textContent = alts.length ? (alts.length + ' alterada(s)') : 'Padrão do Guia';
+    if (rcBadgeTop) {
+      rcBadgeTop.hidden = !alts.length;
+      if (alts.length) {
+        rcBadgeTop.textContent = 'Regras da Casa (' + alts.length + ')';
+        rcBadgeTop.title = 'Regras da Casa ativas: ' + alts.join(' · ');
+      }
+    }
+  }
+
+  function syncRegrasCasaFromInputs() {
+    regrasCasa = sanitizarRegrasCasa({
+      artesaoDescPct: rcArtesaoIn ? rcArtesaoIn.value : 20,
+      multEconomia: rcEcoIn ? rcEcoIn.value : 1,
+      barrilVolumeFrascoL: rcFrascoIn ? rcFrascoIn.value : 0,
+      barrilLimitePoDia: rcBarrilPoIn ? rcBarrilPoIn.value : 50,
+      barrilLimiteLitrosBarato: rcBarrilLitIn ? rcBarrilLitIn.value : 3,
+      limiteAtivasModo: rcAtivasModoSel ? rcAtivasModoSel.value : 'bp',
+      limiteAtivasCustom: rcAtivasCustomIn ? rcAtivasCustomIn.value : 2
+    });
+    saveRegrasCasa();
+    renderRegrasCasa();
+    if (typeof update === 'function') update();
+    if (typeof renderCardapio === 'function') renderCardapio();
+  }
+
+  [rcArtesaoIn, rcEcoIn, rcFrascoIn, rcBarrilPoIn, rcBarrilLitIn, rcAtivasModoSel, rcAtivasCustomIn].forEach(function (el) {
+    if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', syncRegrasCasaFromInputs);
+  });
+
+  if (rcBadgeTop) {
+    rcBadgeTop.addEventListener('click', function () {
+      if (typeof abrirFicha === 'function') abrirFicha('coz-regras-casa-details');
+    });
+  }
+  if (rcResetBtn) {
+    rcResetBtn.addEventListener('click', function () {
+      var prev = JSON.parse(JSON.stringify(regrasCasa));
+      regrasCasa = regrasCasaPadrao();
+      saveRegrasCasa();
+      renderRegrasCasa();
+      if (typeof update === 'function') update();
+      if (typeof renderCardapio === 'function') renderCardapio();
+      showToast('Regras da Casa restauradas para o padrão do Guia.', 'Desfazer', function () {
+        regrasCasa = prev;
+        saveRegrasCasa();
+        renderRegrasCasa();
+        if (typeof update === 'function') update();
+        if (typeof renderCardapio === 'function') renderCardapio();
+      });
+    });
+  }
+  // Cartão PNG 2x HD do Prato (5 temas + 6 cores de destaque + Copiar imagem + JSON VTT)
+  var cartaoBtn = document.getElementById('cartao-prato-btn');
+  var cartaoDlg = document.getElementById('cartao-dialog');
+  var cartaoClose = document.getElementById('cartao-close');
+  var cartaoCanvas = document.getElementById('cartao-canvas');
+  var cartaoTemaBtns = Array.prototype.slice.call(document.querySelectorAll('#cartao-temas [data-cartao-tema]'));
+  var cartaoCorBtns = Array.prototype.slice.call(document.querySelectorAll('#cartao-cores [data-cartao-cor]'));
+  var cartaoBaixarBtn = document.getElementById('cartao-baixar-btn');
+  var cartaoCopiarBtn = document.getElementById('cartao-copiar-btn');
+  var cartaoVttBtn = document.getElementById('cartao-vtt-btn');
+
+  var cartaoTema = 'cozinha';
+  var cartaoCor = '#2b6cb0';
+  var cartaoStateRef = null;
+  var ultimoFocoCartao = null;
+
+  var CARTAO_TEMAS = {
+    cozinha: { bg1: '#0f1c2e', bg2: '#172b45', card: '#13243b', text: '#f3f7fc', dim: '#9cb3ce', border: 'rgba(130,175,230,0.32)' },
+    despensa: { bg1: '#12241b', bg2: '#1a3628', card: '#142b20', text: '#f2faf5', dim: '#9bc4ad', border: 'rgba(120,210,160,0.32)' },
+    especialidades: { bg1: '#23132b', bg2: '#351c42', card: '#281533', text: '#faf3fc', dim: '#c6a4d6', border: 'rgba(200,140,235,0.32)' },
+    pergaminho: { bg1: '#efe3c6', bg2: '#e1cfa7', card: '#f7efdc', text: '#2b2013', dim: '#6b563c', border: 'rgba(120,88,44,0.35)' },
+    mitica: { bg1: '#18130d', bg2: '#2d2112', card: '#1e1710', text: '#fdf6e7', dim: '#d4be92', border: 'rgba(225,180,85,0.48)' }
+  };
+
+  function wrapCanvasText(ctx, text, maxW) {
+    var words = String(text || '').split(/\s+/);
+    var lines = [];
+    var cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = cur ? (cur + ' ' + words[i]) : words[i];
+      if (ctx.measureText(test).width > maxW && cur) {
+        lines.push(cur);
+        cur = words[i];
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function desenharCartaoPrato() {
+    if (!cartaoCanvas) return;
+    var st = cartaoStateRef || state;
+    var calc = calcCozinha(st);
+    var tm = CARTAO_TEMAS[cartaoTema] || CARTAO_TEMAS.cozinha;
+    var acc = cartaoCor || '#2b6cb0';
+
+    var W = 1080, H = 1360;
+    cartaoCanvas.width = W;
+    cartaoCanvas.height = H;
+    var ctx = cartaoCanvas.getContext('2d');
+
+    // Fundo gradiente
+    var grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, tm.bg1);
+    grad.addColorStop(1, tm.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Brilho suave no topo
+    var rad = ctx.createRadialGradient(W * 0.18, H * 0.12, 20, W * 0.18, H * 0.12, 540);
+    rad.addColorStop(0, acc + '38');
+    rad.addColorStop(1, 'transparent');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Moldura principal
+    var pad = 54;
+    ctx.fillStyle = tm.card;
+    ctx.strokeStyle = tm.border;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, W - pad * 2, H - pad * 2, 28);
+    ctx.fill();
+    ctx.stroke();
+
+    // Faixa de destaque no topo do cartão
+    ctx.fillStyle = acc;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, W - pad * 2, 14, [28, 28, 0, 0]);
+    ctx.fill();
+
+    var x = pad + 56;
+    var maxW = W - (pad + 56) * 2;
+    var y = pad + 88;
+
+    // Cabeçalho superior (selo + CD)
+    ctx.font = '700 24px "Work Sans", sans-serif';
+    ctx.fillStyle = acc;
+    ctx.fillText('COZINHA DO COZINHEIRO · GUIA DE XYLEFF SUALKY', x, y);
+
+    // Pill da CD à direita
+    var cdTxt = 'CD ' + calc.cd;
+    ctx.font = '700 42px "JetBrains Mono", monospace';
+    var cdW = ctx.measureText(cdTxt).width + 52;
+    ctx.fillStyle = acc;
+    ctx.beginPath();
+    ctx.roundRect(W - pad - 56 - cdW, y - 34, cdW, 66, 16);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(cdTxt, W - pad - 56 - cdW + 26, y + 14);
+
+    // Nome do prato
+    y += 84;
+    var semMut = !!calc.formatoInfo.semMutacoes;
+    var nomePrato = calc.formatoInfo.nome + (!semMut && st.criaturaNome ? ' de ' + st.criaturaNome : '');
+    ctx.font = '800 58px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.text;
+    var titleLines = wrapCanvasText(ctx, nomePrato, maxW - 10);
+    titleLines.slice(0, 2).forEach(function (ln) {
+      ctx.fillText(ln, x, y);
+      y += 66;
+    });
+
+    // Subtítulo (formato, rende, duração, custo)
+    y += 6;
+    ctx.font = '600 26px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.dim;
+    var metaTxt = calc.formatoInfo.quantidade + '  ·  ' + calc.formatoInfo.consumo + '  ·  ' + calc.formatoInfo.duracao;
+    ctx.fillText(metaTxt, x, y);
+    y += 42;
+
+    // Linha divisória
+    ctx.strokeStyle = tm.border;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(W - pad - 56, y);
+    ctx.stroke();
+    y += 46;
+
+    // Mutações
+    if (!semMut) {
+      ctx.font = '700 24px "Work Sans", sans-serif';
+      ctx.fillStyle = acc;
+      ctx.fillText('MUTAÇÕES DA GASTRONOMIA MONSTRUOSA', x, y);
+      y += 38;
+      var muts = Array.isArray(st.mutacoes) ? st.mutacoes : [];
+      if (!muts.length) {
+        ctx.font = '400 26px "Work Sans", sans-serif';
+        ctx.fillStyle = tm.dim;
+        ctx.fillText('Nenhuma mutação adicionada.', x, y);
+        y += 44;
+      } else {
+        muts.slice(0, 5).forEach(function (item) {
+          var m = item.id ? mutacaoById(item.id) : null;
+          var nm = (m ? m.nome : (item.customNome || 'Personalizada')) + (item.detalhe ? ' (' + item.detalhe + ')' : '');
+          ctx.font = '700 28px "Work Sans", sans-serif';
+          ctx.fillStyle = tm.text;
+          ctx.fillText('• ' + nm, x, y);
+          y += 34;
+          if (m && m.efeito) {
+            ctx.font = '400 22px "Work Sans", sans-serif';
+            ctx.fillStyle = tm.dim;
+            var efLines = wrapCanvasText(ctx, m.efeito, maxW - 26).slice(0, 2);
+            efLines.forEach(function (l) {
+              ctx.fillText(l, x + 22, y);
+              y += 28;
+            });
+          }
+          y += 10;
+        });
+      }
+      y += 16;
+    }
+
+    // Temperos Metamágicos
+    ctx.font = '700 24px "Work Sans", sans-serif';
+    ctx.fillStyle = acc;
+    ctx.fillText('TEMPEROS METAMÁGICOS', x, y);
+    y += 38;
+    if (!calc.custoTemperos.itens.length && !calc.caosTempero) {
+      ctx.font = '400 26px "Work Sans", sans-serif';
+      ctx.fillStyle = tm.dim;
+      ctx.fillText('Sem temperos.', x, y);
+      y += 40;
+    } else {
+      calc.custoTemperos.itens.slice(0, 4).forEach(function (ct) {
+        ctx.font = '700 28px "Work Sans", sans-serif';
+        ctx.fillStyle = tm.text;
+        ctx.fillText('• ' + ct.tempero.nome, x, y);
+        y += 32;
+        var efT = calc.formatoInfo.formato === 'petisco' ? ct.tempero.efeitoPetisco : ct.tempero.efeitoRefeicao;
+        ctx.font = '400 22px "Work Sans", sans-serif';
+        ctx.fillStyle = tm.dim;
+        wrapCanvasText(ctx, efT, maxW - 26).slice(0, 2).forEach(function (l) {
+          ctx.fillText(l, x + 22, y);
+          y += 28;
+        });
+        y += 8;
+      });
+    }
+
+    // Rodapé do cartão (Custo + Nível/Arquétipo)
+    var footY = H - pad - 54;
+    ctx.strokeStyle = tm.border;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, footY - 46);
+    ctx.lineTo(W - pad - 56, footY - 46);
+    ctx.stroke();
+
+    var arqObj = arquetipoById(st.arquetipo);
+    ctx.font = '600 24px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.dim;
+    ctx.fillText('Cozinheiro Nv. ' + clampNivel(st.nivel) + (arqObj ? ' · ' + arqObj.nome : ''), x, footY);
+
+    var custoTxt = 'Custo: ' + fmtMoeda(calc.custoTemperos.final || 0);
+    ctx.font = '700 28px "JetBrains Mono", monospace';
+    ctx.fillStyle = acc;
+    var cw = ctx.measureText(custoTxt).width;
+    ctx.fillText(custoTxt, W - pad - 56 - cw, footY);
+  }
+
+  function abrirCartaoPrato(customSt) {
+    if (!cartaoDlg) return;
+    cartaoStateRef = customSt || null;
+    ultimoFocoCartao = document.activeElement;
+    desenharCartaoPrato();
+    cartaoDlg.showModal();
+  }
+  function fecharCartao() {
+    if (cartaoDlg && cartaoDlg.open) cartaoDlg.close();
+  }
+
+  if (cartaoBtn) cartaoBtn.addEventListener('click', function () { abrirCartaoPrato(); });
+  if (cartaoClose) cartaoClose.addEventListener('click', fecharCartao);
+  if (cartaoDlg) {
+    cartaoDlg.addEventListener('close', function () {
+      if (ultimoFocoCartao && typeof ultimoFocoCartao.focus === 'function') ultimoFocoCartao.focus();
+    });
+    cartaoDlg.addEventListener('click', function (ev) {
+      if (ev.target === cartaoDlg) fecharCartao();
+    });
+  }
+
+  cartaoTemaBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      cartaoTema = b.dataset.cartaoTema || 'cozinha';
+      cartaoTemaBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
+      desenharCartaoPrato();
+    });
+  });
+  cartaoCorBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      cartaoCor = b.dataset.cartaoCor || '#2b6cb0';
+      cartaoCorBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
+      desenharCartaoPrato();
+    });
+  });
+
+  if (cartaoBaixarBtn) {
+    cartaoBaixarBtn.addEventListener('click', function () {
+      if (!cartaoCanvas) return;
+      var a = document.createElement('a');
+      a.href = cartaoCanvas.toDataURL('image/png');
+      a.download = 'prato-cozinheiro-' + Date.now().toString(36) + '.png';
+      a.click();
+      showToast('Cartão PNG 2× HD baixado.');
+    });
+  }
+  if (cartaoCopiarBtn) {
+    cartaoCopiarBtn.addEventListener('click', function () {
+      if (!cartaoCanvas || !cartaoCanvas.toBlob || !navigator.clipboard || typeof ClipboardItem === 'undefined') {
+        showToast('Seu navegador não suporta copiar imagem direto. Use "Baixar PNG".');
+        return;
+      }
+      cartaoCanvas.toBlob(function (blob) {
+        if (!blob) return;
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
+          showToast('Imagem copiada! Cole com Ctrl+V no Discord.');
+        }).catch(function () {
+          showToast('Não foi possível copiar a imagem. Use "Baixar PNG".');
+        });
+      }, 'image/png');
+    });
+  }
+  if (cartaoVttBtn) {
+    cartaoVttBtn.addEventListener('click', function () {
+      var st = cartaoStateRef || state;
+      var json = JSON.stringify(gerarJsonVttPrato(st, calcCozinha(st)), null, 2);
+      baixarArquivo('prato-vtt-' + Date.now().toString(36) + '.json', json, 'application/json;charset=utf-8');
+      showToast('JSON (VTT) exportado.');
+    });
+  }
+  // Enciclopédia de Criaturas (308+ SRD + Homebrew) & Mutações (21)
+  var encBtn = document.getElementById('enciclopedia-btn');
+  var encDlg = document.getElementById('enciclopedia-dialog');
+  var encClose = document.getElementById('enciclopedia-close');
+  var encTabBtns = Array.prototype.slice.call(document.querySelectorAll('#enc-tabs [data-enc-tab]'));
+  var encViewCri = document.getElementById('enc-view-criaturas');
+  var encViewMut = document.getElementById('enc-view-mutacoes');
+  var encCriBusca = document.getElementById('enc-cri-busca');
+  var encCriTipo = document.getElementById('enc-cri-tipo');
+  var encCriTam = document.getElementById('enc-cri-tam');
+  var encCriDespChk = document.getElementById('enc-cri-desp-chk');
+  var encCriCount = document.getElementById('enc-cri-count');
+  var encCriList = document.getElementById('enc-cri-list');
+  var encMutBusca = document.getElementById('enc-mut-busca');
+  var encMutGrau = document.getElementById('enc-mut-grau');
+  var encMutTipo = document.getElementById('enc-mut-tipo');
+  var encMutList = document.getElementById('enc-mut-list');
+
+  var encTab = 'criaturas';
+  var ultimoFocoEnc = null;
+
+  if (encCriTipo && typeof TIPOS_CRIATURA !== 'undefined') {
+    TIPOS_CRIATURA.forEach(function (tp) {
+      var o = document.createElement('option');
+      o.value = tp;
+      o.textContent = tp;
+      encCriTipo.appendChild(o);
+    });
+  }
+
+  function mapaDespensaPorNome() {
+    var m = {};
+    (typeof despensa !== 'undefined' ? despensa : []).forEach(function (d) {
+      if (!d || !d.nome) return;
+      var k = normalizeSearch(d.nome);
+      var prev = m[k];
+      if (!prev) m[k] = { porcoes: d.porcoes, item: d };
+      else if (prev.porcoes != null && d.porcoes != null) prev.porcoes += d.porcoes;
+      else prev.porcoes = null;
+    });
+    return m;
+  }
+
+  function renderEncCriaturas() {
+    if (!encCriList) return;
+    var q = encCriBusca ? normalizeSearch(encCriBusca.value || '') : '';
+    var fTipo = encCriTipo ? encCriTipo.value : '';
+    var fTam = encCriTam ? encCriTam.value : '';
+    var soDesp = !!(encCriDespChk && encCriDespChk.checked);
+    var despMap = mapaDespensaPorNome();
+
+    var todas = (typeof todasCriaturas === 'function' ? todasCriaturas() : CRIATURAS_SUGESTOES);
+    var filtradas = todas.filter(function (cr) {
+      if (fTipo && cr.tipo !== fTipo) return false;
+      if (fTam && cr.tamanho !== fTam) return false;
+      var dInfo = despMap[normalizeSearch(cr.nome)];
+      if (soDesp && (!dInfo || (dInfo.porcoes != null && dInfo.porcoes <= 0))) return false;
+      if (q) {
+        var hay = normalizeSearch((cr.nome || '') + ' ' + (cr.nomeEn || '') + ' ' + (cr.tipo || '') + ' ' + (cr.grupo || ''));
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (encCriCount) encCriCount.textContent = filtradas.length + ' de ' + todas.length + ' criaturas';
+    encCriList.innerHTML = '';
+    if (!filtradas.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhuma criatura encontrada com esses filtros.';
+      encCriList.appendChild(p);
+      return;
+    }
+
+    filtradas.slice(0, 60).forEach(function (cr) {
+      var card = document.createElement('div');
+      card.className = 'coz-sel-card';
+      var head = document.createElement('div');
+      head.className = 'coz-sel-head';
+
+      var title = document.createElement('div');
+      title.className = 'coz-sel-title';
+      title.textContent = cr.nome + (cr.homebrew ? ' [Homebrew]' : '');
+      var tamObj = tamanhoById(cr.tamanho);
+      var tag = document.createElement('span');
+      tag.className = 'coz-grau';
+      tag.textContent = (tamObj ? tamObj.nome : cr.tamanho) + ' · ' + cr.tipo;
+      title.appendChild(tag);
+
+      var dInfo = despMap[normalizeSearch(cr.nome)];
+      if (dInfo && (dInfo.porcoes == null || dInfo.porcoes > 0)) {
+        var dTag = document.createElement('span');
+        dTag.className = 'coz-grau';
+        dTag.style.marginLeft = '4px';
+        dTag.textContent = 'Na Despensa: ' + (dInfo.porcoes == null ? '∞' : dInfo.porcoes + 'p');
+        title.appendChild(dTag);
+      }
+
+      var acts = document.createElement('div');
+      acts.className = 'coz-inline-actions';
+      var cozBtn = document.createElement('button');
+      cozBtn.type = 'button';
+      cozBtn.className = 'btn-ghost li-open-btn';
+      cozBtn.textContent = 'Cozinhar com esta';
+      cozBtn.addEventListener('click', function () {
+        if (typeof aplicarCriaturaSugerida === 'function') aplicarCriaturaSugerida(cr);
+        else {
+          state.criaturaNome = cr.nome;
+          state.criaturaTamanho = cr.tamanho;
+          state.criaturaTipos = [cr.tipo];
+          saveState();
+          hydrateForm();
+        }
+        fecharEnciclopedia();
+        setOficina('cozinha');
+        showToast('Criatura carregada na Cozinha: ' + cr.nome);
+      });
+
+      var addDBtn = document.createElement('button');
+      addDBtn.type = 'button';
+      addDBtn.className = 'btn-ghost li-open-btn';
+      addDBtn.textContent = '+ Despensa';
+      addDBtn.addEventListener('click', function () {
+        var prev = despensa.slice();
+        despensa.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          nome: cr.nome,
+          tamanho: cr.tamanho,
+          tipo: cr.tipo,
+          porcoes: tamObj ? tamObj.porcoes : 8,
+          notas: (cr.mutacoes || []).map(function (s) {
+            var m = mutacaoById(s.id);
+            return m ? m.nome + (s.detalhe ? ' (' + s.detalhe + ')' : '') : '';
+          }).filter(Boolean).join(', ')
+        });
+        saveDespensa();
+        renderDespensaLista();
+        renderEncCriaturas();
+        showToast('Adicionado à Despensa: ' + cr.nome, 'Desfazer', function () {
+          despensa = prev;
+          saveDespensa();
+          renderDespensaLista();
+          if (encDlg && encDlg.open) renderEncCriaturas();
+        });
+      });
+
+      acts.appendChild(cozBtn);
+      acts.appendChild(addDBtn);
+      head.appendChild(title);
+      head.appendChild(acts);
+      card.appendChild(head);
+
+      if (cr.mutacoes && cr.mutacoes.length) {
+        var sub = document.createElement('p');
+        sub.className = 'coz-sel-desc';
+        sub.textContent = 'Mutações sugeridas: ' + cr.mutacoes.map(function (s) {
+          var m = mutacaoById(s.id);
+          return (m ? m.nome : s.id) + (s.detalhe ? ' (' + s.detalhe + ')' : '');
+        }).join(' · ');
+        card.appendChild(sub);
+      }
+      encCriList.appendChild(card);
+    });
+  }
+
+  function renderEncMutacoes() {
+    if (!encMutList) return;
+    var q = encMutBusca ? normalizeSearch(encMutBusca.value || '') : '';
+    var fGrau = encMutGrau ? encMutGrau.value : '';
+    var fTipo = encMutTipo ? encMutTipo.value : '';
+    var lista = MUTACOES_DB.filter(function (m) {
+      if (fGrau && m.grau !== fGrau) return false;
+      if (fTipo && m.tipo !== fTipo) return false;
+      if (q && normalizeSearch(m.nome + ' ' + m.efeito + ' ' + (m.categoria || '')).indexOf(q) === -1) return false;
+      return true;
+    });
+    encMutList.innerHTML = '';
+    if (!lista.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhuma mutação encontrada.';
+      encMutList.appendChild(p);
+      return;
+    }
+    lista.forEach(function (m) {
+      var card = document.createElement('div');
+      card.className = 'coz-sel-card';
+      var head = document.createElement('div');
+      head.className = 'coz-sel-head';
+      var title = document.createElement('div');
+      title.className = 'coz-sel-title';
+      title.textContent = m.nome;
+      var tag = document.createElement('span');
+      tag.className = 'coz-grau';
+      tag.textContent = (GRAU_LABEL[m.grau] || m.grau) + ' · ' + (m.tipo === 'malefica' ? 'Maléfica' : 'Benéfica');
+      title.appendChild(tag);
+      head.appendChild(title);
+      card.appendChild(head);
+      var desc = document.createElement('p');
+      desc.className = 'coz-sel-desc';
+      desc.textContent = m.efeito;
+      card.appendChild(desc);
+      encMutList.appendChild(card);
+    });
+  }
+
+  function setEncTab(t) {
+    encTab = t === 'mutacoes' ? 'mutacoes' : 'criaturas';
+    encTabBtns.forEach(function (b) {
+      var on = b.dataset.encTab === encTab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (encViewCri) encViewCri.hidden = encTab !== 'criaturas';
+    if (encViewMut) encViewMut.hidden = encTab !== 'mutacoes';
+    if (encTab === 'criaturas') renderEncCriaturas();
+    else renderEncMutacoes();
+  }
+  encTabBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setEncTab(b.dataset.encTab); });
+  });
+
+  function abrirEnciclopedia(tab) {
+    if (!encDlg) return;
+    ultimoFocoEnc = document.activeElement;
+    setEncTab(tab || encTab);
+    encDlg.showModal();
+    var focusIn = encTab === 'mutacoes' ? encMutBusca : encCriBusca;
+    if (focusIn) setTimeout(function () { focusIn.focus(); }, 25);
+  }
+  function fecharEnciclopedia() {
+    if (encDlg && encDlg.open) encDlg.close();
+  }
+
+  if (encBtn) encBtn.addEventListener('click', function () { abrirEnciclopedia('criaturas'); });
+  if (encClose) encClose.addEventListener('click', fecharEnciclopedia);
+  if (encDlg) {
+    encDlg.addEventListener('close', function () {
+      if (ultimoFocoEnc && typeof ultimoFocoEnc.focus === 'function') ultimoFocoEnc.focus();
+    });
+    encDlg.addEventListener('click', function (ev) {
+      if (ev.target === encDlg) fecharEnciclopedia();
+    });
+  }
+  [encCriBusca, encCriTipo, encCriTam, encCriDespChk].forEach(function (el) {
+    if (el) el.addEventListener(el.tagName === 'INPUT' && el.type === 'search' ? 'input' : 'change', renderEncCriaturas);
+  });
+  [encMutBusca, encMutGrau, encMutTipo].forEach(function (el) {
+    if (el) el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', renderEncMutacoes);
+  });
   // Ficha do Cozinheiro (Alt+F), Paleta de comandos (Ctrl+K) e Atalhos de teclado (?)
   var fichaBtn = document.getElementById('ficha-btn');
   var fichaDlg = document.getElementById('ficha-dialog');
@@ -12393,6 +13350,9 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     { nome: 'Ir para aba Especialidades', atalho: '3', run: function () { setOficina('especialidades'); } },
     { nome: 'Abrir Ficha do Cozinheiro', atalho: 'Alt+F', run: function () { abrirFicha(); } },
     { nome: 'Abrir Carteira (PO, PP e PC)', atalho: 'Alt+C', run: function () { abrirFicha('coz-carteira-details'); } },
+    { nome: 'Abrir Regras da Casa', atalho: '', run: function () { abrirFicha('coz-regras-casa-details'); } },
+    { nome: 'Abrir Enciclopédia de Criaturas e Mutações', atalho: '', run: function () { if (typeof abrirEnciclopedia === 'function') abrirEnciclopedia('criaturas'); } },
+    { nome: 'Gerar Cartão PNG 2× HD do Prato', atalho: '', run: function () { if (typeof abrirCartaoPrato === 'function') abrirCartaoPrato(); } },
     { nome: 'Abrir Efeitos Ativos no Grupo', atalho: '', run: function () { abrirFicha('coz-grupo-details'); } },
     { nome: 'Abrir Caderno da Cozinha', atalho: '', run: function () { abrirFicha('coz-caderno-details'); } },
     { nome: 'Abrir Economia de Ação em Combate', atalho: '', run: function () { abrirFicha('coz-economia-details'); } },
@@ -12588,6 +13548,7 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
   homebrewCriaturas = loadHomebrewCriaturas();
   carteira = loadCarteira();
   caderno = loadCaderno();
+  regrasCasa = loadRegrasCasa();
   hydrateForm();
   renderCardapio();
   renderDespensaLista();
@@ -12597,6 +13558,7 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
   renderHomebrewLista();
   renderCarteira();
   renderCaderno();
+  renderRegrasCasa();
   checkSharedCardapio();
 
   window._onStorageError = function () {

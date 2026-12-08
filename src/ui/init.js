@@ -52,6 +52,7 @@
   homebrewCriaturas = loadHomebrewCriaturas();
   carteira = loadCarteira();
   caderno = loadCaderno();
+  regrasCasa = loadRegrasCasa();
   hydrateForm();
   renderCardapio();
   renderDespensaLista();
@@ -61,6 +62,7 @@
   renderHomebrewLista();
   renderCarteira();
   renderCaderno();
+  renderRegrasCasa();
   checkSharedCardapio();
 
   window._onStorageError = function () {

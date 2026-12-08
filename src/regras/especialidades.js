@@ -7,7 +7,11 @@
   var BARRIL_CUSTO_CRIACAO_PO = 50;
   var BARRIL_HORAS_CRIACAO = 1;
 
-  function calcBarril(compartimentos) {
+  function calcBarril(compartimentos, rcOpt) {
+    var rc = rcOpt || (typeof regrasCasa !== 'undefined' ? regrasCasa : null);
+    var limPoDia = rc ? rc.barrilLimitePoDia : BARRIL_LIMITE_PO_DIA;
+    var limLitBarato = rc ? rc.barrilLimiteLitrosBarato : BARRIL_LIMITE_LITROS_DIA_BARATO;
+    var volPadrao = rc ? rc.barrilVolumeFrascoL : 0;
     var lista = Array.isArray(compartimentos) ? compartimentos.slice(0, BARRIL_COMPARTIMENTOS) : [];
     var totalPoDia = 0;
     var litrosTotais = 0;
@@ -22,6 +26,7 @@
       var poAcumulado = Math.max(0, num(c.poAcumulado, 0));
       var litros = Math.max(0, Math.min(BARRIL_LITROS_COMP, num(c.litros, 0)));
       var volUn = num(c.volumeUnidade, 0);
+      if (volUn <= 0 && volPadrao > 0) volUn = volPadrao;
       var cheio = bebidaMagica ? (diasBebida >= 1 || litros >= BARRIL_LITROS_COMP) : (litros >= BARRIL_LITROS_COMP);
 
       totalPoDia += poDiaPo;
@@ -36,11 +41,11 @@
       if (!bebidaMagica) {
         if (volUn > 0 && precoPo > 0 && poDiaPo > 0) {
           litrosPorDia = (poDiaPo / precoPo) * volUn;
-          if (c.barato && litrosPorDia > BARRIL_LIMITE_LITROS_DIA_BARATO) {
-            litrosPorDia = BARRIL_LIMITE_LITROS_DIA_BARATO;
+          if (c.barato && litrosPorDia > limLitBarato) {
+            litrosPorDia = limLitBarato;
           }
         } else if (c.barato && poDiaPo > 0) {
-          litrosPorDia = BARRIL_LIMITE_LITROS_DIA_BARATO;
+          litrosPorDia = limLitBarato;
         }
       }
 
@@ -72,12 +77,13 @@
     }
 
     totalPoDia = Math.round(totalPoDia * 1e8) / 1e8;
-    var restantePoDia = Math.max(0, Math.round((BARRIL_LIMITE_PO_DIA - totalPoDia) * 1e8) / 1e8);
-    var excedeu = totalPoDia > BARRIL_LIMITE_PO_DIA + 1e-9;
+    var restantePoDia = Math.max(0, Math.round((limPoDia - totalPoDia) * 1e8) / 1e8);
+    var excedeu = totalPoDia > limPoDia + 1e-9;
 
     return {
       compartimentos: detalhes,
       totalPoDia: totalPoDia,
+      limitePoDia: limPoDia,
       restantePoDia: restantePoDia,
       excedeuLimite: excedeu,
       litrosTotais: Math.round(litrosTotais * 100) / 100,

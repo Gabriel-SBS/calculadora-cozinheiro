@@ -54,10 +54,12 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v2.8</span>
+          <span class="nov-btn-ver" id="novidades-ver">v2.9</span>
         </button>
         <button type="button" class="nov-btn" id="ficha-btn" title="Ficha do Cozinheiro (Alt+F): Carteira, Grupo, Caderno, Economia e Tabela 1–20">Ficha</button>
+        <button type="button" class="nov-btn" id="enciclopedia-btn" title="Enciclopédia de Criaturas (308+) e Mutações (21)">Enciclopédia</button>
         <button type="button" class="nov-btn" id="resumo-mestre-btn" title="Copiar resumo completo do Cozinheiro para o Discord/Mestre (Alt+R)">Resumo p/ Mestre</button>
+        <button type="button" class="nov-btn rc-badge" id="regras-casa-badge" hidden></button>
       </div>
       <p class="sub" id="hero-sub">Refeições Mágicas, Petiscos, Mutações e Temperos Metamágicos do Guia de Xyleff Sualky (p. 28–42).</p>
     </div>
@@ -836,6 +838,7 @@
     <div class="result-actions">
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar ao cardápio</button>
       <button type="button" class="btn-ghost" id="copy-btn">Copiar prato</button>
+      <button type="button" class="btn-ghost" id="cartao-prato-btn">Cartão PNG</button>
       <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
     </div>
     <div class="receipt">
@@ -1059,6 +1062,48 @@
         <div class="mods-body" id="coz-economia-body"></div>
       </details>
 
+      <details class="mods" id="coz-regras-casa-details">
+        <summary class="mods-summary">Regras da Casa <span class="mods-total" id="coz-rc-status">Padrão do Guia</span></summary>
+        <div class="mods-body">
+          <p class="magicos-note">100% igual ao Guia por padrão. Altere só se a mesa combinar ajustes próprios (um selo discreto aparece no topo).</p>
+          <div class="coz-grid-2">
+            <div class="field-group">
+              <label for="coz-rc-artesao">Desconto Artesão (%)</label>
+              <input id="coz-rc-artesao" type="number" min="0" max="50" step="5" value="20" />
+            </div>
+            <div class="field-group">
+              <label for="coz-rc-economia">Economia da campanha (×)</label>
+              <input id="coz-rc-economia" type="number" min="0.5" max="2" step="0.1" value="1" />
+            </div>
+            <div class="field-group">
+              <label for="coz-rc-frasco">Volume padrão do frasco no Barril (L, 0 = manual)</label>
+              <input id="coz-rc-frasco" type="number" min="0" max="5" step="0.05" value="0" />
+            </div>
+            <div class="field-group">
+              <label for="coz-rc-barril-po">Limite do Barril (PO/dia)</label>
+              <input id="coz-rc-barril-po" type="number" min="5" max="500" step="5" value="50" />
+            </div>
+            <div class="field-group">
+              <label for="coz-rc-barril-lit">Limite líquido barato (L/dia)</label>
+              <input id="coz-rc-barril-lit" type="number" min="0.5" max="10" step="0.5" value="3" />
+            </div>
+            <div class="field-group">
+              <label for="coz-rc-ativas-modo">Limite de refeições ativas</label>
+              <div class="coz-inline-form">
+                <select id="coz-rc-ativas-modo">
+                  <option value="bp">Igual ao BP (padrão)</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+                <input id="coz-rc-ativas-custom" type="number" min="1" max="20" step="1" value="2" style="max-width:72px" aria-label="Limite personalizado de refeições ativas" hidden />
+              </div>
+            </div>
+          </div>
+          <div class="coz-inline-actions">
+            <button type="button" class="btn-reset" id="coz-rc-reset-btn">restaurar padrão do Guia</button>
+          </div>
+        </div>
+      </details>
+
       <details class="mods" id="coz-ref-classe-details">
         <summary class="mods-summary">Referência Rápida da Classe (p. 29) <span class="mods-total">1d8 · CON / INT</span></summary>
         <div class="mods-body">
@@ -1115,6 +1160,105 @@
         <div class="diag-row"><span>Abrir Paleta de comandos</span><strong>Ctrl + K</strong></div>
         <div class="diag-row"><span>Abrir esta janela de atalhos</span><strong>?</strong></div>
         <div class="diag-row"><span>Fechar janela ou menu aberto</span><strong>Esc</strong></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog ficha-dialog" id="cartao-dialog" aria-labelledby="cartao-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="cartao-title">Cartão PNG 2× HD do Prato</h2>
+        <p class="nov-sub">Escolha tema e cor para baixar, colar no Discord ou exportar JSON (VTT)</p>
+      </div>
+      <button type="button" class="nov-close" id="cartao-close" aria-label="Fechar cartão" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="coz-downtime-bar" id="cartao-temas">
+        <span class="coz-downtime-lbl">Tema:</span>
+        <button type="button" class="btn-chip active" data-cartao-tema="cozinha">Cozinha</button>
+        <button type="button" class="btn-chip" data-cartao-tema="despensa">Temperos</button>
+        <button type="button" class="btn-chip" data-cartao-tema="especialidades">Especialidades</button>
+        <button type="button" class="btn-chip" data-cartao-tema="pergaminho">Pergaminho</button>
+        <button type="button" class="btn-chip" data-cartao-tema="mitica">Carta Mítica</button>
+      </div>
+      <div class="coz-downtime-bar" id="cartao-cores">
+        <span class="coz-downtime-lbl">Destaque:</span>
+        <button type="button" class="cartao-cor-btn active" data-cartao-cor="#2b6cb0" style="--c:#2b6cb0" aria-label="Azul"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#2f855a" style="--c:#2f855a" aria-label="Verde"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#805ad5" style="--c:#805ad5" aria-label="Roxo"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#c53030" style="--c:#c53030" aria-label="Carmesim"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#c07a1a" style="--c:#c07a1a" aria-label="Dourado"></button>
+        <button type="button" class="cartao-cor-btn" data-cartao-cor="#0d9488" style="--c:#0d9488" aria-label="Turquesa"></button>
+      </div>
+      <div class="cartao-preview-wrap">
+        <canvas id="cartao-canvas" width="1080" height="1360"></canvas>
+      </div>
+      <div class="bkp-foot">
+        <button type="button" class="btn-ghost btn-strong" id="cartao-baixar-btn">Baixar PNG</button>
+        <button type="button" class="btn-ghost" id="cartao-copiar-btn">Copiar imagem</button>
+        <button type="button" class="btn-ghost" id="cartao-vtt-btn">JSON (VTT)</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog ficha-dialog" id="enciclopedia-dialog" aria-labelledby="enciclopedia-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="enciclopedia-title">Enciclopédia de Criaturas &amp; Mutações</h2>
+        <p class="nov-sub">308+ criaturas (SRD e Homebrew) integradas à Despensa + 21 mutações</p>
+      </div>
+      <button type="button" class="nov-close" id="enciclopedia-close" aria-label="Fechar enciclopédia" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="segmented" id="enc-tabs" role="tablist">
+        <button type="button" class="seg-btn active" data-enc-tab="criaturas" role="tab" aria-selected="true">Criaturas (308+)</button>
+        <button type="button" class="seg-btn" data-enc-tab="mutacoes" role="tab" aria-selected="false">Mutações (21)</button>
+      </div>
+      <div id="enc-view-criaturas">
+        <div class="coz-inline-form" style="margin-bottom:8px">
+          <input id="enc-cri-busca" type="search" placeholder="Buscar criatura (PT-BR ou inglês)..." autocomplete="off" aria-label="Buscar criatura na enciclopédia" />
+          <select id="enc-cri-tipo" aria-label="Filtrar por tipo de criatura"><option value="">Todos os tipos</option></select>
+          <select id="enc-cri-tam" aria-label="Filtrar por tamanho">
+            <option value="">Todos tamanhos</option>
+            <option value="miudo">Miúdo</option>
+            <option value="pequeno">Pequeno</option>
+            <option value="medio">Médio</option>
+            <option value="grande">Grande</option>
+            <option value="enorme">Enorme</option>
+            <option value="imenso">Imenso</option>
+          </select>
+        </div>
+        <div class="coz-sel-head" style="margin-bottom:8px">
+          <label class="coz-check-inline"><input type="checkbox" id="enc-cri-desp-chk" /> Só na Despensa</label>
+          <span class="mao-obra-note" id="enc-cri-count" style="margin:0"></span>
+        </div>
+        <div class="coz-sel-list enc-list" id="enc-cri-list"></div>
+      </div>
+      <div id="enc-view-mutacoes" hidden>
+        <div class="coz-inline-form" style="margin-bottom:8px">
+          <input id="enc-mut-busca" type="search" placeholder="Filtrar mutações por nome ou efeito..." autocomplete="off" aria-label="Filtrar mutações" />
+          <select id="enc-mut-grau" aria-label="Filtrar por grau">
+            <option value="">Todos os graus</option>
+            <option value="fraco">Fraco</option>
+            <option value="medio">Médio</option>
+            <option value="forte">Forte</option>
+            <option value="incalculavel">Incalculável</option>
+          </select>
+          <select id="enc-mut-tipo" aria-label="Filtrar por tipo de mutação">
+            <option value="">Benéficas e Maléficas</option>
+            <option value="benefica">Só Benéficas</option>
+            <option value="malefica">Só Maléficas</option>
+          </select>
+        </div>
+        <div class="coz-sel-list enc-list" id="enc-mut-list"></div>
       </div>
     </div>
   </div>

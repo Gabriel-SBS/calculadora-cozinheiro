@@ -417,8 +417,10 @@
     });
 
     if (listaAtivasBadge) {
-      listaAtivasBadge.textContent = 'Ativas: ' + ativas + ' / ' + progAtual.bp + ' (limite BP)';
-      listaAtivasBadge.classList.toggle('is-over', ativas > progAtual.bp);
+      var limAtivas = (typeof regrasCasa !== 'undefined' && regrasCasa.limiteAtivasModo === 'custom') ? regrasCasa.limiteAtivasCustom : progAtual.bp;
+      var lblLim = (typeof regrasCasa !== 'undefined' && regrasCasa.limiteAtivasModo === 'custom') ? ' (regra da casa)' : ' (limite BP)';
+      listaAtivasBadge.textContent = 'Ativas: ' + ativas + ' / ' + limAtivas + lblLim;
+      listaAtivasBadge.classList.toggle('is-over', ativas > limAtivas);
     }
 
     listaClearDoneBtn.hidden = feitos === 0;

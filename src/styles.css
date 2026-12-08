@@ -2911,3 +2911,42 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* Cartão PNG 2x HD, Enciclopédia e selo Regras da Casa */
+  .rc-badge {
+    border-color: color-mix(in srgb, var(--warn, #d69e2e) 55%, var(--border));
+    color: var(--warn, #d69e2e);
+  }
+  .cartao-cor-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: var(--c);
+    cursor: pointer;
+    padding: 0;
+  }
+  .cartao-cor-btn.active {
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .cartao-preview-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  #cartao-canvas {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+  }
+  .enc-list {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }

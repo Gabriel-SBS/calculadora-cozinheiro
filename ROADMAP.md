@@ -22,7 +22,7 @@ Este documento organiza como a **Cozinha do Cozinheiro** evolui daqui para frent
 - [x] **v2.8 — Visual, celular e atalhos**
   Menu customizado (`menu-sel.js`) nas listas do dia a dia, moeda em botões `PO / PP / PC` no Barril, abas mais enxutas com janela **Ficha (`Alt+F`)**, paleta `Ctrl+K`, janela de atalhos (`?`) e revisão mobile/acessibilidade.
 
-- [ ] **v2.9 — Cartão PNG, Enciclopédia e Regras da Casa**
+- [x] **v2.9 — Cartão PNG, Enciclopédia e Regras da Casa**
   Cartão PNG 2× HD do Prato (temas das 3 abas + Pergaminho/Carta Mítica, Copiar imagem e JSON VTT), Enciclopédia de Criaturas & Mutações integrada à Despensa e bloco **Regras da Casa** (Artesão, economia, volume do frasco e limites do Barril).
 
 ### Major do ciclo

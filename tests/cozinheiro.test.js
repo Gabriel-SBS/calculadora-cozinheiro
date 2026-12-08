@@ -15,6 +15,7 @@ const ARQUIVOS = [
   'data/mutacoes.js',
   'core/util.js',
   'regras/estado.js',
+  'regras/regras-casa.js',
   'regras/carteira.js',
   'regras/backup.js',
   'regras/comum.js',
@@ -720,6 +721,45 @@ test('Carteira (PO/PP/PC), dividir saque, converter troco, Caderno, Resumo pro M
   const csvDesp = app.gerarCsvDespensa(ctx.despensa);
   assert.ok(csvDesp.startsWith('\uFEFFCriatura;Tamanho;Tipo;'));
   assert.match(csvDesp, /Urso-Coruja;grande;Monstruosidade;20;Forte/);
+});
+
+test('Regras da Casa (Artesão, economia, Barril) e JSON VTT do Prato', () => {
+  // Padrão do Guia não marca nenhuma alteração
+  const def = app.regrasCasaPadrao();
+  assert.equal(app.regrasCasaAlteradas(def).length, 0);
+
+  // Regras customizadas aplicam em calcTempero e calcBarril sem alterar o padrão global
+  const rc = app.sanitizarRegrasCasa({
+    artesaoDescPct: 50,
+    multEconomia: 2,
+    barrilVolumeFrascoL: 0.5,
+    barrilLimitePoDia: 100,
+    barrilLimiteLitrosBarato: 5,
+    limiteAtivasModo: 'custom',
+    limiteAtivasCustom: 4
+  });
+  assert.equal(app.regrasCasaAlteradas(rc).length, 6);
+
+  // Essência Curativa = 100 PO cheio × 2 (economia) = 200 PO × 50% (Artesão 50%) = 100 PO
+  const ct = app.calcTempero('essencia_curativa', { origem: 'comprar-ramos', artesao: true, regrasCasa: rc });
+  approx(ct.cheioTotal, 200);
+  approx(ct.final, 100);
+
+  // Barril com limite 100 PO/dia e frasco padrão 0.5 L
+  const comp = app.estadoPadrao().barril;
+  comp[0] = Object.assign(app.compartimentoVazio(), { nome: 'Ácido', preco: 25, poDia: 75, volumeUnidade: 0, barato: false });
+  const rb = app.calcBarril(comp, rc);
+  assert.equal(rb.excedeuLimite, false);
+  approx(rb.restantePoDia, 25);
+  approx(rb.compartimentos[0].litrosPorDia, 1.5); // (75/25) * 0.5 L
+
+  // JSON VTT (Foundry/Roll20)
+  const stVtt = estado({ nivel: 5, criaturaNome: 'Urso-Coruja', mutacoes: [{ id: 'pele_dura', detalhe: '' }], temperos: ['pimenta_ardida'] });
+  const vtt = app.gerarJsonVttPrato(stVtt, app.calcCozinha(stVtt));
+  assert.equal(vtt.type, 'consumable');
+  assert.equal(vtt.system.save.dc, 13);
+  assert.match(vtt.name, /Urso-Coruja/);
+  assert.equal(vtt.flags['cozinha-do-cozinheiro'].mutacoes.length, 1);
 });
 
 test('index.html compilado não contém placeholders pendentes', () => {
