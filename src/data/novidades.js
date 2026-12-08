@@ -1,9 +1,21 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v2.8';
+  var NOVIDADES_VERSAO = 'v2.9';
 
   var NOVIDADES = [
+    {
+      versao: 'v2.9',
+      titulo: 'Cartão PNG 2× HD, Enciclopédia e Regras da Casa',
+      novo: [
+        'Cartão PNG 2× HD do Prato (botão no painel de resultado e na paleta Ctrl+K) com 5 temas (Cozinha, Temperos, Especialidades, Pergaminho e Carta Mítica), 6 cores de destaque, Baixar PNG, Copiar imagem pro Discord e exportar JSON (VTT).',
+        'Enciclopédia de Criaturas & Mutações no topo: explora todas as 308+ criaturas (SRD e Homebrew) com filtro por tipo, tamanho e "Só na Despensa" (mostrando porções restantes), botões Cozinhar com esta e + Despensa, além da aba das 21 mutações.',
+        'Bloco Regras da Casa dentro da Ficha (100% igual ao Guia por padrão, com selo discreto no topo quando alterado): desconto Artesão, economia da campanha, volume padrão do frasco no Barril, limites diários do Barril e limite de refeições ativas.'
+      ],
+      alterado: [
+        'As Regras da Casa entram no Backup v2 e no Diagnóstico para viajar junto com o resto da campanha.'
+      ]
+    },
     {
       versao: 'v2.8',
       titulo: 'Ficha do Cozinheiro (Alt+F), Paleta Ctrl+K, menus e celular',

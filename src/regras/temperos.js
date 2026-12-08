@@ -26,12 +26,16 @@
     var ramos = ramosDoTempero(t, opts.nectarRamos);
     var nectarValido = !t.ramosEscolha || ramos.length === t.ramosEscolha;
 
+    var rc = opts.regrasCasa || (typeof regrasCasa !== 'undefined' ? regrasCasa : null);
+    var descPct = rc ? rc.artesaoDescPct : ARTESAO_DESCONTO;
+    var multEco = rc ? rc.multEconomia : 1;
+
     var cheioUnit = ramos.reduce(function (acc, rm) {
       var r = RAMOS_MAP[rm.id];
       return acc + (r ? r.preco : 5) * rm.qtd;
-    }, 0);
+    }, 0) * multEco;
     var cheioTotal = cheioUnit * qtd;
-    var disc = (artesao && origem === 'comprar-ramos') ? (1 - ARTESAO_DESCONTO / 100) : 1;
+    var disc = (artesao && origem === 'comprar-ramos') ? (1 - descPct / 100) : 1;
     var bruto = origem === 'comprar-ramos' ? cheioTotal * disc : 0;
     var final = minimoPc(bruto);
 

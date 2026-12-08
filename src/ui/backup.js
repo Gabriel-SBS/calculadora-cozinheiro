@@ -27,7 +27,8 @@
       grupo: JSON.parse(JSON.stringify(grupo)),
       homebrewCriaturas: JSON.parse(JSON.stringify(homebrewCriaturas)),
       carteira: typeof carteira !== 'undefined' ? JSON.parse(JSON.stringify(carteira)) : carteiraPadrao(),
-      caderno: typeof caderno !== 'undefined' ? JSON.parse(JSON.stringify(caderno)) : cadernoPadrao()
+      caderno: typeof caderno !== 'undefined' ? JSON.parse(JSON.stringify(caderno)) : cadernoPadrao(),
+      regrasCasa: typeof regrasCasa !== 'undefined' ? JSON.parse(JSON.stringify(regrasCasa)) : regrasCasaPadrao()
     };
   }
 
@@ -54,6 +55,10 @@
       caderno = sanitizarCaderno(snap.caderno);
       saveCaderno();
     }
+    if (snap.regrasCasa && typeof snap.regrasCasa === 'object' && typeof regrasCasa !== 'undefined') {
+      regrasCasa = sanitizarRegrasCasa(snap.regrasCasa);
+      if (typeof saveRegrasCasa === 'function') saveRegrasCasa();
+    }
     hydrateForm();
     renderCardapio();
     renderDespensaLista();
@@ -63,6 +68,7 @@
     renderHomebrewLista();
     if (typeof renderCarteira === 'function') renderCarteira();
     if (typeof renderCaderno === 'function') renderCaderno();
+    if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
   }
 
   function salvarPontoRecuperacao(motivo, snapCustom) {
@@ -283,6 +289,7 @@
     { key: 'cozinheiro-homebrew-criaturas-v1', label: 'Criaturas Homebrew' },
     { key: 'cozinheiro-carteira-v1', label: 'Carteira (PO, PP e PC)' },
     { key: 'cozinheiro-caderno-v1', label: 'Caderno da Cozinha' },
+    { key: 'cozinheiro-regras-casa-v1', label: 'Regras da Casa' },
     { key: AUTOSNAP_KEY, label: 'Ponto de Recuperação' }
   ];
 

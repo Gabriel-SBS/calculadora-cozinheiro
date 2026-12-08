@@ -26,6 +26,7 @@ APP_PARTS = [
     SRC / "core" / "util.js",
     SRC / "core" / "icones.js",
     SRC / "regras" / "estado.js",
+    SRC / "regras" / "regras-casa.js",
     SRC / "regras" / "carteira.js",
     SRC / "regras" / "backup.js",
     SRC / "regras" / "comum.js",
@@ -45,6 +46,9 @@ APP_PARTS = [
     SRC / "ui" / "oficinas.js",
     SRC / "ui" / "novidades.js",
     SRC / "ui" / "backup.js",
+    SRC / "ui" / "regras-casa.js",
+    SRC / "ui" / "cartao.js",
+    SRC / "ui" / "enciclopedia.js",
     SRC / "ui" / "atalhos.js",
     SRC / "ui" / "init.js",
 ]

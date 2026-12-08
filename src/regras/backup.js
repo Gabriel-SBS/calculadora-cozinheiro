@@ -10,7 +10,8 @@ var BACKUP_BLOCOS = [
   { key: 'grupo', label: 'Efeitos Ativos no Grupo', colecao: true },
   { key: 'homebrewCriaturas', label: 'Criaturas Homebrew', colecao: true },
   { key: 'carteira', label: 'Carteira (PO, PP e PC)', colecao: true },
-  { key: 'caderno', label: 'Caderno da Cozinha', colecao: true }
+  { key: 'caderno', label: 'Caderno da Cozinha', colecao: true },
+  { key: 'regrasCasa', label: 'Regras da Casa', colecao: true }
 ];
 
 function extrairDadosBackup(obj) {
@@ -150,6 +151,21 @@ function validarBackupPayload(data) {
       }
       return;
     }
+    if (b.key === 'regrasCasa') {
+      if (data.regrasCasa && typeof data.regrasCasa === 'object') {
+        var limpoRc = typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(data.regrasCasa) : data.regrasCasa;
+        dados.regrasCasa = limpoRc;
+        var altsRc = typeof regrasCasaAlteradas === 'function' ? regrasCasaAlteradas(limpoRc) : [];
+        resumo.push({
+          key: 'regrasCasa',
+          label: b.label,
+          detalhe: altsRc.length ? (altsRc.length + ' alterada(s)') : 'Padrão do Guia',
+          disponivel: true,
+          colecao: true
+        });
+      }
+      return;
+    }
     if (Array.isArray(data[b.key])) {
       var limpo = sanitizarListaObjetos(data[b.key]);
       dados[b.key] = limpo;
@@ -257,6 +273,10 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
           checklist: mesclarArrayPorChave(cadAt.checklist, cadRec.checklist)
         };
       }
+      return;
+    }
+    if (k === 'regrasCasa') {
+      out.regrasCasa = typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(recebido.regrasCasa) : recebido.regrasCasa;
       return;
     }
     var arrRec = sanitizarListaObjetos(recebido[k]);
