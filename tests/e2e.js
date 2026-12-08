@@ -162,6 +162,37 @@ const path = require('path');
   await page.click('#ficha-close');
   await page.waitForFunction(() => !document.getElementById('ficha-dialog').open);
 
+  // 9) Personagens & Mesas (Alt+P), Modo Sessão + Diário, Cartão PNG do Personagem e link ?p= (v3.0)
+  await page.click('#sessao-btn');
+  const sessActive = await page.locator('#sessao-btn').textContent();
+  if (!/Sessão ativa/i.test(sessActive)) throw new Error('Modo Sessão não ativou: ' + sessActive);
+  await page.click('#sessao-btn');
+  await page.click('#ficha-btn');
+  await page.waitForFunction(() => document.getElementById('ficha-dialog').open);
+  const diarioCnt = await page.locator('#coz-diario-count').textContent();
+  if (!diarioCnt.startsWith('1 ')) throw new Error('Encerrar sessão não registrou no Diário: ' + diarioCnt);
+  await page.click('#ficha-close');
+  await page.waitForFunction(() => !document.getElementById('ficha-dialog').open);
+
+  // Criar 2º personagem e validar isolamento + Cartão PNG do Personagem
+  await page.click('#pers-btn');
+  await page.waitForFunction(() => document.getElementById('personagens-dialog').open);
+  await page.fill('#pers-novo-nome', 'Chef Lyra');
+  await page.click('#pers-novo-add-btn');
+  const persNomeTop = await page.locator('#pers-btn-nome').textContent();
+  if (persNomeTop !== 'Chef Lyra') throw new Error('Novo personagem não ativou: ' + persNomeTop);
+  await page.click('#pers-cartao-btn');
+  await page.waitForFunction(() => document.getElementById('cartao-dialog').open);
+  const persTitle = await page.locator('#cartao-title').textContent();
+  if (!/Personagem/i.test(persTitle)) throw new Error('Cartão PNG do Personagem não abriu: ' + persTitle);
+  await page.click('#cartao-close');
+  await page.waitForFunction(() => !document.getElementById('cartao-dialog').open);
+  // Voltar para o 1º personagem (Cozinheiro Principal) para manter os testes seguintes consistentes
+  await page.click('#pers-btn');
+  await page.waitForFunction(() => document.getElementById('personagens-dialog').open);
+  await page.locator('#pers-list button', { hasText: 'Usar' }).first().click();
+  await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
+
   // Testar + Cardápio direto no Livro de Receitas
   await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();
   const cardPlusCount = await page.locator('#lista-items li').count();
@@ -244,6 +275,17 @@ const path = require('path');
   await linkPage.click('#toast-undo');
   const listUndoCount = await linkPage.locator('#lista-items li').count();
   if (listUndoCount !== 1) throw new Error('Desfazer em ?l= não restaurou Cardápio anterior: ' + listUndoCount);
+  // Link ?p= importa novo personagem e Desfazer volta ao anterior
+  const b64Pers = Buffer.from(JSON.stringify({
+    app: 'cozinheiro', tipo: 'personagem', v: 1, n: 'Chef Link', c: '#805ad5',
+    st: { nivel: 8 }, ca: { po: 42, pp: 0, pc: 0 }
+  }), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  await linkPage.goto(fileUrl + '?p=' + b64Pers);
+  const persLinkNome = await linkPage.locator('#pers-btn-nome').textContent();
+  if (persLinkNome !== 'Chef Link') throw new Error('Link ?p= não importou Chef Link: ' + persLinkNome);
+  await linkPage.click('#toast-undo');
+  const persUndoNome = await linkPage.locator('#pers-btn-nome').textContent();
+  if (persUndoNome === 'Chef Link') throw new Error('Desfazer em ?p= não voltou ao personagem anterior');
   await linkPage.close();
 
   // 9) Teste real de Service Worker + manifest via servidor HTTP local
@@ -278,7 +320,7 @@ const path = require('path');
     console.error('Erros no console/página:', errors);
     process.exit(1);
   }
-  console.log('E2E Cozinheiro OK: 11 fluxos sem erros.');
+  console.log('E2E Cozinheiro OK: 12 fluxos sem erros.');
 })().catch((err) => {
   console.error(err);
   process.exit(1);

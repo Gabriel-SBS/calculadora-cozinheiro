@@ -1,9 +1,22 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v2.9';
+  var NOVIDADES_VERSAO = 'v3.0';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.0',
+      titulo: 'Personagens, Mesas locais, Modo Sessão e Diário de Campanha',
+      novo: [
+        'Múltiplos Personagens com placa de cor (botão no topo ou Alt+P), cada um com sua Carteira, Despensa, Ramos, Cardápio, Receitas, Caderno e Diário independentes, além de trava automática entre abas abertas.',
+        'Mesas locais compartilhando Criaturas Homebrew e Regras da Casa entre personagens, com exportação e importação do Pacote da Mesa (.json) e link compartilhável de personagem (?p=).',
+        'Modo Sessão (Iniciar/Encerrar sessão no topo ou na Ficha) comparando início e fim automaticamente e salvando o resumo no Diário de Campanha pronto para copiar pro Discord.',
+        'Cartão PNG 2× HD do Personagem acessível pelo menu de Personagens ou pela paleta Ctrl+K.'
+      ],
+      alterado: [
+        'Fecha a paridade de arquitetura com a Calculadora do Forjador v9.1, pronta para o futuro Hub Multi-Classes.'
+      ]
+    },
     {
       versao: 'v2.9',
       titulo: 'Cartão PNG 2× HD, Enciclopédia e Regras da Casa',

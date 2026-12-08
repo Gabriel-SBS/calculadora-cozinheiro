@@ -63,7 +63,9 @@
   renderCarteira();
   renderCaderno();
   renderRegrasCasa();
+  if (typeof loadCampanha === 'function') loadCampanha();
   checkSharedCardapio();
+  if (typeof checkSharedPersonagem === 'function') checkSharedPersonagem();
 
   window._onStorageError = function () {
     showToast('Não foi possível salvar no navegador (armazenamento cheio ou bloqueado). Faça um backup .json.');

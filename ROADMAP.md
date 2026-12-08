@@ -27,5 +27,5 @@ Este documento organiza como a **Cozinha do Cozinheiro** evolui daqui para frent
 
 ### Major do ciclo
 
-- [ ] **v3.0 — Personagens, Mesas e Campanha**
+- [x] **v3.0 — Personagens, Mesas e Campanha**
   Múltiplos Personagens e Mesas locais (com trava entre abas, Pacote da Mesa e link `?p=`), Modo Sessão com resumo automático, Diário de Campanha e Cartão PNG do Personagem — fechando a paridade de arquitetura com o Forjador v9.1.
