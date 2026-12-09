@@ -102,13 +102,16 @@
 
   <section class="coz-quick-perfil" id="coz-quick-perfil" aria-label="Perfil do Cozinheiro">
     <button type="button" class="pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
-      <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
-      <span class="pers-pill-nome" id="pers-btn-nome">Cozinheiro Principal</span>
-      <svg class="pers-pill-seta" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="pers-dot" id="pers-dot" aria-hidden="true">C</span>
+      <span class="pers-pill-txt">
+        <span class="pers-pill-nome" id="pers-btn-nome">Cozinheiro Principal</span>
+        <span class="pers-pill-meta" id="pers-btn-meta">Nv 1</span>
+      </span>
+      <svg class="pers-pill-seta" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <div class="coz-qp-item">
-      <label for="coz-qp-nivel">Nível</label>
-      <input id="coz-qp-nivel" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" />
+      <label for="coz-nivel">Nível</label>
+      <input id="coz-nivel" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" />
     </div>
     <div class="coz-qp-item coz-qp-arq" id="coz-qp-arq-wrap" hidden>
       <label for="coz-qp-arquetipo">Arquétipo</label>
@@ -140,19 +143,13 @@
       <header class="section-head">
         <div>
           <h2 id="coz-sec-perfil">O Cozinheiro</h2>
-          <p>Nível, Constituição, arquétipo e recursos liberados</p>
+          <p>Constituição, arquétipo e recursos liberados</p>
         </div>
       </header>
 
-      <div class="coz-grid-2">
-        <div class="field-group">
-          <label for="coz-nivel">Nível</label>
-          <input id="coz-nivel" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" />
-        </div>
-        <div class="field-group">
-          <label for="coz-con">Mod. de Constituição</label>
-          <input id="coz-con" type="number" min="-5" max="10" step="1" value="2" />
-        </div>
+      <div class="field-group">
+        <label for="coz-con">Mod. de Constituição</label>
+        <input id="coz-con" type="number" min="-5" max="10" step="1" value="2" />
       </div>
 
       <div class="coz-grid-2" id="coz-arq-row">
