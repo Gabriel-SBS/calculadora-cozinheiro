@@ -3057,7 +3057,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.2</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.3</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -3743,6 +3743,7 @@
         </div>
 
         <div class="mods-warn" id="coz-barril-warn" role="status" hidden></div>
+        <div class="coz-estoque-bar" id="coz-barril-cheio-alert" hidden></div>
         <div class="coz-barril-list" id="coz-barril-list"></div>
         <div class="coz-inline-actions">
           <button type="button" class="btn-ghost" id="coz-barril-add-comp">+ Adicionar compartimento (1 / 8)</button>
@@ -3812,8 +3813,13 @@
             <p>Clique no número rolado no d12 na mesa/Discord para consultar o tempero grátis (p. 36)</p>
           </div>
         </header>
+        <div class="coz-inline-actions" style="margin-bottom:8px">
+          <button type="button" class="btn-ghost" id="coz-exotico-sug-btn">Sugerir combinação da Despensa</button>
+        </div>
+        <div id="coz-exotico-sug-out" hidden></div>
         <div class="coz-caos-result" id="coz-caos-result" hidden></div>
         <div class="coz-caos-grid" id="coz-caos-grid"></div>
+        <p class="mao-obra-note" id="coz-caos-hist" hidden></p>
       </section>
     </div>
 
@@ -3827,6 +3833,7 @@
           </div>
         </header>
         <div id="coz-acougueiro-usos"></div>
+        <div class="coz-sel-list" id="coz-acougueiro-tatico"></div>
         <div id="coz-acougueiro-card"></div>
       </section>
     </div>
@@ -3841,6 +3848,7 @@
           </div>
         </header>
         <div id="coz-hells-usos"></div>
+        <div class="coz-sel-list" id="coz-hells-tatico"></div>
         <div id="coz-hells-card"></div>
       </section>
     </div>
@@ -4944,9 +4952,19 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.2';
+  var NOVIDADES_VERSAO = 'v3.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.3',
+      titulo: 'Painéis vivos dos 4 Arquétipos',
+      novo: [
+        'Exótico: botão "Sugerir combinação da Despensa" cruzando as carnes estocadas por tipo distinto (com aplicação direta na Cozinha) e histórico dos últimos resultados do Menu do Caos (1d12).',
+        'Mixologista: alertas automáticos no Barril Arcano quando algum compartimento já atingiu 5 L ou vai encher no próximo dia de downtime.',
+        'Açougueiro e Hell\'s Kitchen: cartões táticos vivos já preenchidos com seu nível, BP e CD de Degustação atuais.'
+      ],
+      alterado: []
+    },
     {
       versao: 'v3.2',
       titulo: 'Impressão de mesa, Planejador de Banquete e Comparador A vs B',
@@ -7325,6 +7343,76 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       else if (resC.diasDepois > antesC) resumo.push('Condensado +1 dia (' + resC.diasDepois + '/' + resC.alvo + ')');
     }
     return { estado: clone, resumo: resumo };
+  }
+
+  // v3.3: Sugestor de combinações do Exótico usando a Despensa
+  function sugerirCombinacaoDespensa(despensaLista, st) {
+    var s = st || estadoPadrao();
+    var disp = (Array.isArray(despensaLista) ? despensaLista : []).filter(function (d) {
+      return d && d.tipo && (d.porcoes == null || num(d.porcoes, 0) > 0);
+    });
+    var porTipo = {};
+    var tipos = [];
+    var criaturas = [];
+    disp.forEach(function (d) {
+      if (!porTipo[d.tipo]) {
+        porTipo[d.tipo] = d;
+        tipos.push(d.tipo);
+        criaturas.push(d);
+      }
+    });
+    var teste = Object.assign({}, s, { criaturaTipos: tipos.length ? tipos : ['Besta'] });
+    var bonus = typeof bonusExoticoTipos === 'function' ? bonusExoticoTipos(teste) : 0;
+    return {
+      tipos: tipos,
+      criaturas: criaturas,
+      bonusMutacoes: bonus,
+      metaTexto: tipos.length
+        ? (tipos.length + ' tipo(s) distinto(s) na Despensa → +' + bonus + ' mutação(ões) extra(s)')
+        : 'Nenhuma carne disponível na Despensa.'
+    };
+  }
+
+  // v3.3: Alertas de compartimentos cheios ou prestes a encher (5 L) no Barril Arcano
+  function alertasBarrilCheio(barrilRes, dias) {
+    var dMax = Math.max(1, Math.floor(num(dias, 1)));
+    var comps = (barrilRes && Array.isArray(barrilRes.compartimentos)) ? barrilRes.compartimentos : [];
+    var alertas = [];
+    comps.forEach(function (c) {
+      if (!c.nome && !c.poDiaPo && !c.litros && !c.bebidaMagica) return;
+      if (c.cheio) {
+        alertas.push({ indice: c.indice, nome: c.nome || ('Comp. ' + (c.indice + 1)), jaCheio: true, diasParaEncher: 0 });
+      } else if (c.diasParaEncher != null && c.diasParaEncher <= dMax) {
+        alertas.push({ indice: c.indice, nome: c.nome || ('Comp. ' + (c.indice + 1)), jaCheio: false, diasParaEncher: c.diasParaEncher });
+      }
+    });
+    return alertas;
+  }
+
+  // v3.3: Resumos táticos vivos para Açougueiro e Hell's Kitchen
+  function resumoTaticoArquetipo(arqId, st) {
+    var s = st || estadoPadrao();
+    var nv = clampNivel(s.nivel);
+    var cd = calcCozinha(s).cd;
+    var prog = progressoNivel(nv, s.iniciado);
+    if (arqId === 'acougueiro') {
+      var itensA = [
+        { titulo: 'Crítico Ampliado (nv. 3)', texto: 'Margem de crítico 19–20 com armas de corte/perfuração e leitura de carne (p. 35).' }
+      ];
+      if (nv >= 10) itensA.push({ titulo: 'Esquentar Metal (nv. 10)', texto: '3×/descanso longo · CD ' + cd + ' (CON) · 2d8 fogo + desvantagem em ataques/testes.' });
+      if (nv >= 14) itensA.push({ titulo: 'Arranca Pedaço (nv. 14)', texto: 'No crítico ou golpe certeiro, retira carne fresca na hora para cozinhar (BP +' + prog.bp + ').' });
+      return itensA;
+    }
+    if (arqId === 'hells_kitchen') {
+      var itensH = [
+        { titulo: 'Tempero Infernal (nv. 3)', texto: 'Resistência a dano de fogo e controle térmico na cozinha (p. 38).' }
+      ];
+      if (nv >= 6) itensH.push({ titulo: 'Demonologia (nv. 6)', texto: '1×/dia · CD ' + cd + ' · vantagem contra efeitos de Corruptores.' });
+      if (nv >= 10) itensH.push({ titulo: 'Defumador (nv. 10)', texto: '1×/descanso longo · área de fumaça de 6 m por 8h ao preparar refeição com Corruptor.' });
+      if (nv >= 14) itensH.push({ titulo: 'Cozinha de Mefistófeles (nv. 14)', texto: '1×/descanso curto · CD ' + cd + ' · explosão culinária em área.' });
+      return itensH;
+    }
+    return [];
   }
   function attachComboClear(wrap, input, onClear) {
     var btn = document.createElement('button');
@@ -11071,6 +11159,13 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
   var barrilBarFill = document.getElementById('coz-barril-bar-fill');
   var barrilMetaEl = document.getElementById('coz-barril-meta');
   var barrilWarnEl = document.getElementById('coz-barril-warn');
+  var barrilCheioAlertEl = document.getElementById('coz-barril-cheio-alert');
+  var exoticoSugBtn = document.getElementById('coz-exotico-sug-btn');
+  var exoticoSugOut = document.getElementById('coz-exotico-sug-out');
+  var caosHistEl = document.getElementById('coz-caos-hist');
+  var acougueiroTaticoEl = document.getElementById('coz-acougueiro-tatico');
+  var hellsTaticoEl = document.getElementById('coz-hells-tatico');
+  var caosHistorico = [];
   var barrilListEl = document.getElementById('coz-barril-list');
   var barrilAddCompBtn = document.getElementById('coz-barril-add-comp');
   var barrilDiasInput = document.getElementById('coz-barril-dias-input');
@@ -11671,6 +11766,12 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       btn.appendChild(n);
       btn.addEventListener('click', function () {
         ultimoCaosD12 = row.d12;
+        caosHistorico.unshift('d12=' + row.d12 + ' (' + row.nome + ')');
+        if (caosHistorico.length > 5) caosHistorico.length = 5;
+        if (caosHistEl) {
+          caosHistEl.hidden = false;
+          caosHistEl.textContent = 'Últimos do Caos: ' + caosHistorico.join(' · ');
+        }
         var t = row.temperoId ? temperoById(row.temperoId) : null;
         caosResultEl.hidden = false;
         caosResultEl.innerHTML = '<strong>d12 = ' + row.d12 + ' · ' + row.nome + '</strong>' +
@@ -11775,6 +11876,52 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       state.miniChefPrato = null;
       saveState();
       updateEspecialidades();
+    });
+  }
+
+  function renderTaticoArquetipo(container, arqId) {
+    if (!container) return;
+    container.innerHTML = '';
+    var itens = resumoTaticoArquetipo(arqId, state);
+    itens.forEach(function (it) {
+      var card = document.createElement('div');
+      card.className = 'coz-sel-card';
+      card.innerHTML = '<div class="coz-sel-head"><span class="coz-sel-title">' + it.titulo + '</span></div>' +
+        '<p class="coz-sel-desc">' + it.texto + '</p>';
+      container.appendChild(card);
+    });
+  }
+
+  if (exoticoSugBtn && exoticoSugOut) {
+    exoticoSugBtn.addEventListener('click', function () {
+      var res = sugerirCombinacaoDespensa(typeof despensa !== 'undefined' ? despensa : [], state);
+      exoticoSugOut.hidden = false;
+      exoticoSugOut.innerHTML = '';
+      var box = document.createElement('div');
+      box.className = 'coz-sel-card';
+      var p = document.createElement('p');
+      p.className = 'coz-sel-desc';
+      p.innerHTML = '<strong>' + res.metaTexto + '</strong>' + (res.criaturas.length ? ': ' + res.criaturas.map(function (c) { return c.nome + ' (' + c.tipo + ')'; }).join(', ') : '');
+      box.appendChild(p);
+      if (res.tipos.length) {
+        var appBtn = document.createElement('button');
+        appBtn.type = 'button';
+        appBtn.className = 'btn-ghost li-open-btn';
+        appBtn.textContent = 'Aplicar tipos na Cozinha';
+        appBtn.addEventListener('click', function () {
+          state.criaturaTipos = res.tipos.slice();
+          if (res.criaturas[0]) {
+            state.criaturaNome = res.criaturas[0].nome;
+            state.criaturaTamanho = res.criaturas[0].tamanho;
+          }
+          saveState();
+          hydrateForm();
+          setOficina('cozinha');
+          showToast('Combinação da Despensa aplicada (' + res.tipos.length + ' tipos).');
+        });
+        box.appendChild(appBtn);
+      }
+      exoticoSugOut.appendChild(box);
     });
   }
 
@@ -11980,12 +12127,23 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     if (secCaosBox) secCaosBox.hidden = isProg && !hab.tem('exotico', 10) && !hab.tem('exotico', 14);
 
     var barrilRes = calcBarril(state.barril);
-    var pct = Math.min(100, (barrilRes.totalPoDia / BARRIL_LIMITE_PO_DIA) * 100);
-    barrilCounterEl.textContent = fmtMoeda(barrilRes.totalPoDia) + ' / 50 PO/dia';
+    var limPo = barrilRes.limitePoDia || BARRIL_LIMITE_PO_DIA;
+    var pct = Math.min(100, (barrilRes.totalPoDia / limPo) * 100);
+    barrilCounterEl.textContent = fmtMoeda(barrilRes.totalPoDia) + ' / ' + fmtMoeda(limPo) + '/dia';
     barrilCounterEl.classList.toggle('is-over', barrilRes.excedeuLimite);
     barrilBarEl.classList.toggle('is-over', barrilRes.excedeuLimite);
     barrilBarFill.style.transform = 'scaleX(' + (pct / 100) + ')';
     barrilMetaEl.textContent = 'Peso atual: ' + fmtKg(barrilRes.pesoKg) + ' (' + fmt(barrilRes.litrosTotais) + ' / 40 L) · Restam ' + fmtMoeda(barrilRes.restantePoDia) + ' no limite diário · Só líquidos não mágicos; sem efeito em antimagia.';
+
+    if (barrilCheioAlertEl) {
+      var alCheio = alertasBarrilCheio(barrilRes, 1);
+      barrilCheioAlertEl.hidden = !alCheio.length;
+      if (alCheio.length) {
+        barrilCheioAlertEl.textContent = 'Barril (5 L): ' + alCheio.map(function (a) {
+          return a.nome + (a.jaCheio ? ' já está cheio (5 L)' : ' enche em ' + a.diasParaEncher + ' dia');
+        }).join(' · ') + '.';
+      }
+    }
 
     if (barrilRes.excedeuLimite) {
       barrilWarnEl.hidden = false;
@@ -12085,8 +12243,10 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
 
     var nvAtual = clampNivel(state.nivel);
     renderUsosAcougueiro(isProg ? (hab.tem('acougueiro', 10) ? nvAtual : 0) : nvAtual);
+    renderTaticoArquetipo(acougueiroTaticoEl, 'acougueiro');
     renderArquetipoCard(acougueiroCardEl, 'acougueiro', isProg);
     renderUsosHells(nvAtual, isProg);
+    renderTaticoArquetipo(hellsTaticoEl, 'hells_kitchen');
     renderArquetipoCard(hellsCardEl, 'hells_kitchen', isProg);
 
     // Painel lateral contextual para a Aba 3

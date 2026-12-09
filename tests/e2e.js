@@ -227,6 +227,20 @@ const path = require('path');
   await page.click('#comparador-close');
   await page.waitForFunction(() => !document.getElementById('comparador-dialog').open);
 
+  // 12) v3.3: Painéis vivos dos 4 Arquétipos (Exótico sugestor + Açougueiro tático)
+  await page.click('#prog-switch'); // desligar Progressão para inspecionar os 4 arquétipos
+  await page.click('#tab-especialidades');
+  await page.locator('#coz-espec-seg [data-espec="exotico"]').click();
+  await page.click('#coz-exotico-sug-btn');
+  const sugTxt = await page.locator('#coz-exotico-sug-out').textContent();
+  if (!/tipo\(s\) distinto\(s\)/i.test(sugTxt)) throw new Error('Sugestor Exótico não respondeu: ' + sugTxt);
+  await page.locator('#coz-espec-seg [data-espec="acougueiro"]').click();
+  const tatCount = await page.locator('#coz-acougueiro-tatico .coz-sel-card').count();
+  if (tatCount < 1) throw new Error('Painel tático do Açougueiro não renderizou');
+  await page.locator('#coz-espec-seg [data-espec="mixologista"]').click();
+  await page.click('#prog-switch'); // religar Progressão
+  await page.click('#tab-cozinha');
+
   // Testar + Cardápio direto no Livro de Receitas
   await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();
   const cardPlusCount = await page.locator('#lista-items li').count();
@@ -354,7 +368,7 @@ const path = require('path');
     console.error('Erros no console/página:', errors);
     process.exit(1);
   }
-  console.log('E2E Cozinheiro OK: 14 fluxos sem erros.');
+  console.log('E2E Cozinheiro OK: 15 fluxos sem erros.');
 })().catch((err) => {
   console.error(err);
   process.exit(1);
