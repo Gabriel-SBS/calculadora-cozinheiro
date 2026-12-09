@@ -2970,3 +2970,8 @@
   .pers-card-active {
     border-color: var(--accent) !important;
   }
+  .petisco-24h {
+    margin-left: 6px;
+    border-color: color-mix(in srgb, var(--warn, #d69e2e) 50%, var(--border));
+    color: var(--warn, #d69e2e);
+  }

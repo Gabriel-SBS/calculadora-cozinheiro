@@ -2996,6 +2996,11 @@
   .pers-card-active {
     border-color: var(--accent) !important;
   }
+  .petisco-24h {
+    margin-left: 6px;
+    border-color: color-mix(in srgb, var(--warn, #d69e2e) 50%, var(--border));
+    color: var(--warn, #d69e2e);
+  }
 
 </style>
 </head>
@@ -3026,7 +3031,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.0</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.1</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -3733,9 +3738,26 @@
         </div>
         <div class="coz-inline-actions">
           <button type="button" class="btn-ghost" id="coz-cond-add-1">+1 dia</button>
+          <button type="button" class="btn-ghost btn-strong" id="coz-cond-guardar-btn" hidden>Guardar nos Frascos</button>
           <button type="button" class="btn-reset" id="coz-cond-reset">zerar progresso</button>
         </div>
         <div id="coz-condensado-info"></div>
+      </section>
+
+      <section class="form-section" id="coz-sec-frascos-box" aria-labelledby="coz-sec-frascos">
+        <header class="section-head">
+          <div>
+            <h2 id="coz-sec-frascos">Frascos Prontos (Mochila)</h2>
+            <p>Venenos, ácidos e poções retirados do Barril Arcano ou do Condensado</p>
+          </div>
+          <span class="coz-counter" id="coz-frascos-counter">0 frascos · 0 kg</span>
+        </header>
+        <div class="coz-inline-form">
+          <input id="coz-frasco-nome" type="text" placeholder="Ex.: Ácido, Veneno Básico, Poção de Cura..." autocomplete="off" />
+          <input id="coz-frasco-qtd" type="number" min="1" step="1" value="1" style="max-width:76px" aria-label="Quantidade de frascos" />
+          <button type="button" class="btn-ghost" id="coz-frasco-add-btn">+ Guardar</button>
+        </div>
+        <div class="coz-sel-list" id="coz-frascos-list"></div>
       </section>
     </div>
 
@@ -3837,6 +3859,7 @@
         <button type="button" class="btn-ghost" id="lista-share-btn">Copiar link</button>
         <button type="button" class="btn-ghost" id="lista-csv-btn">CSV</button>
         <button type="button" class="btn-reset" id="lista-clear-done-btn" hidden>limpar consumidos</button>
+        <button type="button" class="btn-reset" id="lista-clear-petiscos-btn" hidden>limpar petiscos (24h)</button>
         <button type="button" class="btn-reset" id="lista-clear-btn">limpar</button>
       </div>
     </div>
@@ -4839,9 +4862,21 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.0';
+  var NOVIDADES_VERSAO = 'v3.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.1',
+      titulo: 'Cartão em 1 clique, Frascos do Mixologista, Forrageamento e Validade 24h',
+      novo: [
+        'Botão Cartão direto em cada item do Cardápio e do Livro de Receitas para gerar PNG 2× HD ou JSON (VTT) sem recarregar o prato no formulário.',
+        'Inventário de Frascos Prontos no Mixologista (ligado ao Retirar do Barril Arcano e ao Condensado pronto), com contador −1 usado, peso em kg, Backup v2 e menção automática no Resumo p/ Mestre.',
+        'Botão +1 forrageado em cada linha da tabela dos 8 Ramos (p. 148) somando direto no estoque com Desfazer.'
+      ],
+      alterado: [
+        'Petiscos não consumidos no Cardápio agora exibem selo de Validade 24h e botão para limpar petiscos vencidos em 1 clique (com Desfazer).'
+      ]
+    },
     {
       versao: 'v3.0',
       titulo: 'Personagens, Mesas locais, Modo Sessão e Diário de Campanha',
@@ -5293,6 +5328,78 @@ function gerarJsonVttPrato(st, calc) {
     }
   };
 }
+// Regras puras dos Frascos Prontos do Mixologista (Barril Arcano + Condensado Arcano).
+
+function sanitizarFrascos(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(function (f) { return f && typeof f === 'object' && String(f.nome || '').trim(); })
+    .map(function (f, i) {
+      return {
+        id: String(f.id || ('fr-' + i)),
+        nome: String(f.nome).trim(),
+        qtd: Math.max(1, Math.floor(num(f.qtd, 1))),
+        origem: String(f.origem || 'Barril'),
+        pesoUnitKg: Math.max(0, Math.round(num(f.pesoUnitKg, 0.5) * 100) / 100)
+      };
+    });
+}
+
+function adicionarFrascoLista(lista, nome, qtd, origem, pesoUnitKg) {
+  var limpo = sanitizarFrascos(lista);
+  var nm = String(nome || '').trim();
+  if (!nm) return limpo;
+  var addQ = Math.max(1, Math.floor(num(qtd, 1)));
+  var pKg = Math.max(0, Math.round(num(pesoUnitKg, 0.5) * 100) / 100);
+  var key = normalizeSearch(nm);
+  for (var i = 0; i < limpo.length; i++) {
+    if (normalizeSearch(limpo[i].nome) === key) {
+      limpo[i].qtd += addQ;
+      return limpo;
+    }
+  }
+  limpo.push({
+    id: 'fr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
+    nome: nm,
+    qtd: addQ,
+    origem: String(origem || 'Barril'),
+    pesoUnitKg: pKg
+  });
+  return limpo;
+}
+
+function usarFrascoLista(lista, id) {
+  var limpo = sanitizarFrascos(lista);
+  var out = [];
+  for (var i = 0; i < limpo.length; i++) {
+    if (limpo[i].id === id) {
+      if (limpo[i].qtd > 1) {
+        var copia = Object.assign({}, limpo[i], { qtd: limpo[i].qtd - 1 });
+        out.push(copia);
+      }
+    } else {
+      out.push(limpo[i]);
+    }
+  }
+  return out;
+}
+
+function resumoFrascos(lista) {
+  var limpo = sanitizarFrascos(lista);
+  var totalUn = 0;
+  var totalKg = 0;
+  limpo.forEach(function (f) {
+    totalUn += f.qtd;
+    totalKg += f.qtd * f.pesoUnitKg;
+  });
+  totalKg = Math.round(totalKg * 100) / 100;
+  var texto = limpo.map(function (f) { return f.qtd + '× ' + f.nome; }).join(', ');
+  return {
+    totalUnidades: totalUn,
+    totalPesoKg: totalKg,
+    resumoTexto: texto
+  };
+}
 // Regras puras da Carteira (PO/PP/PC), Caderno da Cozinha, Resumo pro Mestre, Ficha .md e CSV.
 
 function carteiraPadrao() {
@@ -5447,7 +5554,11 @@ function gerarResumoMestre(ctx) {
   if (hab.tem('mixologista', 3)) {
     var resB = calcBarril(st.barril);
     var condP = avancarDiasCondensado(st.condensadoRaridade || 'comum', st.condensadoDias || 0, 0);
-    linhas.push('• **Barril Arcano:** ' + fmtMoeda(resB.totalPoDia) + ' / 50 PO/dia · ' + fmtKg(resB.pesoKg) + ' · Condensado (' + condP.raridade.nome + '): ' + condP.diasDepois + '/' + condP.raridade.dias + ' dias');
+    linhas.push('• **Barril Arcano:** ' + fmtMoeda(resB.totalPoDia) + ' / ' + (resB.limitePoDia || 50) + ' PO/dia · ' + fmtKg(resB.pesoKg) + ' · Condensado (' + condP.raridade.nome + '): ' + condP.diasDepois + '/' + condP.raridade.dias + ' dias');
+  }
+  if (typeof resumoFrascos === 'function' && Array.isArray(ctx.frascos) && ctx.frascos.length) {
+    var rf = resumoFrascos(ctx.frascos);
+    if (rf.totalUnidades > 0) linhas.push('• **Frascos Prontos (' + rf.totalUnidades + ' · ' + fmtKg(rf.totalPesoKg) + '):** ' + rf.resumoTexto);
   }
 
   var cksPend = cad.checklist.filter(function (it) { return !it.feito; });
@@ -5527,6 +5638,10 @@ function gerarFichaMarkdown(ctx) {
   }
 
   out.push('', '## Caderno da Cozinha');
+  if (typeof resumoFrascos === 'function' && Array.isArray(ctx.frascos) && ctx.frascos.length) {
+    var rfMd = resumoFrascos(ctx.frascos);
+    out.splice(out.length - 2, 0, '', '## Frascos Prontos (' + rfMd.totalUnidades + ' · ' + fmtKg(rfMd.totalPesoKg) + ')', '- ' + rfMd.resumoTexto);
+  }
   if (cad.notas.trim()) out.push(cad.notas.trim(), '');
   if (cad.checklist.length) {
     cad.checklist.forEach(function (ck) {
@@ -5591,7 +5706,8 @@ var BACKUP_BLOCOS = [
   { key: 'homebrewCriaturas', label: 'Criaturas Homebrew', colecao: true },
   { key: 'carteira', label: 'Carteira (PO, PP e PC)', colecao: true },
   { key: 'caderno', label: 'Caderno da Cozinha', colecao: true },
-  { key: 'regrasCasa', label: 'Regras da Casa', colecao: true }
+  { key: 'regrasCasa', label: 'Regras da Casa', colecao: true },
+  { key: 'frascos', label: 'Frascos Prontos (Mixologista)', colecao: true }
 ];
 
 function extrairDadosBackup(obj) {
@@ -9422,6 +9538,22 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
         });
         acts.appendChild(addCardBtn);
       }
+      if (rec.snapshot && typeof abrirCartaoPrato === 'function') {
+        var recCardBtn = document.createElement('button');
+        recCardBtn.type = 'button';
+        recCardBtn.className = 'btn-ghost li-open-btn';
+        recCardBtn.textContent = 'Cartão';
+        recCardBtn.addEventListener('click', function () {
+          var snap = mergeEstado(JSON.parse(JSON.stringify(rec.snapshot)));
+          snap.nivel = state.nivel;
+          snap.modCon = state.modCon;
+          snap.arquetipo = state.arquetipo;
+          snap.caminho7 = state.caminho7;
+          snap.iniciado = state.iniciado;
+          abrirCartaoPrato(snap);
+        });
+        acts.appendChild(recCardBtn);
+      }
       acts.appendChild(rmBtn);
       head.appendChild(title);
       head.appendChild(acts);
@@ -9950,7 +10082,8 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
         carteira: carteira,
         caderno: caderno,
         cardapio: typeof cardapio !== 'undefined' ? cardapio : [],
-        grupo: typeof grupo !== 'undefined' ? grupo : []
+        grupo: typeof grupo !== 'undefined' ? grupo : [],
+        frascos: typeof frascos !== 'undefined' ? frascos : []
       });
       copyText(txt, resumoMestreBtn, 'Resumo pro Mestre copiado!');
     });
@@ -9971,7 +10104,8 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
         despensa: typeof despensa !== 'undefined' ? despensa : [],
         estoqueRamos: typeof estoqueRamos !== 'undefined' ? estoqueRamos : estoqueRamosVazio(),
         receitas: typeof receitas !== 'undefined' ? receitas : [],
-        grupo: typeof grupo !== 'undefined' ? grupo : []
+        grupo: typeof grupo !== 'undefined' ? grupo : [],
+        frascos: typeof frascos !== 'undefined' ? frascos : []
       });
       baixarArquivo('ficha-cozinheiro-' + dataArquivoHoje() + '.md', md, 'text/markdown;charset=utf-8');
       showToast('Ficha .md exportada.');
@@ -10115,8 +10249,27 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       var meta = document.createElement('span');
       meta.className = 'ramo-row-meta';
       meta.textContent = 'd20: ' + (r.min === r.max ? r.min : r.min + '–' + r.max) + ' · ' + fmtMoeda(r.preco) + ' (venda ' + fmtMoeda(r.preco / 2) + ')';
+      var forrBtn = document.createElement('button');
+      forrBtn.type = 'button';
+      forrBtn.className = 'btn-ghost li-open-btn';
+      forrBtn.textContent = '+1 forrageado';
+      forrBtn.title = 'Forragear (1h · CD 14 Sobrevivência/Natureza · p. 148) e somar ao estoque';
+      forrBtn.addEventListener('click', function () {
+        var prev = Object.assign({}, estoqueRamos);
+        estoqueRamos[r.id] = (estoqueRamos[r.id] || 0) + 1;
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+        if (typeof updateCozinha === 'function') updateCozinha();
+        showToast('+1 Ramo ' + r.nome + ' forrageado e salvo no estoque.', 'Desfazer', function () {
+          estoqueRamos = prev;
+          saveEstoqueRamos();
+          renderEstoqueRamos();
+          if (typeof updateCozinha === 'function') updateCozinha();
+        });
+      });
       top.appendChild(nm);
       top.appendChild(meta);
+      top.appendChild(forrBtn);
       var desc = document.createElement('p');
       desc.className = 'ramo-row-desc';
       desc.textContent = r.desc;
@@ -10761,6 +10914,134 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
   var hellsUsosEl = document.getElementById('coz-hells-usos');
   var hellsCardEl = document.getElementById('coz-hells-card');
 
+  var FRASCOS_KEY = 'cozinheiro-frascos-v1';
+  var frascos = [];
+  var condGuardarBtn = document.getElementById('coz-cond-guardar-btn');
+  var frascosCounterEl = document.getElementById('coz-frascos-counter');
+  var frascoNomeIn = document.getElementById('coz-frasco-nome');
+  var frascoQtdIn = document.getElementById('coz-frasco-qtd');
+  var frascoAddBtn = document.getElementById('coz-frasco-add-btn');
+  var frascosListEl = document.getElementById('coz-frascos-list');
+
+  function loadFrascos() {
+    try {
+      var raw = localStorage.getItem(FRASCOS_KEY);
+      return raw ? sanitizarFrascos(JSON.parse(raw)) : [];
+    } catch (e) { return []; }
+  }
+  function saveFrascos() {
+    safeStorageSet(FRASCOS_KEY, JSON.stringify(frascos));
+  }
+  function renderFrascos() {
+    frascos = sanitizarFrascos(frascos);
+    var res = resumoFrascos(frascos);
+    if (frascosCounterEl) {
+      frascosCounterEl.textContent = res.totalUnidades + (res.totalUnidades === 1 ? ' frasco' : ' frascos') + ' · ' + fmtKg(res.totalPesoKg);
+    }
+    if (!frascosListEl) return;
+    frascosListEl.innerHTML = '';
+    if (!frascos.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.style.margin = '0';
+      p.textContent = 'Nenhum frasco pronto na mochila. Retire unidades do Barril, guarde um Condensado ou adicione acima.';
+      frascosListEl.appendChild(p);
+      return;
+    }
+    frascos.forEach(function (fr, idx) {
+      var card = document.createElement('div');
+      card.className = 'coz-sel-card';
+      var head = document.createElement('div');
+      head.className = 'coz-sel-head';
+      var title = document.createElement('div');
+      title.className = 'coz-sel-title';
+      title.textContent = fr.nome;
+      var tag = document.createElement('span');
+      tag.className = 'coz-grau';
+      tag.textContent = fr.origem + ' · ' + fmtKg(fr.qtd * fr.pesoUnitKg);
+      title.appendChild(tag);
+
+      var acts = document.createElement('div');
+      acts.className = 'coz-inline-actions';
+      var ctrl = document.createElement('span');
+      ctrl.className = 'li-qty';
+      var minus = document.createElement('button');
+      minus.type = 'button';
+      minus.className = 'li-qty-btn';
+      minus.textContent = '−';
+      minus.setAttribute('aria-label', 'Usar 1 frasco de ' + fr.nome);
+      minus.addEventListener('click', function () {
+        var prev = JSON.parse(JSON.stringify(frascos));
+        frascos = usarFrascoLista(frascos, fr.id);
+        saveFrascos();
+        renderFrascos();
+        showToast('Usado 1× ' + fr.nome + '.', 'Desfazer', function () {
+          frascos = prev;
+          saveFrascos();
+          renderFrascos();
+        });
+      });
+      var qSp = document.createElement('span');
+      qSp.className = 'li-qty-val';
+      qSp.textContent = String(fr.qtd);
+      var plus = document.createElement('button');
+      plus.type = 'button';
+      plus.className = 'li-qty-btn';
+      plus.textContent = '+';
+      plus.setAttribute('aria-label', 'Adicionar 1 frasco de ' + fr.nome);
+      plus.addEventListener('click', function () {
+        frascos[idx].qtd++;
+        saveFrascos();
+        renderFrascos();
+      });
+      ctrl.appendChild(minus);
+      ctrl.appendChild(qSp);
+      ctrl.appendChild(plus);
+      acts.appendChild(ctrl);
+      head.appendChild(title);
+      head.appendChild(acts);
+      card.appendChild(head);
+      frascosListEl.appendChild(card);
+    });
+  }
+  if (frascoAddBtn) {
+    frascoAddBtn.addEventListener('click', function () {
+      var nm = frascoNomeIn ? frascoNomeIn.value.trim() : '';
+      if (!nm) { showToast('Informe o nome do frasco ou poção.'); return; }
+      var q = Math.max(1, Math.floor(num(frascoQtdIn ? frascoQtdIn.value : 1, 1)));
+      frascos = adicionarFrascoLista(frascos, nm, q, 'Manual', 0.5);
+      if (frascoNomeIn) frascoNomeIn.value = '';
+      if (frascoQtdIn) frascoQtdIn.value = '1';
+      saveFrascos();
+      renderFrascos();
+      showToast('Guardado nos Frascos: ' + q + '× ' + nm + '.');
+    });
+  }
+  if (condGuardarBtn) {
+    condGuardarBtn.addEventListener('click', function () {
+      var rarId = state.condensadoRaridade || 'comum';
+      var progC = avancarDiasCondensado(rarId, state.condensadoDias || 0, 0);
+      if (!progC.pronto) return;
+      var prevF = JSON.parse(JSON.stringify(frascos));
+      var prevD = state.condensadoDias || 0;
+      var nm = 'Poção Condensada (' + progC.raridade.nome + ')';
+      frascos = adicionarFrascoLista(frascos, nm, 1, 'Condensado', 0.5);
+      state.condensadoDias = 0;
+      saveFrascos();
+      saveState();
+      renderFrascos();
+      updateEspecialidades();
+      showToast(nm + ' guardada nos Frascos Prontos!', 'Desfazer', function () {
+        frascos = prevF;
+        state.condensadoDias = prevD;
+        saveFrascos();
+        saveState();
+        renderFrascos();
+        updateEspecialidades();
+      });
+    });
+  }
+
   var barrilBuilt = false;
   var barrilRefs = [];
   var barrilAbertos = { 0: true };
@@ -11075,16 +11356,30 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
           onChange();
         });
         retirarBtn.addEventListener('click', function () {
+          var prevBar = JSON.parse(JSON.stringify(state.barril[idx] || compartimentoVazio()));
+          var prevFr = JSON.parse(JSON.stringify(frascos));
           var c = state.barril[idx] || compartimentoVazio();
+          var nmFr = (c.nome || '').trim() || (c.bebidaMagica ? 'Bebida Mágica' : ('Líquido Comp. ' + (idx + 1)));
+          var pesoFr = num(c.volumeUnidade, 0) > 0 ? num(c.volumeUnidade, 0) : 0.5;
           if (c.bebidaMagica) {
             c.diasBebida = 0;
           } else if (num(c.preco, 0) > 0) {
             c.poAcumulado = Math.max(0, Math.round((num(c.poAcumulado, 0) - num(c.preco, 0)) * 100) / 100);
           }
           state.barril[idx] = c;
+          frascos = adicionarFrascoLista(frascos, nmFr, 1, c.bebidaMagica ? 'Bebida Mágica' : 'Barril', pesoFr);
           saveState();
+          saveFrascos();
+          renderFrascos();
           updateEspecialidades();
-          showToast('1 unidade retirada do compartimento ' + (idx + 1) + '.');
+          showToast('1× ' + nmFr + ' retirado e guardado nos Frascos Prontos.', 'Desfazer', function () {
+            state.barril[idx] = prevBar;
+            frascos = prevFr;
+            saveState();
+            saveFrascos();
+            renderFrascos();
+            updateEspecialidades();
+          });
         });
         zerarAcumBtn.addEventListener('click', function () {
           var c = state.barril[idx] || compartimentoVazio();
@@ -11567,6 +11862,7 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     if (condensadoCounterEl) {
       condensadoCounterEl.textContent = condProg.pronto ? 'Pronta! (' + cond.dias + '/' + cond.dias + 'd)' : (condProg.diasDepois + ' / ' + cond.dias + ' dias');
     }
+    if (condGuardarBtn) condGuardarBtn.hidden = !condProg.pronto;
     condensadoInfoEl.innerHTML = '';
     var cBox = document.createElement('div');
     cBox.className = 'coz-sel-card';
@@ -11681,6 +11977,7 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
   var listaCopyBtn = document.getElementById('lista-copy-btn');
   var listaShareBtn = document.getElementById('lista-share-btn');
   var listaClearDoneBtn = document.getElementById('lista-clear-done-btn');
+  var listaClearPetiscosBtn = document.getElementById('lista-clear-petiscos-btn');
   var listaClearBtn = document.getElementById('lista-clear-btn');
 
   function loadCardapio() {
@@ -11914,6 +12211,16 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
         copyText(txt, copyRowBtn, 'Copiado!');
       });
       top.appendChild(copyRowBtn);
+      if (it.snapshot && typeof abrirCartaoPrato === 'function') {
+        var cardRowBtn = document.createElement('button');
+        cardRowBtn.type = 'button';
+        cardRowBtn.className = 'btn-ghost li-open-btn';
+        cardRowBtn.textContent = 'Cartão';
+        cardRowBtn.addEventListener('click', function () {
+          abrirCartaoPrato(mergeEstado(JSON.parse(JSON.stringify(it.snapshot))));
+        });
+        top.appendChild(cardRowBtn);
+      }
       if (!it.feito && it.snapshot) {
         var conclBtn = document.createElement('button');
         conclBtn.type = 'button';
@@ -11992,6 +12299,11 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       }
       var isPetiscoItem = !it.feito && (it.formato === 'petisco' || /^Petiscos/i.test(it.nome || ''));
       if (isPetiscoItem) {
+        var tag24 = document.createElement('span');
+        tag24.className = 'coz-grau petisco-24h';
+        tag24.textContent = 'Validade 24h';
+        tag24.title = 'Petiscos Mágicos perdem efeito após 24h (p. 31)';
+        top.appendChild(tag24);
         var ammoWrap = document.createElement('span');
         ammoWrap.className = 'coz-petisco-ammo';
         ammoWrap.title = 'Petiscos restantes (digite o total rolado na mesa e clique − ao usar)';
@@ -12096,6 +12408,10 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     }
 
     listaClearDoneBtn.hidden = feitos === 0;
+    if (listaClearPetiscosBtn) {
+      var temPetisco = cardapio.some(function (it) { return !it.feito && (it.formato === 'petisco' || /^Petiscos/i.test(it.nome || '')); });
+      listaClearPetiscosBtn.hidden = !temPetisco;
+    }
     listaTotalEl.innerHTML = '';
     var tLbl = document.createElement('span');
     tLbl.textContent = 'Total do cardápio (' + cardapio.length + (cardapio.length === 1 ? ' prato)' : ' pratos)');
@@ -12211,6 +12527,20 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       renderCardapio();
     });
   });
+
+  if (listaClearPetiscosBtn) {
+    listaClearPetiscosBtn.addEventListener('click', function () {
+      var prev = cardapio.slice();
+      cardapio = cardapio.filter(function (it) { return !(!it.feito && (it.formato === 'petisco' || /^Petiscos/i.test(it.nome || ''))); });
+      saveCardapio();
+      renderCardapio();
+      showToast('Petiscos pendentes (24h) removidos do Cardápio.', 'Desfazer', function () {
+        cardapio = prev;
+        saveCardapio();
+        renderCardapio();
+      });
+    });
+  }
 
   listaClearBtn.addEventListener('click', function () {
     var prev = cardapio.slice();
@@ -12570,7 +12900,8 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       homebrewCriaturas: JSON.parse(JSON.stringify(homebrewCriaturas)),
       carteira: typeof carteira !== 'undefined' ? JSON.parse(JSON.stringify(carteira)) : carteiraPadrao(),
       caderno: typeof caderno !== 'undefined' ? JSON.parse(JSON.stringify(caderno)) : cadernoPadrao(),
-      regrasCasa: typeof regrasCasa !== 'undefined' ? JSON.parse(JSON.stringify(regrasCasa)) : regrasCasaPadrao()
+      regrasCasa: typeof regrasCasa !== 'undefined' ? JSON.parse(JSON.stringify(regrasCasa)) : regrasCasaPadrao(),
+      frascos: typeof frascos !== 'undefined' ? JSON.parse(JSON.stringify(frascos)) : []
     };
   }
 
@@ -12601,6 +12932,10 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       regrasCasa = sanitizarRegrasCasa(snap.regrasCasa);
       if (typeof saveRegrasCasa === 'function') saveRegrasCasa();
     }
+    if (Array.isArray(snap.frascos) && typeof frascos !== 'undefined') {
+      frascos = sanitizarFrascos(snap.frascos);
+      if (typeof saveFrascos === 'function') saveFrascos();
+    }
     hydrateForm();
     renderCardapio();
     renderDespensaLista();
@@ -12611,6 +12946,7 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     if (typeof renderCarteira === 'function') renderCarteira();
     if (typeof renderCaderno === 'function') renderCaderno();
     if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
+    if (typeof renderFrascos === 'function') renderFrascos();
   }
 
   function salvarPontoRecuperacao(motivo, snapCustom) {
@@ -12832,6 +13168,7 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     { key: 'cozinheiro-carteira-v1', label: 'Carteira (PO, PP e PC)' },
     { key: 'cozinheiro-caderno-v1', label: 'Caderno da Cozinha' },
     { key: 'cozinheiro-regras-casa-v1', label: 'Regras da Casa' },
+    { key: 'cozinheiro-frascos-v1', label: 'Frascos Prontos' },
     { key: 'cozinheiro-personagens-v1', label: 'Personagens' },
     { key: 'cozinheiro-mesas-v1', label: 'Mesas locais' },
     { key: 'cozinheiro-diario-v1', label: 'Diário de Campanha' },
@@ -13845,6 +14182,7 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       grupo: JSON.parse(JSON.stringify(grupo)),
       carteira: JSON.parse(JSON.stringify(carteira)),
       caderno: JSON.parse(JSON.stringify(caderno)),
+      frascos: typeof frascos !== 'undefined' ? JSON.parse(JSON.stringify(frascos)) : [],
       diario: JSON.parse(JSON.stringify(diario)),
       sessaoAtiva: sessaoAtiva ? JSON.parse(JSON.stringify(sessaoAtiva)) : null
     };
@@ -13878,6 +14216,7 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     grupo = Array.isArray(d.grupo) ? JSON.parse(JSON.stringify(d.grupo)) : [];
     carteira = sanitizarCarteira(d.carteira || carteiraPadrao());
     caderno = sanitizarCaderno(d.caderno || cadernoPadrao());
+    if (typeof frascos !== 'undefined') frascos = sanitizarFrascos(d.frascos || []);
     diario = sanitizarDiario(d.diario || []);
     sessaoAtiva = d.sessaoAtiva || null;
 
@@ -13897,6 +14236,7 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     saveHomebrewCriaturas();
     saveCarteira();
     saveCaderno();
+    if (typeof saveFrascos === 'function') saveFrascos();
     saveRegrasCasa();
     safeStorageSet(PERS_ATIVO_KEY, p.id);
     safeStorageSet(DIARIO_KEY, JSON.stringify(diario));
@@ -13912,6 +14252,7 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     renderHomebrewLista();
     renderCarteira();
     renderCaderno();
+    if (typeof renderFrascos === 'function') renderFrascos();
     renderRegrasCasa();
     renderCampanhaUI();
   }
@@ -14708,6 +15049,7 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
   carteira = loadCarteira();
   caderno = loadCaderno();
   regrasCasa = loadRegrasCasa();
+  frascos = loadFrascos();
   hydrateForm();
   renderCardapio();
   renderDespensaLista();
@@ -14718,6 +15060,7 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
   renderCarteira();
   renderCaderno();
   renderRegrasCasa();
+  renderFrascos();
   if (typeof loadCampanha === 'function') loadCampanha();
   checkSharedCardapio();
   if (typeof checkSharedPersonagem === 'function') checkSharedPersonagem();

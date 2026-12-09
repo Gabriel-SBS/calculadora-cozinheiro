@@ -54,7 +54,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.0</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.1</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -761,9 +761,26 @@
         </div>
         <div class="coz-inline-actions">
           <button type="button" class="btn-ghost" id="coz-cond-add-1">+1 dia</button>
+          <button type="button" class="btn-ghost btn-strong" id="coz-cond-guardar-btn" hidden>Guardar nos Frascos</button>
           <button type="button" class="btn-reset" id="coz-cond-reset">zerar progresso</button>
         </div>
         <div id="coz-condensado-info"></div>
+      </section>
+
+      <section class="form-section" id="coz-sec-frascos-box" aria-labelledby="coz-sec-frascos">
+        <header class="section-head">
+          <div>
+            <h2 id="coz-sec-frascos">Frascos Prontos (Mochila)</h2>
+            <p>Venenos, ácidos e poções retirados do Barril Arcano ou do Condensado</p>
+          </div>
+          <span class="coz-counter" id="coz-frascos-counter">0 frascos · 0 kg</span>
+        </header>
+        <div class="coz-inline-form">
+          <input id="coz-frasco-nome" type="text" placeholder="Ex.: Ácido, Veneno Básico, Poção de Cura..." autocomplete="off" />
+          <input id="coz-frasco-qtd" type="number" min="1" step="1" value="1" style="max-width:76px" aria-label="Quantidade de frascos" />
+          <button type="button" class="btn-ghost" id="coz-frasco-add-btn">+ Guardar</button>
+        </div>
+        <div class="coz-sel-list" id="coz-frascos-list"></div>
       </section>
     </div>
 
@@ -865,6 +882,7 @@
         <button type="button" class="btn-ghost" id="lista-share-btn">Copiar link</button>
         <button type="button" class="btn-ghost" id="lista-csv-btn">CSV</button>
         <button type="button" class="btn-reset" id="lista-clear-done-btn" hidden>limpar consumidos</button>
+        <button type="button" class="btn-reset" id="lista-clear-petiscos-btn" hidden>limpar petiscos (24h)</button>
         <button type="button" class="btn-reset" id="lista-clear-btn">limpar</button>
       </div>
     </div>

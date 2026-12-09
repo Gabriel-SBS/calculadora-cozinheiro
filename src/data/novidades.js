@@ -1,9 +1,21 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.0';
+  var NOVIDADES_VERSAO = 'v3.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.1',
+      titulo: 'Cartão em 1 clique, Frascos do Mixologista, Forrageamento e Validade 24h',
+      novo: [
+        'Botão Cartão direto em cada item do Cardápio e do Livro de Receitas para gerar PNG 2× HD ou JSON (VTT) sem recarregar o prato no formulário.',
+        'Inventário de Frascos Prontos no Mixologista (ligado ao Retirar do Barril Arcano e ao Condensado pronto), com contador −1 usado, peso em kg, Backup v2 e menção automática no Resumo p/ Mestre.',
+        'Botão +1 forrageado em cada linha da tabela dos 8 Ramos (p. 148) somando direto no estoque com Desfazer.'
+      ],
+      alterado: [
+        'Petiscos não consumidos no Cardápio agora exibem selo de Validade 24h e botão para limpar petiscos vencidos em 1 clique (com Desfazer).'
+      ]
+    },
     {
       versao: 'v3.0',
       titulo: 'Personagens, Mesas locais, Modo Sessão e Diário de Campanha',

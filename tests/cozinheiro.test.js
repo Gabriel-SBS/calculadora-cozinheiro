@@ -16,6 +16,7 @@ const ARQUIVOS = [
   'core/util.js',
   'regras/estado.js',
   'regras/regras-casa.js',
+  'regras/frascos.js',
   'regras/carteira.js',
   'regras/backup.js',
   'regras/campanha.js',
@@ -817,6 +818,27 @@ test('v3.0: Personagens, Mesas, Pacote da Mesa, link ?p= e resumo automático do
   assert.equal(resSess.deltaCond, 1);
   assert.match(resSess.discordTexto, /Chef Torin/);
   assert.match(resSess.discordTexto, /\+45 PO/);
+});
+
+test('v3.1: Frascos Prontos (adicionar, somar duplicados, usar -1, peso e Resumo pro Mestre)', () => {
+  let lista = [];
+  lista = app.adicionarFrascoLista(lista, 'Ácido', 2, 'Barril', 0.5);
+  lista = app.adicionarFrascoLista(lista, 'ácido', 1, 'Barril', 0.5); // agrupa por nome
+  lista = app.adicionarFrascoLista(lista, 'Poção de Cura', 1, 'Condensado', 0.5);
+  assert.equal(lista.length, 2);
+  assert.equal(lista[0].qtd, 3);
+  const res = app.resumoFrascos(lista);
+  assert.equal(res.totalUnidades, 4);
+  approx(res.totalPesoKg, 2);
+  assert.match(res.resumoTexto, /3× Ácido/);
+
+  lista = app.usarFrascoLista(lista, lista[1].id); // remove Poção de Cura (qtd 1 -> 0)
+  assert.equal(lista.length, 1);
+  lista = app.usarFrascoLista(lista, lista[0].id); // 3 -> 2
+  assert.equal(lista[0].qtd, 2);
+
+  const resumo = app.gerarResumoMestre({ state: estado({ nivel: 5, arquetipo: 'mixologista' }), frascos: lista });
+  assert.match(resumo, /Frascos Prontos \(2 · 1 kg\):\*\* 2× Ácido/);
 });
 
 test('index.html compilado não contém placeholders pendentes', () => {

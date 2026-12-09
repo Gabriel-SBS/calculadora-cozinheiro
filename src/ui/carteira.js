@@ -331,7 +331,8 @@
         carteira: carteira,
         caderno: caderno,
         cardapio: typeof cardapio !== 'undefined' ? cardapio : [],
-        grupo: typeof grupo !== 'undefined' ? grupo : []
+        grupo: typeof grupo !== 'undefined' ? grupo : [],
+        frascos: typeof frascos !== 'undefined' ? frascos : []
       });
       copyText(txt, resumoMestreBtn, 'Resumo pro Mestre copiado!');
     });
@@ -352,7 +353,8 @@
         despensa: typeof despensa !== 'undefined' ? despensa : [],
         estoqueRamos: typeof estoqueRamos !== 'undefined' ? estoqueRamos : estoqueRamosVazio(),
         receitas: typeof receitas !== 'undefined' ? receitas : [],
-        grupo: typeof grupo !== 'undefined' ? grupo : []
+        grupo: typeof grupo !== 'undefined' ? grupo : [],
+        frascos: typeof frascos !== 'undefined' ? frascos : []
       });
       baixarArquivo('ficha-cozinheiro-' + dataArquivoHoje() + '.md', md, 'text/markdown;charset=utf-8');
       showToast('Ficha .md exportada.');

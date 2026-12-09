@@ -29,3 +29,31 @@ Este documento organiza como a **Cozinha do Cozinheiro** evolui daqui para frent
 
 - [x] **v3.0 — Personagens, Mesas e Campanha**
   Múltiplos Personagens e Mesas locais (com trava entre abas, Pacote da Mesa e link `?p=`), Modo Sessão com resumo automático, Diário de Campanha e Cartão PNG do Personagem — fechando a paridade de arquitetura com o Forjador v9.1.
+
+---
+
+## Ciclo atual: `v3.1` até `v4.0`
+
+### Bloco 1: Mesa rápida e ferramentas de preparo
+
+- [x] **v3.1 — Cartão em 1 clique, Frascos do Mixologista, Forrageamento e Validade 24h**
+  Botão `Cartão` direto no Cardápio e no Livro de Receitas, inventário de **Frascos Prontos** do Mixologista (ligado ao Barril Arcano, Condensado e Resumo p/ Mestre), guia rápido de **Forrageamento (p. 148)** com `+1 forrageado` na tabela dos 8 Ramos e selo de validade **24h** nos Petiscos do Cardápio.
+
+- [ ] **v3.2 — Impressão de mesa, Planejador de Banquete e Comparador**
+  Folha limpa de impressão (`@media print` / PDF), **Planejador de Banquete** para alimentar `N` aliados na sessão e **Comparador A vs B** de dois pratos.
+
+### Bloco 2: Profundidade dos Arquétipos e Combate
+
+- [ ] **v3.3 — Painéis vivos dos 4 Arquétipos**
+  Sugestor de combinações do **Exótico** usando a Despensa + histórico do Menu do Caos, resumos táticos de **Açougueiro** e **Hell's Kitchen**, e alertas de compartimento prestes a encher (5 L) no **Barril Arcano**.
+
+- [ ] **v3.4 — Modo Combate (Turno do Cozinheiro)**
+  Painel enxuto para o turno em luta (`Alt+B`): PV atual/máximo do **Mini Chef**, petiscos e frascos com `−1` rápido, usos de arquétipo e buffs ativos do grupo com remoção rápida.
+
+### Bloco 3: Campanha completa e Bancada Multiversal
+
+- [ ] **v3.5 — Pacote Completo de Campanha, Estatísticas e Macros VTT**
+  **Pacote Completo de Campanha** (todos os Personagens + todas as Mesas em 1 `.json` com checksum), **Estatísticas do Cozinheiro** e **Macros VTT** prontos para Roll20 / Foundry.
+
+- [ ] **v4.0 — Motor Portável e Ponte com a Bancada Multiversal**
+  Contrato de dados padronizado (`schema v4`), **Modo Embutido (`?embed=1`)** com sincronização via `postMessage` para o site unificado, **Ponte Cozinheiro ↔ Forjador** (Carteira, 8 Ramos e Regras da Casa compartilhadas) e revisão final de acessibilidade e testes.

@@ -53,6 +53,7 @@
   carteira = loadCarteira();
   caderno = loadCaderno();
   regrasCasa = loadRegrasCasa();
+  frascos = loadFrascos();
   hydrateForm();
   renderCardapio();
   renderDespensaLista();
@@ -63,6 +64,7 @@
   renderCarteira();
   renderCaderno();
   renderRegrasCasa();
+  renderFrascos();
   if (typeof loadCampanha === 'function') loadCampanha();
   checkSharedCardapio();
   if (typeof checkSharedPersonagem === 'function') checkSharedPersonagem();

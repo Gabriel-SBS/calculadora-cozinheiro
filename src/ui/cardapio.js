@@ -9,6 +9,7 @@
   var listaCopyBtn = document.getElementById('lista-copy-btn');
   var listaShareBtn = document.getElementById('lista-share-btn');
   var listaClearDoneBtn = document.getElementById('lista-clear-done-btn');
+  var listaClearPetiscosBtn = document.getElementById('lista-clear-petiscos-btn');
   var listaClearBtn = document.getElementById('lista-clear-btn');
 
   function loadCardapio() {
@@ -242,6 +243,16 @@
         copyText(txt, copyRowBtn, 'Copiado!');
       });
       top.appendChild(copyRowBtn);
+      if (it.snapshot && typeof abrirCartaoPrato === 'function') {
+        var cardRowBtn = document.createElement('button');
+        cardRowBtn.type = 'button';
+        cardRowBtn.className = 'btn-ghost li-open-btn';
+        cardRowBtn.textContent = 'Cartão';
+        cardRowBtn.addEventListener('click', function () {
+          abrirCartaoPrato(mergeEstado(JSON.parse(JSON.stringify(it.snapshot))));
+        });
+        top.appendChild(cardRowBtn);
+      }
       if (!it.feito && it.snapshot) {
         var conclBtn = document.createElement('button');
         conclBtn.type = 'button';
@@ -320,6 +331,11 @@
       }
       var isPetiscoItem = !it.feito && (it.formato === 'petisco' || /^Petiscos/i.test(it.nome || ''));
       if (isPetiscoItem) {
+        var tag24 = document.createElement('span');
+        tag24.className = 'coz-grau petisco-24h';
+        tag24.textContent = 'Validade 24h';
+        tag24.title = 'Petiscos Mágicos perdem efeito após 24h (p. 31)';
+        top.appendChild(tag24);
         var ammoWrap = document.createElement('span');
         ammoWrap.className = 'coz-petisco-ammo';
         ammoWrap.title = 'Petiscos restantes (digite o total rolado na mesa e clique − ao usar)';
@@ -424,6 +440,10 @@
     }
 
     listaClearDoneBtn.hidden = feitos === 0;
+    if (listaClearPetiscosBtn) {
+      var temPetisco = cardapio.some(function (it) { return !it.feito && (it.formato === 'petisco' || /^Petiscos/i.test(it.nome || '')); });
+      listaClearPetiscosBtn.hidden = !temPetisco;
+    }
     listaTotalEl.innerHTML = '';
     var tLbl = document.createElement('span');
     tLbl.textContent = 'Total do cardápio (' + cardapio.length + (cardapio.length === 1 ? ' prato)' : ' pratos)');
@@ -539,6 +559,20 @@
       renderCardapio();
     });
   });
+
+  if (listaClearPetiscosBtn) {
+    listaClearPetiscosBtn.addEventListener('click', function () {
+      var prev = cardapio.slice();
+      cardapio = cardapio.filter(function (it) { return !(!it.feito && (it.formato === 'petisco' || /^Petiscos/i.test(it.nome || ''))); });
+      saveCardapio();
+      renderCardapio();
+      showToast('Petiscos pendentes (24h) removidos do Cardápio.', 'Desfazer', function () {
+        cardapio = prev;
+        saveCardapio();
+        renderCardapio();
+      });
+    });
+  }
 
   listaClearBtn.addEventListener('click', function () {
     var prev = cardapio.slice();

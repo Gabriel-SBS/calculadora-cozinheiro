@@ -227,6 +227,22 @@
         });
         acts.appendChild(addCardBtn);
       }
+      if (rec.snapshot && typeof abrirCartaoPrato === 'function') {
+        var recCardBtn = document.createElement('button');
+        recCardBtn.type = 'button';
+        recCardBtn.className = 'btn-ghost li-open-btn';
+        recCardBtn.textContent = 'Cartão';
+        recCardBtn.addEventListener('click', function () {
+          var snap = mergeEstado(JSON.parse(JSON.stringify(rec.snapshot)));
+          snap.nivel = state.nivel;
+          snap.modCon = state.modCon;
+          snap.arquetipo = state.arquetipo;
+          snap.caminho7 = state.caminho7;
+          snap.iniciado = state.iniciado;
+          abrirCartaoPrato(snap);
+        });
+        acts.appendChild(recCardBtn);
+      }
       acts.appendChild(rmBtn);
       head.appendChild(title);
       head.appendChild(acts);
