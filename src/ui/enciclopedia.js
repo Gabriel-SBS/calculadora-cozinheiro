@@ -49,7 +49,7 @@
     var soDesp = !!(encCriDespChk && encCriDespChk.checked);
     var despMap = mapaDespensaPorNome();
 
-    var todas = (typeof todasCriaturas === 'function' ? todasCriaturas() : CRIATURAS_SUGESTOES);
+    var todas = typeof todasCriaturasCatalogo === 'function' ? todasCriaturasCatalogo() : (typeof todasCriaturas === 'function' ? todasCriaturas() : CRIATURAS_SUGESTOES);
     var filtradas = todas.filter(function (cr) {
       if (fTipo && cr.tipo !== fTipo) return false;
       if (fTam && cr.tamanho !== fTam) return false;
@@ -168,7 +168,8 @@
     var q = encMutBusca ? normalizeSearch(encMutBusca.value || '') : '';
     var fGrau = encMutGrau ? encMutGrau.value : '';
     var fTipo = encMutTipo ? encMutTipo.value : '';
-    var lista = MUTACOES_DB.filter(function (m) {
+    var baseMut = typeof todasMutacoes === 'function' ? todasMutacoes() : MUTACOES_DB;
+    var lista = baseMut.filter(function (m) {
       if (fGrau && m.grau !== fGrau) return false;
       if (fTipo && m.tipo !== fTipo) return false;
       if (q && normalizeSearch(m.nome + ' ' + m.efeito + ' ' + (m.categoria || '')).indexOf(q) === -1) return false;

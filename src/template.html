@@ -55,7 +55,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v4.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.2</span>
         </button>
         <button type="button" class="nov-btn rc-badge" id="regras-casa-badge" hidden></button>
       </div>
@@ -1397,6 +1397,39 @@
               <input type="file" id="coz-hb-file-input" accept=".json,application/json" hidden />
             </div>
             <div class="coz-sel-list" id="coz-hb-list"></div>
+          </div>
+        </details>
+
+        <details class="mods" id="editor-catalogo-details">
+          <summary class="mods-summary">Modo Editor do Catálogo <span class="mods-total" id="coz-ed-count">0 edições</span></summary>
+          <div class="mods-body">
+            <p class="magicos-note">Ajuste itens oficiais do livro só para esta mesa (tamanho, tipo, grau, duração, preço ou vantagens/desvantagens extras). O nome continua travado; ao restaurar, volta exatamente ao padrão do Guia.</p>
+            <div class="coz-grid-2">
+              <div class="field-group">
+                <label for="coz-ed-cat">Categoria</label>
+                <select id="coz-ed-cat">
+                  <option value="mutacoes">Mutações (21)</option>
+                  <option value="temperos">Temperos Metamágicos (11)</option>
+                  <option value="criaturas">Criaturas do SRD</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="coz-ed-busca">Filtrar item</label>
+                <input id="coz-ed-busca" type="text" placeholder="Ex.: Perícia, Essência, Dragão..." autocomplete="off" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="coz-ed-item">Item do livro (nome travado)</label>
+              <select id="coz-ed-item"></select>
+            </div>
+            <p class="mao-obra-note" id="coz-ed-orig"></p>
+            <div id="coz-ed-campos"></div>
+            <div class="coz-inline-actions">
+              <button type="button" class="btn-ghost" id="coz-ed-save-btn">Salvar edição</button>
+              <button type="button" class="btn-reset" id="coz-ed-restore-btn" hidden>Restaurar padrão do livro</button>
+              <button type="button" class="btn-reset" id="coz-ed-restore-all-btn" hidden>Restaurar tudo da mesa</button>
+            </div>
+            <div class="coz-sel-list" id="coz-ed-list"></div>
           </div>
         </details>
       </div>

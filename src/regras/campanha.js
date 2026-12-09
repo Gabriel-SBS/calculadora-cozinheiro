@@ -2,36 +2,39 @@
 
 var PERSONAGEM_CORES = ['#2b6cb0', '#2f855a', '#805ad5', '#c53030', '#c07a1a', '#0d9488'];
 
-function criarMesaObj(nome, homebrewCriaturas, rc) {
+function criarMesaObj(nome, homebrewCriaturas, rc, editorOverrides) {
   return {
     id: 'mesa-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
     nome: String(nome || 'Mesa Principal').trim() || 'Mesa Principal',
     criadoEm: new Date().toISOString(),
     homebrewCriaturas: Array.isArray(homebrewCriaturas) ? homebrewCriaturas : [],
-    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(rc) : (rc || {})
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(rc) : (rc || {}),
+    editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(editorOverrides) : (editorOverrides || {})
   };
 }
 
 function sanitizarMesas(raw) {
   var lista = Array.isArray(raw) ? raw.filter(function (m) { return m && typeof m === 'object' && m.id; }) : [];
-  if (!lista.length) return [criarMesaObj('Mesa Principal', [], null)];
+  if (!lista.length) return [criarMesaObj('Mesa Principal', [], null, null)];
   return lista.map(function (m) {
     return {
       id: String(m.id),
       nome: String(m.nome || 'Mesa').trim() || 'Mesa',
       criadoEm: String(m.criadoEm || ''),
       homebrewCriaturas: Array.isArray(m.homebrewCriaturas) ? m.homebrewCriaturas : [],
-      regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {})
+      regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {}),
+      editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(m.editorOverrides) : (m.editorOverrides || {})
     };
   });
 }
 
 function montarPacoteMesa(mesa) {
-  var m = mesa || criarMesaObj('Mesa Principal', [], null);
+  var m = mesa || criarMesaObj('Mesa Principal', [], null, null);
   var corpo = {
     nome: m.nome,
     homebrewCriaturas: Array.isArray(m.homebrewCriaturas) ? m.homebrewCriaturas : [],
-    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {})
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {}),
+    editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(m.editorOverrides) : (m.editorOverrides || {})
   };
   var str = JSON.stringify(corpo);
   var h = 2166136261;
@@ -47,7 +50,8 @@ function montarPacoteMesa(mesa) {
     checksum: ('00000000' + (h >>> 0).toString(16)).slice(-8),
     nome: corpo.nome,
     homebrewCriaturas: corpo.homebrewCriaturas,
-    regrasCasa: corpo.regrasCasa
+    regrasCasa: corpo.regrasCasa,
+    editorOverrides: corpo.editorOverrides
   };
 }
 
@@ -59,7 +63,8 @@ function validarPacoteMesa(data) {
     ok: true,
     nome: String(data.nome || 'Mesa Importada').trim() || 'Mesa Importada',
     homebrewCriaturas: Array.isArray(data.homebrewCriaturas) ? data.homebrewCriaturas.filter(function (x) { return x && typeof x === 'object'; }) : [],
-    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(data.regrasCasa) : (data.regrasCasa || {})
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(data.regrasCasa) : (data.regrasCasa || {}),
+    editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(data.editorOverrides) : (data.editorOverrides || {})
   };
 }
 

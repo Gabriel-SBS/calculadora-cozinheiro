@@ -13,6 +13,7 @@ var BACKUP_BLOCOS = [
   { key: 'carteira', label: 'Carteira (PO, PP e PC)', colecao: true },
   { key: 'caderno', label: 'Caderno da Cozinha', colecao: true },
   { key: 'regrasCasa', label: 'Regras da Casa', colecao: true },
+  { key: 'editorOverrides', label: 'Modo Editor do Catálogo', colecao: true },
   { key: 'frascos', label: 'Frascos Prontos (Mixologista)', colecao: true }
 ];
 
@@ -169,6 +170,21 @@ function validarBackupPayload(data) {
       }
       return;
     }
+    if (b.key === 'editorOverrides') {
+      if (data.editorOverrides && typeof data.editorOverrides === 'object') {
+        var limpoEd = typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(data.editorOverrides) : data.editorOverrides;
+        dados.editorOverrides = limpoEd;
+        var nEd = typeof contarEdicoesEditor === 'function' ? contarEdicoesEditor(limpoEd) : 0;
+        resumo.push({
+          key: 'editorOverrides',
+          label: b.label,
+          detalhe: nEd ? (nEd + (nEd === 1 ? ' edição' : ' edições')) : 'Padrão do Guia',
+          disponivel: true,
+          colecao: true
+        });
+      }
+      return;
+    }
     if (Array.isArray(data[b.key])) {
       var limpo = sanitizarListaObjetos(data[b.key]);
       dados[b.key] = limpo;
@@ -280,6 +296,21 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
     }
     if (k === 'regrasCasa') {
       out.regrasCasa = typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(recebido.regrasCasa) : recebido.regrasCasa;
+      return;
+    }
+    if (k === 'editorOverrides') {
+      var edRec = typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(recebido.editorOverrides) : recebido.editorOverrides;
+      if (!isMerge) {
+        out.editorOverrides = edRec;
+      } else {
+        var edAt = typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(atual.editorOverrides) : editorOverridesVazio();
+        ['criaturas', 'mutacoes', 'temperos'].forEach(function (cat) {
+          Object.keys(edRec[cat] || {}).forEach(function (id) {
+            edAt[cat][id] = edRec[cat][id];
+          });
+        });
+        out.editorOverrides = edAt;
+      }
       return;
     }
     var arrRec = sanitizarListaObjetos(recebido[k]);

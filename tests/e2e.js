@@ -290,6 +290,23 @@ async function runStage(nome, fn) {
   await page.locator('#pers-list button', { hasText: 'Duplicar' }).first().click();
   const persDepois = await page.locator('#pers-list .coz-sel-card').count();
   if (persDepois !== persAntes + 1) throw new Error('Duplicar personagem não criou cópia');
+
+  // 15b) v4.2: Modo Editor do Catálogo na aba Mesas (salvar edição + restaurar padrão do livro)
+  await page.locator('#pers-tabs [data-pers-tab="mesas"]').click();
+  await page.locator('#editor-catalogo-details > summary').click();
+  await page.selectOption('#coz-ed-cat', 'temperos');
+  await page.selectOption('#coz-ed-item', 'essencia_mutagenica');
+  await page.fill('#coz-ed-f-preco', '42');
+  await page.fill('#coz-ed-f-vant', 'Bônus de teste da mesa');
+  await page.click('#coz-ed-save-btn');
+  const edCountTxt = await page.locator('#coz-ed-count').textContent();
+  if (!/1 edição/.test(edCountTxt)) throw new Error('Modo Editor não contou edição salva: ' + edCountTxt);
+  const edListTxt = await page.locator('#coz-ed-list').textContent();
+  if (!/Essência Mutagênica/.test(edListTxt) || !/42 PO/.test(edListTxt)) throw new Error('Modo Editor não listou edição: ' + edListTxt);
+  await page.click('#coz-ed-restore-btn');
+  const edCountZero = await page.locator('#coz-ed-count').textContent();
+  if (!/0 edições/.test(edCountZero)) throw new Error('Modo Editor não restaurou ao padrão do livro: ' + edCountZero);
+
   await page.click('#personagens-close');
   await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
 

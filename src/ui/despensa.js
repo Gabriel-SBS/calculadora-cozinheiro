@@ -158,8 +158,9 @@
     labelId: 'coz-desp-temp-label',
     search: function (q) {
       var nq = normalizeSearch(q);
-      if (!nq) return TEMPEROS_DB.slice();
-      return TEMPEROS_DB.filter(function (t) {
+      var baseT = typeof todosTemperos === 'function' ? todosTemperos() : TEMPEROS_DB;
+      if (!nq) return baseT.slice();
+      return baseT.filter(function (t) {
         return normalizeSearch(t.nome + ' ' + t.categoria + ' ' + t.efeitoRefeicao + ' ' + t.efeitoPetisco).indexOf(nq) !== -1;
       });
     },

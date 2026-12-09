@@ -3249,7 +3249,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v4.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.2</span>
         </button>
         <button type="button" class="nov-btn rc-badge" id="regras-casa-badge" hidden></button>
       </div>
@@ -4593,6 +4593,39 @@
             <div class="coz-sel-list" id="coz-hb-list"></div>
           </div>
         </details>
+
+        <details class="mods" id="editor-catalogo-details">
+          <summary class="mods-summary">Modo Editor do Catálogo <span class="mods-total" id="coz-ed-count">0 edições</span></summary>
+          <div class="mods-body">
+            <p class="magicos-note">Ajuste itens oficiais do livro só para esta mesa (tamanho, tipo, grau, duração, preço ou vantagens/desvantagens extras). O nome continua travado; ao restaurar, volta exatamente ao padrão do Guia.</p>
+            <div class="coz-grid-2">
+              <div class="field-group">
+                <label for="coz-ed-cat">Categoria</label>
+                <select id="coz-ed-cat">
+                  <option value="mutacoes">Mutações (21)</option>
+                  <option value="temperos">Temperos Metamágicos (11)</option>
+                  <option value="criaturas">Criaturas do SRD</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="coz-ed-busca">Filtrar item</label>
+                <input id="coz-ed-busca" type="text" placeholder="Ex.: Perícia, Essência, Dragão..." autocomplete="off" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="coz-ed-item">Item do livro (nome travado)</label>
+              <select id="coz-ed-item"></select>
+            </div>
+            <p class="mao-obra-note" id="coz-ed-orig"></p>
+            <div id="coz-ed-campos"></div>
+            <div class="coz-inline-actions">
+              <button type="button" class="btn-ghost" id="coz-ed-save-btn">Salvar edição</button>
+              <button type="button" class="btn-reset" id="coz-ed-restore-btn" hidden>Restaurar padrão do livro</button>
+              <button type="button" class="btn-reset" id="coz-ed-restore-all-btn" hidden>Restaurar tudo da mesa</button>
+            </div>
+            <div class="coz-sel-list" id="coz-ed-list"></div>
+          </div>
+        </details>
       </div>
       <div class="bkp-foot" style="margin-top:10px">
         <button type="button" class="btn-ghost" id="campanha-export-btn">Exportar Campanha completa (.json)</button>
@@ -4959,7 +4992,11 @@
   ];
 
   function temperoById(id) {
-    for (var i = 0; i < TEMPEROS_DB.length; i++) if (TEMPEROS_DB[i].id === id) return TEMPEROS_DB[i];
+    for (var i = 0; i < TEMPEROS_DB.length; i++) {
+      if (TEMPEROS_DB[i].id === id) {
+        return typeof aplicarOverrideTempero === 'function' ? aplicarOverrideTempero(TEMPEROS_DB[i]) : TEMPEROS_DB[i];
+      }
+    }
     return null;
   }
   // 21 Mutações do Cozinheiro (Guia completo, p. 34 e 39–42)
@@ -5192,15 +5229,30 @@
   ];
 
   function mutacaoById(id) {
-    for (var i = 0; i < MUTACOES_DB.length; i++) if (MUTACOES_DB[i].id === id) return MUTACOES_DB[i];
+    for (var i = 0; i < MUTACOES_DB.length; i++) {
+      if (MUTACOES_DB[i].id === id) {
+        return typeof aplicarOverrideMutacao === 'function' ? aplicarOverrideMutacao(MUTACOES_DB[i]) : MUTACOES_DB[i];
+      }
+    }
     return null;
   }
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.1';
+  var NOVIDADES_VERSAO = 'v4.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.2',
+      titulo: 'Modo Editor do Catálogo por mesa',
+      novo: [
+        'Modo Editor dentro de Personagens & Mesas (aba Mesas) e na paleta Ctrl+K: ajuste grau, duração, tamanho, tipo, preço de tempero ou acrescente vantagens, desvantagens e efeitos extras em qualquer criatura, mutação ou tempero do livro, sem mudar o nome.',
+        'Restaurar padrão do livro em um clique (por item ou tudo da mesa), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.'
+      ],
+      alterado: [
+        'Cache offline atualizado para cozinheiro-v4-2.'
+      ]
+    },
     {
       versao: 'v4.1',
       titulo: 'Topo e barra do personagem alinhados com o Forjador',
@@ -5768,6 +5820,178 @@ function gerarJsonVttPrato(st, calc) {
     }
   };
 }
+  // Modo Editor do Catálogo por mesa (camada de sobreposição não-destrutiva).
+  // Permite ajustar tamanho/tipo/grau/duração/preço ou acrescentar vantagens, desvantagens
+  // e efeitos extras em qualquer item oficial do livro, mantendo o nome travado.
+  // Excluir a edição devolve o item exatamente ao padrão do livro.
+
+  var EDITOR_OVERRIDES_KEY = 'cozinheiro-editor-v1';
+
+  function editorOverridesVazio() {
+    return { criaturas: {}, mutacoes: {}, temperos: {} };
+  }
+
+  var EDITOR_OVERRIDES = editorOverridesVazio();
+
+  function _editorTxt(v, max) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    return s.length > (max || 300) ? s.slice(0, max || 300) : s;
+  }
+
+  function _editorNum(v, min, max) {
+    if (v === '' || v === null || v === undefined) return undefined;
+    var n = Number(String(v).replace(',', '.'));
+    if (!isFinite(n)) return undefined;
+    if (typeof min === 'number' && n < min) n = min;
+    if (typeof max === 'number' && n > max) n = max;
+    return n;
+  }
+
+  var _EDITOR_TAMANHOS = ['miudo', 'pequeno', 'medio', 'grande', 'enorme', 'imenso'];
+  var _EDITOR_GRAUS = ['fraco', 'medio', 'forte'];
+
+  function _sanitizarUmOverride(cat, raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var out = {};
+    if (cat === 'criaturas') {
+      var tam = _editorTxt(raw.tamanho, 20).toLowerCase();
+      if (_EDITOR_TAMANHOS.indexOf(tam) !== -1) out.tamanho = tam;
+      var tipo = _editorTxt(raw.tipo, 40);
+      if (tipo) out.tipo = tipo;
+      var vC = _editorTxt(raw.vantagemExtra, 300);
+      if (vC) out.vantagemExtra = vC;
+      var dC = _editorTxt(raw.desvantagemExtra, 300);
+      if (dC) out.desvantagemExtra = dC;
+    } else if (cat === 'mutacoes') {
+      var grau = _editorTxt(raw.grau, 20).toLowerCase();
+      if (_EDITOR_GRAUS.indexOf(grau) !== -1) out.grau = grau;
+      var dur = _editorTxt(raw.duracao, 60);
+      if (dur) out.duracao = dur;
+      var vM = _editorTxt(raw.vantagemExtra, 300);
+      if (vM) out.vantagemExtra = vM;
+      var dM = _editorTxt(raw.desvantagemExtra, 300);
+      if (dM) out.desvantagemExtra = dM;
+      var eM = _editorTxt(raw.efeitoExtra, 300);
+      if (eM) out.efeitoExtra = eM;
+    } else if (cat === 'temperos') {
+      var pr = _editorNum(raw.preco, 0, 100000);
+      if (pr !== undefined) out.preco = pr;
+      var vT = _editorTxt(raw.vantagemExtra, 300);
+      if (vT) out.vantagemExtra = vT;
+      var dT = _editorTxt(raw.desvantagemExtra, 300);
+      if (dT) out.desvantagemExtra = dT;
+      var eT = _editorTxt(raw.efeitoExtra, 300);
+      if (eT) out.efeitoExtra = eT;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
+  function sanitizarEditorOverrides(raw) {
+    var base = editorOverridesVazio();
+    if (!raw || typeof raw !== 'object') return base;
+    ['criaturas', 'mutacoes', 'temperos'].forEach(function (cat) {
+      var mapa = raw[cat];
+      if (!mapa || typeof mapa !== 'object' || Array.isArray(mapa)) return;
+      Object.keys(mapa).forEach(function (chave) {
+        if (!chave || chave.length > 120) return;
+        var limpo = _sanitizarUmOverride(cat, mapa[chave]);
+        if (limpo) base[cat][chave] = limpo;
+      });
+    });
+    return base;
+  }
+
+  function contarEdicoesEditor(ov) {
+    var o = ov || EDITOR_OVERRIDES;
+    if (!o || typeof o !== 'object') return 0;
+    return Object.keys(o.criaturas || {}).length
+      + Object.keys(o.mutacoes || {}).length
+      + Object.keys(o.temperos || {}).length;
+  }
+
+  function _anexarExtrasTexto(base, ov) {
+    var partes = base ? [String(base)] : [];
+    if (ov.vantagemExtra) partes.push('[Vantagem] ' + ov.vantagemExtra);
+    if (ov.desvantagemExtra) partes.push('[Desvantagem] ' + ov.desvantagemExtra);
+    if (ov.efeitoExtra) partes.push('[Mesa] ' + ov.efeitoExtra);
+    return partes.join(' · ');
+  }
+
+  function aplicarOverrideCriatura(cr, overrides) {
+    if (!cr || cr.homebrew) return cr;
+    var map = (overrides || EDITOR_OVERRIDES).criaturas;
+    var ov = map && map[cr.id];
+    if (!ov) return cr;
+    var clone = Object.assign({}, cr, { editado: true });
+    // Nome é sempre preservado do livro
+    if (ov.tamanho) clone.tamanho = ov.tamanho;
+    if (ov.tipo) clone.tipo = ov.tipo;
+    if (ov.vantagemExtra) clone.vantagemExtra = ov.vantagemExtra;
+    if (ov.desvantagemExtra) clone.desvantagemExtra = ov.desvantagemExtra;
+    var nota = _anexarExtrasTexto('', ov);
+    if (nota) clone.notaMesa = nota;
+    return clone;
+  }
+
+  function aplicarOverrideMutacao(m, overrides) {
+    if (!m) return m;
+    var map = (overrides || EDITOR_OVERRIDES).mutacoes;
+    var ov = map && map[m.id];
+    if (!ov) return m;
+    var clone = Object.assign({}, m, { editado: true });
+    // Nome é sempre preservado do livro
+    if (ov.grau) {
+      clone.grau = ov.grau;
+      delete clone.grausDisponiveis;
+    }
+    if (ov.duracao) clone.duracao = ov.duracao;
+    if (ov.vantagemExtra || ov.desvantagemExtra || ov.efeitoExtra) {
+      clone.efeito = _anexarExtrasTexto(m.efeito, ov);
+    }
+    return clone;
+  }
+
+  function aplicarOverrideTempero(t, overrides) {
+    if (!t) return t;
+    var map = (overrides || EDITOR_OVERRIDES).temperos;
+    var ov = map && map[t.id];
+    if (!ov) return t;
+    var clone = Object.assign({}, t, { editado: true });
+    // Nome é sempre preservado do livro
+    if (typeof ov.preco === 'number') clone.precoOverride = ov.preco;
+    if (ov.vantagemExtra || ov.desvantagemExtra || ov.efeitoExtra) {
+      clone.efeitoRefeicao = _anexarExtrasTexto(t.efeitoRefeicao, ov);
+      clone.efeitoPetisco = _anexarExtrasTexto(t.efeitoPetisco, ov);
+    }
+    return clone;
+  }
+
+  function todasMutacoes() {
+    if (typeof MUTACOES_DB === 'undefined') return [];
+    return MUTACOES_DB.map(function (m) { return aplicarOverrideMutacao(m); });
+  }
+
+  function todosTemperos() {
+    if (typeof TEMPEROS_DB === 'undefined') return [];
+    return TEMPEROS_DB.map(function (t) { return aplicarOverrideTempero(t); });
+  }
+
+  function loadEditorOverrides() {
+    try {
+      var raw = localStorage.getItem(EDITOR_OVERRIDES_KEY);
+      EDITOR_OVERRIDES = raw ? sanitizarEditorOverrides(JSON.parse(raw)) : editorOverridesVazio();
+    } catch (e) {
+      EDITOR_OVERRIDES = editorOverridesVazio();
+    }
+    return EDITOR_OVERRIDES;
+  }
+
+  function saveEditorOverrides() {
+    if (typeof safeStorageSet === 'function') {
+      safeStorageSet(EDITOR_OVERRIDES_KEY, JSON.stringify(EDITOR_OVERRIDES));
+    }
+  }
 // Regras puras dos Frascos Prontos do Mixologista (Barril Arcano + Condensado Arcano).
 
 function sanitizarFrascos(raw) {
@@ -6237,6 +6461,7 @@ var BACKUP_BLOCOS = [
   { key: 'carteira', label: 'Carteira (PO, PP e PC)', colecao: true },
   { key: 'caderno', label: 'Caderno da Cozinha', colecao: true },
   { key: 'regrasCasa', label: 'Regras da Casa', colecao: true },
+  { key: 'editorOverrides', label: 'Modo Editor do Catálogo', colecao: true },
   { key: 'frascos', label: 'Frascos Prontos (Mixologista)', colecao: true }
 ];
 
@@ -6393,6 +6618,21 @@ function validarBackupPayload(data) {
       }
       return;
     }
+    if (b.key === 'editorOverrides') {
+      if (data.editorOverrides && typeof data.editorOverrides === 'object') {
+        var limpoEd = typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(data.editorOverrides) : data.editorOverrides;
+        dados.editorOverrides = limpoEd;
+        var nEd = typeof contarEdicoesEditor === 'function' ? contarEdicoesEditor(limpoEd) : 0;
+        resumo.push({
+          key: 'editorOverrides',
+          label: b.label,
+          detalhe: nEd ? (nEd + (nEd === 1 ? ' edição' : ' edições')) : 'Padrão do Guia',
+          disponivel: true,
+          colecao: true
+        });
+      }
+      return;
+    }
     if (Array.isArray(data[b.key])) {
       var limpo = sanitizarListaObjetos(data[b.key]);
       dados[b.key] = limpo;
@@ -6506,6 +6746,21 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
       out.regrasCasa = typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(recebido.regrasCasa) : recebido.regrasCasa;
       return;
     }
+    if (k === 'editorOverrides') {
+      var edRec = typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(recebido.editorOverrides) : recebido.editorOverrides;
+      if (!isMerge) {
+        out.editorOverrides = edRec;
+      } else {
+        var edAt = typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(atual.editorOverrides) : editorOverridesVazio();
+        ['criaturas', 'mutacoes', 'temperos'].forEach(function (cat) {
+          Object.keys(edRec[cat] || {}).forEach(function (id) {
+            edAt[cat][id] = edRec[cat][id];
+          });
+        });
+        out.editorOverrides = edAt;
+      }
+      return;
+    }
     var arrRec = sanitizarListaObjetos(recebido[k]);
     out[k] = isMerge ? mesclarArrayPorChave(atual[k], arrRec) : arrRec;
   });
@@ -6539,36 +6794,39 @@ function avaliarUsoStorage(mapaBytes, limiteBytes) {
 
 var PERSONAGEM_CORES = ['#2b6cb0', '#2f855a', '#805ad5', '#c53030', '#c07a1a', '#0d9488'];
 
-function criarMesaObj(nome, homebrewCriaturas, rc) {
+function criarMesaObj(nome, homebrewCriaturas, rc, editorOverrides) {
   return {
     id: 'mesa-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
     nome: String(nome || 'Mesa Principal').trim() || 'Mesa Principal',
     criadoEm: new Date().toISOString(),
     homebrewCriaturas: Array.isArray(homebrewCriaturas) ? homebrewCriaturas : [],
-    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(rc) : (rc || {})
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(rc) : (rc || {}),
+    editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(editorOverrides) : (editorOverrides || {})
   };
 }
 
 function sanitizarMesas(raw) {
   var lista = Array.isArray(raw) ? raw.filter(function (m) { return m && typeof m === 'object' && m.id; }) : [];
-  if (!lista.length) return [criarMesaObj('Mesa Principal', [], null)];
+  if (!lista.length) return [criarMesaObj('Mesa Principal', [], null, null)];
   return lista.map(function (m) {
     return {
       id: String(m.id),
       nome: String(m.nome || 'Mesa').trim() || 'Mesa',
       criadoEm: String(m.criadoEm || ''),
       homebrewCriaturas: Array.isArray(m.homebrewCriaturas) ? m.homebrewCriaturas : [],
-      regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {})
+      regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {}),
+      editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(m.editorOverrides) : (m.editorOverrides || {})
     };
   });
 }
 
 function montarPacoteMesa(mesa) {
-  var m = mesa || criarMesaObj('Mesa Principal', [], null);
+  var m = mesa || criarMesaObj('Mesa Principal', [], null, null);
   var corpo = {
     nome: m.nome,
     homebrewCriaturas: Array.isArray(m.homebrewCriaturas) ? m.homebrewCriaturas : [],
-    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {})
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {}),
+    editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(m.editorOverrides) : (m.editorOverrides || {})
   };
   var str = JSON.stringify(corpo);
   var h = 2166136261;
@@ -6584,7 +6842,8 @@ function montarPacoteMesa(mesa) {
     checksum: ('00000000' + (h >>> 0).toString(16)).slice(-8),
     nome: corpo.nome,
     homebrewCriaturas: corpo.homebrewCriaturas,
-    regrasCasa: corpo.regrasCasa
+    regrasCasa: corpo.regrasCasa,
+    editorOverrides: corpo.editorOverrides
   };
 }
 
@@ -6596,7 +6855,8 @@ function validarPacoteMesa(data) {
     ok: true,
     nome: String(data.nome || 'Mesa Importada').trim() || 'Mesa Importada',
     homebrewCriaturas: Array.isArray(data.homebrewCriaturas) ? data.homebrewCriaturas.filter(function (x) { return x && typeof x === 'object'; }) : [],
-    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(data.regrasCasa) : (data.regrasCasa || {})
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(data.regrasCasa) : (data.regrasCasa || {}),
+    editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(data.editorOverrides) : (data.editorOverrides || {})
   };
 }
 
@@ -7590,10 +7850,12 @@ function montarEventoBancada(tipo, dados) {
     var descPct = rc ? rc.artesaoDescPct : ARTESAO_DESCONTO;
     var multEco = rc ? rc.multEconomia : 1;
 
-    var cheioUnit = ramos.reduce(function (acc, rm) {
+    var baseRamos = ramos.reduce(function (acc, rm) {
       var r = RAMOS_MAP[rm.id];
       return acc + (r ? r.preco : 5) * rm.qtd;
-    }, 0) * multEco;
+    }, 0);
+    var baseUnit = (typeof t.precoOverride === 'number' && isFinite(t.precoOverride)) ? t.precoOverride : baseRamos;
+    var cheioUnit = baseUnit * multEco;
     var cheioTotal = cheioUnit * qtd;
     var disc = (artesao && origem === 'comprar-ramos') ? (1 - descPct / 100) : 1;
     var bruto = origem === 'comprar-ramos' ? cheioTotal * disc : 0;
@@ -8960,7 +9222,8 @@ function montarEventoBancada(tipo, dados) {
       var nq = normalizeSearch(q);
       var isProg = state && state.modoProgressao !== false;
       var lim = isProg ? limitesMutacoes(state) : null;
-      return MUTACOES_DB.filter(function (m) {
+      var baseM = typeof todasMutacoes === 'function' ? todasMutacoes() : MUTACOES_DB;
+      return baseM.filter(function (m) {
         if (lim) {
           if (m.grau === 'incalculavel' && !lim.permiteCreme) return false;
           var g = m.grau === 'variavel' ? 'fraco' : m.grau;
@@ -9007,7 +9270,8 @@ function montarEventoBancada(tipo, dados) {
       var nq = normalizeSearch(q);
       var isProg = state && state.modoProgressao !== false;
       var fmtAtual = state ? (state.formato || 'refeicao') : 'refeicao';
-      return TEMPEROS_DB.filter(function (t) {
+      var baseT = typeof todosTemperos === 'function' ? todosTemperos() : TEMPEROS_DB;
+      return baseT.filter(function (t) {
         if (isProg) {
           if (fmtAtual === 'comum' && t.escopo !== 'qualquer') return false;
           if (t.escopo === 'petisco' && fmtAtual !== 'petisco') return false;
@@ -9924,7 +10188,10 @@ function montarEventoBancada(tipo, dados) {
     var hb = homebrewCriaturas.map(function (c) {
       return Object.assign({}, c, { grupo: 'Homebrew da mesa' });
     });
-    return hb.concat(typeof CRIATURAS_SUGESTOES !== 'undefined' ? CRIATURAS_SUGESTOES : []);
+    var oficiais = (typeof CRIATURAS_SUGESTOES !== 'undefined' ? CRIATURAS_SUGESTOES : []).map(function (c) {
+      return typeof aplicarOverrideCriatura === 'function' ? aplicarOverrideCriatura(c) : c;
+    });
+    return hb.concat(oficiais);
   }
 
   function selecionarCriaturaCatalogo(cr) {
@@ -10290,6 +10557,394 @@ function montarEventoBancada(tipo, dados) {
       };
       reader.readAsText(file);
     });
+  }
+  // UI do Modo Editor do Catálogo (dentro de Personagens e Mesas -> Mesas)
+  var edDetails = document.getElementById('editor-catalogo-details');
+  var edCountEl = document.getElementById('coz-ed-count');
+  var edCatSel = document.getElementById('coz-ed-cat');
+  var edBuscaIn = document.getElementById('coz-ed-busca');
+  var edItemSel = document.getElementById('coz-ed-item');
+  var edOrigEl = document.getElementById('coz-ed-orig');
+  var edCamposEl = document.getElementById('coz-ed-campos');
+  var edSaveBtn = document.getElementById('coz-ed-save-btn');
+  var edRestBtn = document.getElementById('coz-ed-restore-btn');
+  var edRestAllBtn = document.getElementById('coz-ed-restore-all-btn');
+  var edListEl = document.getElementById('coz-ed-list');
+
+  var _ED_CAT_LABELS = {
+    criaturas: 'Criatura',
+    mutacoes: 'Mutação',
+    temperos: 'Tempero'
+  };
+
+  function _edCatalogoBase(cat) {
+    if (cat === 'criaturas') return typeof CRIATURAS_SUGESTOES !== 'undefined' ? CRIATURAS_SUGESTOES : [];
+    if (cat === 'mutacoes') return typeof MUTACOES_DB !== 'undefined' ? MUTACOES_DB : [];
+    if (cat === 'temperos') return typeof TEMPEROS_DB !== 'undefined' ? TEMPEROS_DB : [];
+    return [];
+  }
+
+  function _edItemOriginal(cat, id) {
+    var arr = _edCatalogoBase(cat);
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].id === id) return arr[i];
+    }
+    return null;
+  }
+
+  function _edReaplicarTela() {
+    saveEditorOverrides();
+    if (typeof persistirCampanha === 'function') persistirCampanha();
+    if (typeof renderMesasLista === 'function') renderMesasLista();
+    if (typeof update === 'function') update();
+    if (typeof renderEncCriaturas === 'function') renderEncCriaturas();
+    if (typeof renderEncMutacoes === 'function') renderEncMutacoes();
+    renderEditorUI();
+  }
+
+  function _edPreencherSelectItens() {
+    if (!edCatSel || !edItemSel) return;
+    var cat = edCatSel.value || 'mutacoes';
+    var q = edBuscaIn ? normalizeSearch(edBuscaIn.value || '') : '';
+    var prev = edItemSel.value;
+    var base = _edCatalogoBase(cat);
+    var ovMap = (EDITOR_OVERRIDES && EDITOR_OVERRIDES[cat]) || {};
+
+    var filtrados = base.filter(function (it) {
+      if (!q) return true;
+      var hay = normalizeSearch((it.nome || '') + ' ' + (it.tipo || '') + ' ' + (it.en || ''));
+      return hay.indexOf(q) !== -1;
+    });
+
+    edItemSel.innerHTML = '';
+    if (!filtrados.length) {
+      var opt0 = document.createElement('option');
+      opt0.value = '';
+      opt0.textContent = 'Nenhum item encontrado';
+      edItemSel.appendChild(opt0);
+      return;
+    }
+
+    filtrados.forEach(function (it) {
+      var opt = document.createElement('option');
+      opt.value = it.id;
+      opt.textContent = it.nome + (ovMap[it.id] ? ' (editado)' : '');
+      edItemSel.appendChild(opt);
+    });
+
+    if (prev && filtrados.some(function (it) { return it.id === prev; })) {
+      edItemSel.value = prev;
+    } else {
+      edItemSel.value = filtrados[0].id;
+    }
+  }
+
+  function _edCampoInput(id, label, valor, placeholder, tipo, extraAttrs) {
+    var wrap = document.createElement('div');
+    wrap.className = 'field-group';
+    var lbl = document.createElement('label');
+    lbl.htmlFor = id;
+    lbl.textContent = label;
+    var inp = document.createElement('input');
+    inp.id = id;
+    inp.type = tipo || 'text';
+    inp.autocomplete = 'off';
+    inp.value = valor != null ? String(valor) : '';
+    if (placeholder) inp.placeholder = placeholder;
+    if (extraAttrs) {
+      Object.keys(extraAttrs).forEach(function (k) { inp.setAttribute(k, extraAttrs[k]); });
+    }
+    wrap.appendChild(lbl);
+    wrap.appendChild(inp);
+    return wrap;
+  }
+
+  function _edCampoSelect(id, label, valor, opcoes) {
+    var wrap = document.createElement('div');
+    wrap.className = 'field-group';
+    var lbl = document.createElement('label');
+    lbl.htmlFor = id;
+    lbl.textContent = label;
+    var sel = document.createElement('select');
+    sel.id = id;
+    opcoes.forEach(function (op) {
+      var o = document.createElement('option');
+      o.value = op.v;
+      o.textContent = op.t;
+      if (String(valor || '') === String(op.v)) o.selected = true;
+      sel.appendChild(o);
+    });
+    wrap.appendChild(lbl);
+    wrap.appendChild(sel);
+    return wrap;
+  }
+
+  function _edRenderCampos() {
+    if (!edCatSel || !edItemSel || !edCamposEl) return;
+    var cat = edCatSel.value || 'mutacoes';
+    var id = edItemSel.value;
+    var orig = _edItemOriginal(cat, id);
+    var ov = (EDITOR_OVERRIDES && EDITOR_OVERRIDES[cat] && EDITOR_OVERRIDES[cat][id]) || null;
+
+    edCamposEl.innerHTML = '';
+    if (edRestBtn) edRestBtn.hidden = !ov;
+
+    if (!orig) {
+      if (edOrigEl) edOrigEl.textContent = 'Selecione um item oficial do livro para editar.';
+      return;
+    }
+
+    if (edOrigEl) {
+      var resumoOrig = orig.nome + ' (nome travado)';
+      if (cat === 'criaturas') {
+        resumoOrig += ' · Livro: ' + (orig.tamanho || 'medio') + ' · ' + (orig.tipo || 'Besta');
+      } else if (cat === 'mutacoes') {
+        resumoOrig += ' · Livro: grau ' + (orig.grau || 'fraco') + ' · duração ' + (orig.duracao || '1 hora');
+      } else if (cat === 'temperos') {
+        var ramosBase = (orig.ramos || []).reduce(function (acc, rm) {
+          var r = typeof RAMOS_MAP !== 'undefined' && RAMOS_MAP[rm.id];
+          return acc + (r ? r.preco : 5) * (rm.qtd || 1);
+        }, 0);
+        resumoOrig += ' · Livro: ~' + ramosBase + ' PO em ramos · ' + (orig.categoria || '');
+      }
+      edOrigEl.textContent = resumoOrig;
+    }
+
+    var grid1 = document.createElement('div');
+    grid1.className = 'coz-grid-2';
+
+    if (cat === 'criaturas') {
+      grid1.appendChild(_edCampoSelect('coz-ed-f-tam', 'Tamanho (opcional)', ov && ov.tamanho ? ov.tamanho : '', [
+        { v: '', t: 'Padrão do livro (' + (orig.tamanho || 'medio') + ')' },
+        { v: 'miudo', t: 'Miúdo (1 porção)' },
+        { v: 'pequeno', t: 'Pequeno (3 porções)' },
+        { v: 'medio', t: 'Médio (8 porções)' },
+        { v: 'grande', t: 'Grande (20 porções)' },
+        { v: 'enorme', t: 'Enorme (100 porções)' },
+        { v: 'imenso', t: 'Imenso (Incontável)' }
+      ]));
+      grid1.appendChild(_edCampoInput('coz-ed-f-tipo', 'Tipo (opcional)', ov && ov.tipo ? ov.tipo : '', orig.tipo || 'Besta', 'text'));
+      edCamposEl.appendChild(grid1);
+    } else if (cat === 'mutacoes') {
+      grid1.appendChild(_edCampoSelect('coz-ed-f-grau', 'Grau (opcional)', ov && ov.grau ? ov.grau : '', [
+        { v: '', t: 'Padrão do livro (' + (orig.grau || 'fraco') + ')' },
+        { v: 'fraco', t: 'Fraco' },
+        { v: 'medio', t: 'Médio' },
+        { v: 'forte', t: 'Forte' }
+      ]));
+      grid1.appendChild(_edCampoInput('coz-ed-f-dur', 'Duração (opcional)', ov && ov.duracao ? ov.duracao : '', orig.duracao || '1 hora', 'text'));
+      edCamposEl.appendChild(grid1);
+    } else if (cat === 'temperos') {
+      grid1.appendChild(_edCampoInput('coz-ed-f-preco', 'Preço fixo da mesa (PO, opcional)', ov && typeof ov.preco === 'number' ? ov.preco : '', 'Em branco = custo dos ramos', 'number', { min: '0', step: 'any' }));
+      edCamposEl.appendChild(grid1);
+    }
+
+    var grid2 = document.createElement('div');
+    grid2.className = 'coz-grid-2';
+    grid2.appendChild(_edCampoInput('coz-ed-f-vant', 'Vantagem extra (opcional)', ov && ov.vantagemExtra ? ov.vantagemExtra : '', 'Ex.: +1d4 de cura ou vantagem em teste', 'text'));
+    grid2.appendChild(_edCampoInput('coz-ed-f-desv', 'Desvantagem extra (opcional)', ov && ov.desvantagemExtra ? ov.desvantagemExtra : '', 'Ex.: exige TR de CON CD 12', 'text'));
+    edCamposEl.appendChild(grid2);
+
+    if (cat === 'mutacoes' || cat === 'temperos') {
+      edCamposEl.appendChild(_edCampoInput('coz-ed-f-efeito', 'Efeito extra da mesa (opcional)', ov && ov.efeitoExtra ? ov.efeitoExtra : '', 'Texto acrescentado ao efeito do livro', 'text'));
+    }
+  }
+
+  function _edColetarCampos(cat) {
+    var raw = {};
+    var g = function (id) {
+      var el = document.getElementById(id);
+      return el ? el.value : '';
+    };
+    if (cat === 'criaturas') {
+      raw.tamanho = g('coz-ed-f-tam');
+      raw.tipo = g('coz-ed-f-tipo');
+    } else if (cat === 'mutacoes') {
+      raw.grau = g('coz-ed-f-grau');
+      raw.duracao = g('coz-ed-f-dur');
+      raw.efeitoExtra = g('coz-ed-f-efeito');
+    } else if (cat === 'temperos') {
+      raw.preco = g('coz-ed-f-preco');
+      raw.efeitoExtra = g('coz-ed-f-efeito');
+    }
+    raw.vantagemExtra = g('coz-ed-f-vant');
+    raw.desvantagemExtra = g('coz-ed-f-desv');
+    return _sanitizarUmOverride(cat, raw);
+  }
+
+  function _edResumoCampos(ov) {
+    var partes = [];
+    if (ov.tamanho) partes.push('Tam: ' + ov.tamanho);
+    if (ov.tipo) partes.push('Tipo: ' + ov.tipo);
+    if (ov.grau) partes.push('Grau: ' + ov.grau);
+    if (ov.duracao) partes.push('Duração: ' + ov.duracao);
+    if (typeof ov.preco === 'number') partes.push('Preço: ' + ov.preco + ' PO');
+    if (ov.vantagemExtra) partes.push('+Vant: ' + ov.vantagemExtra);
+    if (ov.desvantagemExtra) partes.push('+Desv: ' + ov.desvantagemExtra);
+    if (ov.efeitoExtra) partes.push('+Mesa: ' + ov.efeitoExtra);
+    return partes.join(' · ');
+  }
+
+  function renderEditorUI() {
+    var total = contarEdicoesEditor(EDITOR_OVERRIDES);
+    if (edCountEl) edCountEl.textContent = total + (total === 1 ? ' edição' : ' edições');
+    if (edRestAllBtn) edRestAllBtn.hidden = total === 0;
+    _edPreencherSelectItens();
+    _edRenderCampos();
+
+    if (!edListEl) return;
+    edListEl.innerHTML = '';
+    if (!total) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhuma edição ativa nesta mesa. Tudo segue o padrão do Guia.';
+      edListEl.appendChild(p);
+      return;
+    }
+
+    ['criaturas', 'mutacoes', 'temperos'].forEach(function (cat) {
+      var mapa = (EDITOR_OVERRIDES && EDITOR_OVERRIDES[cat]) || {};
+      Object.keys(mapa).forEach(function (id) {
+        var ov = mapa[id];
+        var orig = _edItemOriginal(cat, id);
+        var card = document.createElement('div');
+        card.className = 'coz-sel-card';
+
+        var head = document.createElement('div');
+        head.className = 'coz-sel-head';
+        var title = document.createElement('div');
+        title.className = 'coz-sel-title';
+        title.textContent = orig ? orig.nome : id;
+        var badge = document.createElement('span');
+        badge.className = 'coz-grau';
+        badge.textContent = _ED_CAT_LABELS[cat] || cat;
+        title.appendChild(badge);
+
+        var acts = document.createElement('div');
+        acts.className = 'coz-inline-actions';
+
+        var editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-ghost li-open-btn';
+        editBtn.textContent = 'Editar';
+        editBtn.addEventListener('click', function () {
+          if (edCatSel) edCatSel.value = cat;
+          if (edBuscaIn) edBuscaIn.value = '';
+          _edPreencherSelectItens();
+          if (edItemSel) edItemSel.value = id;
+          _edRenderCampos();
+        });
+
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-reset';
+        delBtn.textContent = 'Restaurar livro';
+        delBtn.addEventListener('click', function () {
+          var prev = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
+          delete EDITOR_OVERRIDES[cat][id];
+          _edReaplicarTela();
+          showToast((orig ? orig.nome : id) + ' voltou ao padrão do livro.', 'Desfazer', function () {
+            EDITOR_OVERRIDES = prev;
+            _edReaplicarTela();
+          });
+        });
+
+        acts.appendChild(editBtn);
+        acts.appendChild(delBtn);
+        head.appendChild(title);
+        head.appendChild(acts);
+        card.appendChild(head);
+
+        var desc = document.createElement('p');
+        desc.className = 'mao-obra-note';
+        desc.style.margin = '4px 0 0';
+        desc.textContent = _edResumoCampos(ov);
+        card.appendChild(desc);
+
+        edListEl.appendChild(card);
+      });
+    });
+  }
+
+  if (edCatSel) {
+    edCatSel.addEventListener('change', function () {
+      if (edBuscaIn) edBuscaIn.value = '';
+      _edPreencherSelectItens();
+      _edRenderCampos();
+    });
+  }
+  if (edBuscaIn) {
+    edBuscaIn.addEventListener('input', function () {
+      _edPreencherSelectItens();
+      _edRenderCampos();
+    });
+  }
+  if (edItemSel) {
+    edItemSel.addEventListener('change', _edRenderCampos);
+  }
+  if (edSaveBtn) {
+    edSaveBtn.addEventListener('click', function () {
+      var cat = edCatSel ? edCatSel.value : 'mutacoes';
+      var id = edItemSel ? edItemSel.value : '';
+      var orig = _edItemOriginal(cat, id);
+      if (!orig) { showToast('Selecione um item para editar.'); return; }
+      var limpo = _edColetarCampos(cat);
+      var prev = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
+      if (!limpo) {
+        if (EDITOR_OVERRIDES[cat][id]) {
+          delete EDITOR_OVERRIDES[cat][id];
+          _edReaplicarTela();
+          showToast(orig.nome + ' voltou ao padrão do livro.', 'Desfazer', function () {
+            EDITOR_OVERRIDES = prev;
+            _edReaplicarTela();
+          });
+        } else {
+          showToast('Preencha ao menos um campo para salvar uma edição.');
+        }
+        return;
+      }
+      EDITOR_OVERRIDES[cat][id] = limpo;
+      _edReaplicarTela();
+      showToast('Edição salva em ' + orig.nome + '.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = prev;
+        _edReaplicarTela();
+      });
+    });
+  }
+  if (edRestBtn) {
+    edRestBtn.addEventListener('click', function () {
+      var cat = edCatSel ? edCatSel.value : 'mutacoes';
+      var id = edItemSel ? edItemSel.value : '';
+      if (!EDITOR_OVERRIDES[cat] || !EDITOR_OVERRIDES[cat][id]) return;
+      var orig = _edItemOriginal(cat, id);
+      var prev = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
+      delete EDITOR_OVERRIDES[cat][id];
+      _edReaplicarTela();
+      showToast((orig ? orig.nome : id) + ' voltou ao padrão do livro.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = prev;
+        _edReaplicarTela();
+      });
+    });
+  }
+  if (edRestAllBtn) {
+    edRestAllBtn.addEventListener('click', function () {
+      if (!contarEdicoesEditor(EDITOR_OVERRIDES)) return;
+      var prev = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
+      EDITOR_OVERRIDES = editorOverridesVazio();
+      _edReaplicarTela();
+      showToast('Todas as edições da mesa voltaram ao padrão do livro.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = prev;
+        _edReaplicarTela();
+      });
+    });
+  }
+
+  function abrirModoEditorCatalogo() {
+    if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas');
+    if (edDetails) {
+      edDetails.open = true;
+      edDetails.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
   // Estoque na Aba Cozinha, Economia de Ação, Livro de Receitas e Efeitos no Grupo
   var RECEITAS_KEY = 'cozinheiro-receitas-v1';
@@ -11270,8 +11925,9 @@ function montarEventoBancada(tipo, dados) {
     labelId: 'coz-desp-temp-label',
     search: function (q) {
       var nq = normalizeSearch(q);
-      if (!nq) return TEMPEROS_DB.slice();
-      return TEMPEROS_DB.filter(function (t) {
+      var baseT = typeof todosTemperos === 'function' ? todosTemperos() : TEMPEROS_DB;
+      if (!nq) return baseT.slice();
+      return baseT.filter(function (t) {
         return normalizeSearch(t.nome + ' ' + t.categoria + ' ' + t.efeitoRefeicao + ' ' + t.efeitoPetisco).indexOf(nq) !== -1;
       });
     },
@@ -13935,6 +14591,7 @@ function montarEventoBancada(tipo, dados) {
       carteira: typeof carteira !== 'undefined' ? JSON.parse(JSON.stringify(carteira)) : carteiraPadrao(),
       caderno: typeof caderno !== 'undefined' ? JSON.parse(JSON.stringify(caderno)) : cadernoPadrao(),
       regrasCasa: typeof regrasCasa !== 'undefined' ? JSON.parse(JSON.stringify(regrasCasa)) : regrasCasaPadrao(),
+      editorOverrides: typeof EDITOR_OVERRIDES !== 'undefined' ? JSON.parse(JSON.stringify(EDITOR_OVERRIDES)) : editorOverridesVazio(),
       frascos: typeof frascos !== 'undefined' ? JSON.parse(JSON.stringify(frascos)) : []
     };
   }
@@ -13966,6 +14623,10 @@ function montarEventoBancada(tipo, dados) {
       regrasCasa = sanitizarRegrasCasa(snap.regrasCasa);
       if (typeof saveRegrasCasa === 'function') saveRegrasCasa();
     }
+    if (snap.editorOverrides && typeof snap.editorOverrides === 'object' && typeof EDITOR_OVERRIDES !== 'undefined') {
+      EDITOR_OVERRIDES = sanitizarEditorOverrides(snap.editorOverrides);
+      if (typeof saveEditorOverrides === 'function') saveEditorOverrides();
+    }
     if (Array.isArray(snap.frascos) && typeof frascos !== 'undefined') {
       frascos = sanitizarFrascos(snap.frascos);
       if (typeof saveFrascos === 'function') saveFrascos();
@@ -13979,6 +14640,7 @@ function montarEventoBancada(tipo, dados) {
     renderHomebrewLista();
     if (typeof renderCarteira === 'function') renderCarteira();
     if (typeof renderCaderno === 'function') renderCaderno();
+    if (typeof renderEditorUI === 'function') renderEditorUI();
     if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
     if (typeof renderFrascos === 'function') renderFrascos();
   }
@@ -15064,7 +15726,7 @@ function montarEventoBancada(tipo, dados) {
     var soDesp = !!(encCriDespChk && encCriDespChk.checked);
     var despMap = mapaDespensaPorNome();
 
-    var todas = (typeof todasCriaturas === 'function' ? todasCriaturas() : CRIATURAS_SUGESTOES);
+    var todas = typeof todasCriaturasCatalogo === 'function' ? todasCriaturasCatalogo() : (typeof todasCriaturas === 'function' ? todasCriaturas() : CRIATURAS_SUGESTOES);
     var filtradas = todas.filter(function (cr) {
       if (fTipo && cr.tipo !== fTipo) return false;
       if (fTam && cr.tamanho !== fTam) return false;
@@ -15183,7 +15845,8 @@ function montarEventoBancada(tipo, dados) {
     var q = encMutBusca ? normalizeSearch(encMutBusca.value || '') : '';
     var fGrau = encMutGrau ? encMutGrau.value : '';
     var fTipo = encMutTipo ? encMutTipo.value : '';
-    var lista = MUTACOES_DB.filter(function (m) {
+    var baseMut = typeof todasMutacoes === 'function' ? todasMutacoes() : MUTACOES_DB;
+    var lista = baseMut.filter(function (m) {
       if (fGrau && m.grau !== fGrau) return false;
       if (fTipo && m.tipo !== fTipo) return false;
       if (q && normalizeSearch(m.nome + ' ' + m.efeito + ' ' + (m.categoria || '')).indexOf(q) === -1) return false;
@@ -15379,6 +16042,7 @@ function montarEventoBancada(tipo, dados) {
     if (m) {
       m.homebrewCriaturas = JSON.parse(JSON.stringify(homebrewCriaturas));
       m.regrasCasa = JSON.parse(JSON.stringify(regrasCasa));
+      if (typeof EDITOR_OVERRIDES !== 'undefined') m.editorOverrides = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
     }
     safeStorageSet(MESAS_KEY, JSON.stringify(mesas));
     safeStorageSet(PERSONAGENS_KEY, JSON.stringify(personagens));
@@ -15409,6 +16073,9 @@ function montarEventoBancada(tipo, dados) {
       p.mesaId = m.id;
       homebrewCriaturas = Array.isArray(m.homebrewCriaturas) ? JSON.parse(JSON.stringify(m.homebrewCriaturas)) : [];
       regrasCasa = sanitizarRegrasCasa(m.regrasCasa || regrasCasaPadrao());
+      if (typeof EDITOR_OVERRIDES !== 'undefined' && typeof sanitizarEditorOverrides === 'function') {
+        EDITOR_OVERRIDES = sanitizarEditorOverrides(m.editorOverrides || editorOverridesVazio());
+      }
     }
 
     saveState();
@@ -15422,6 +16089,7 @@ function montarEventoBancada(tipo, dados) {
     saveCaderno();
     if (typeof saveFrascos === 'function') saveFrascos();
     saveRegrasCasa();
+    if (typeof saveEditorOverrides === 'function') saveEditorOverrides();
     safeStorageSet(PERS_ATIVO_KEY, p.id);
     safeStorageSet(DIARIO_KEY, JSON.stringify(diario));
     if (sessaoAtiva) safeStorageSet(SESSAO_KEY, JSON.stringify(sessaoAtiva));
@@ -15438,6 +16106,7 @@ function montarEventoBancada(tipo, dados) {
     renderCaderno();
     if (typeof renderFrascos === 'function') renderFrascos();
     renderRegrasCasa();
+    if (typeof renderEditorUI === 'function') renderEditorUI();
     renderCampanhaUI();
   }
 
@@ -15461,7 +16130,7 @@ function montarEventoBancada(tipo, dados) {
     } catch (e) {}
 
     if (!Array.isArray(rawMesas) || !rawMesas.length) {
-      mesas = [criarMesaObj('Mesa Principal', homebrewCriaturas, regrasCasa)];
+      mesas = [criarMesaObj('Mesa Principal', homebrewCriaturas, regrasCasa, typeof EDITOR_OVERRIDES !== 'undefined' ? EDITOR_OVERRIDES : null)];
     } else {
       mesas = sanitizarMesas(rawMesas);
     }
@@ -15905,9 +16574,10 @@ function montarEventoBancada(tipo, dados) {
       title.textContent = m.nome + (isAtiva ? ' (vinculada)' : '');
       var hbN = isAtiva ? homebrewCriaturas.length : (m.homebrewCriaturas ? m.homebrewCriaturas.length : 0);
       var rcN = regrasCasaAlteradas(isAtiva ? regrasCasa : m.regrasCasa).length;
+      var edN = typeof contarEdicoesEditor === 'function' ? contarEdicoesEditor(isAtiva ? EDITOR_OVERRIDES : m.editorOverrides) : 0;
       var tag = document.createElement('span');
       tag.className = 'coz-grau';
-      tag.textContent = hbN + ' homebrew · ' + (rcN ? rcN + ' regra(s)' : 'Guia padrão');
+      tag.textContent = hbN + ' homebrew · ' + (rcN ? rcN + ' regra(s)' : 'Guia padrão') + (edN ? (' · ' + edN + ' ed.') : '');
       title.appendChild(tag);
 
       var acts = document.createElement('div');
@@ -16087,7 +16757,7 @@ function montarEventoBancada(tipo, dados) {
           var val = validarPacoteMesa(JSON.parse(String(reader.result || '')));
           if (!val.ok) { showToast(val.erro); return; }
           persistirCampanha();
-          var nova = criarMesaObj(val.nome, val.homebrewCriaturas, val.regrasCasa);
+          var nova = criarMesaObj(val.nome, val.homebrewCriaturas, val.regrasCasa, val.editorOverrides);
           mesas.push(nova);
           var pAt = personagemAtivo();
           if (pAt) pAt.mesaId = nova.id;
@@ -16772,6 +17442,7 @@ function montarEventoBancada(tipo, dados) {
     { nome: 'Abrir Modo Combate (Turno do Cozinheiro)', atalho: 'Alt+B', run: function () { if (typeof abrirCombate === 'function') abrirCombate(); } },
     { nome: 'Trocar Personagem ou Mesa', atalho: 'Alt+P', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('personagens'); } },
     { nome: 'Abrir Mesas locais (Homebrew e Regras)', atalho: '', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas'); } },
+    { nome: 'Abrir Modo Editor do Catálogo (editar itens do livro)', atalho: '', run: function () { if (typeof abrirModoEditorCatalogo === 'function') abrirModoEditorCatalogo(); } },
     { nome: 'Iniciar / Encerrar Modo Sessão', atalho: '', run: function () { if (typeof alternarModoSessao === 'function') alternarModoSessao(); } },
     { nome: 'Abrir Diário de Campanha', atalho: '', run: function () { abrirFicha('coz-diario-details'); } },
     { nome: 'Abrir Estatísticas do Cozinheiro', atalho: '', run: function () { abrirFicha('coz-stats-details'); } },
@@ -17041,6 +17712,7 @@ function montarEventoBancada(tipo, dados) {
   carteira = loadCarteira();
   caderno = loadCaderno();
   regrasCasa = loadRegrasCasa();
+  if (typeof loadEditorOverrides === 'function') loadEditorOverrides();
   frascos = loadFrascos();
   hydrateForm();
   renderCardapio();
@@ -17052,6 +17724,7 @@ function montarEventoBancada(tipo, dados) {
   renderCarteira();
   renderCaderno();
   renderRegrasCasa();
+  if (typeof renderEditorUI === 'function') renderEditorUI();
   renderFrascos();
   if (typeof loadCampanha === 'function') loadCampanha();
   checkSharedCardapio();

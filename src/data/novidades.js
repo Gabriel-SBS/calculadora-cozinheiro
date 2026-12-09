@@ -1,9 +1,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.1';
+  var NOVIDADES_VERSAO = 'v4.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.2',
+      titulo: 'Modo Editor do Catálogo por mesa',
+      novo: [
+        'Modo Editor dentro de Personagens & Mesas (aba Mesas) e na paleta Ctrl+K: ajuste grau, duração, tamanho, tipo, preço de tempero ou acrescente vantagens, desvantagens e efeitos extras em qualquer criatura, mutação ou tempero do livro, sem mudar o nome.',
+        'Restaurar padrão do livro em um clique (por item ou tudo da mesa), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.'
+      ],
+      alterado: [
+        'Cache offline atualizado para cozinheiro-v4-2.'
+      ]
+    },
     {
       versao: 'v4.1',
       titulo: 'Topo e barra do personagem alinhados com o Forjador',

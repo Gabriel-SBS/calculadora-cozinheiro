@@ -16,6 +16,7 @@ const ARQUIVOS = [
   'core/util.js',
   'regras/estado.js',
   'regras/regras-casa.js',
+  'regras/editor.js',
   'regras/frascos.js',
   'regras/mesa-ferramentas.js',
   'regras/carteira.js',
@@ -1052,6 +1053,67 @@ test('v4.0: Transferência entre personagens (ouro, prato, frasco) e envelope po
   assert.equal(ev.fonte, 'bancada-cozinheiro');
   assert.equal(ev.schemaV, 4);
   assert.equal(ev.tipo, 'bancada:pronto');
+});
+
+test('Modo Editor v4.2: edita mutação, tempero e criatura sem mudar nome e restaura ao livro', () => {
+  const mutOrig = app.mutacaoById('pericia_selvagem');
+  const tempOrig = app.temperoById('essencia_mutagenica');
+  const custoOrig = app.calcTempero('essencia_mutagenica', { artesao: false }).final;
+  assert.equal(mutOrig.grau, 'fraco');
+
+  app.EDITOR_OVERRIDES = app.sanitizarEditorOverrides({
+    mutacoes: {
+      pericia_selvagem: {
+        nome: 'NOME INDEVIDO',
+        grau: 'medio',
+        vantagemExtra: 'Ganha +1 em testes de Percepção',
+        desvantagemExtra: 'Causa sede após 1h'
+      }
+    },
+    temperos: {
+      essencia_mutagenica: {
+        preco: 50,
+        efeitoExtra: 'Dura +10 min na mesa'
+      }
+    },
+    criaturas: {
+      kit_salmao: {
+        tamanho: 'grande',
+        vantagemExtra: 'Peixe abissal raro'
+      }
+    }
+  });
+
+  const mutEd = app.mutacaoById('pericia_selvagem');
+  assert.equal(mutEd.nome, mutOrig.nome, 'nome da mutação deve permanecer travado');
+  assert.equal(mutEd.grau, 'medio');
+  assert.equal(mutEd.editado, true);
+  assert.match(mutEd.efeito, /\[Vantagem\] Ganha \+1/);
+  assert.match(mutEd.efeito, /\[Desvantagem\] Causa sede/);
+
+  const tempEd = app.temperoById('essencia_mutagenica');
+  assert.equal(tempEd.nome, tempOrig.nome, 'nome do tempero deve permanecer travado');
+  assert.equal(app.calcTempero('essencia_mutagenica', { artesao: false }).final, 50);
+  assert.match(tempEd.efeitoRefeicao, /\[Mesa\] Dura \+10 min/);
+
+  const crEd = app.aplicarOverrideCriatura(app.CRIATURAS_SUGESTOES[0]);
+  assert.equal(crEd.nome, app.CRIATURAS_SUGESTOES[0].nome);
+  assert.equal(crEd.tamanho, 'grande');
+  assert.equal(app.contarEdicoesEditor(app.EDITOR_OVERRIDES), 3);
+
+  // Pacote da Mesa preserva editorOverrides
+  const mesa = app.criarMesaObj('Mesa Teste', [], null, app.EDITOR_OVERRIDES);
+  const pac = app.montarPacoteMesa(mesa);
+  const valPac = app.validarPacoteMesa(pac);
+  assert.equal(valPac.ok, true);
+  assert.equal(app.contarEdicoesEditor(valPac.editorOverrides), 3);
+
+  // Restaurar ao livro
+  app.EDITOR_OVERRIDES = app.editorOverridesVazio();
+  const mutRest = app.mutacaoById('pericia_selvagem');
+  assert.equal(mutRest.grau, 'fraco');
+  assert.equal(mutRest.editado, undefined);
+  assert.equal(app.calcTempero('essencia_mutagenica', { artesao: false }).final, custoOrig);
 });
 
 test('index.html compilado não contém placeholders pendentes', () => {
