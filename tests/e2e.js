@@ -249,6 +249,22 @@ const path = require('path');
   await page.click('#combate-close');
   await page.waitForFunction(() => !document.getElementById('combate-dialog').open);
 
+  // 14) v3.5: Estatísticas na Ficha e botões Macro Roll20/Foundry no Cartão
+  await page.click('#ficha-btn');
+  await page.waitForFunction(() => document.getElementById('ficha-dialog').open);
+  await page.locator('#coz-stats-details > summary').click();
+  const statsRows = await page.locator('#coz-stats-body .diag-row').count();
+  if (statsRows < 4) throw new Error('Estatísticas do Cozinheiro não renderizaram: ' + statsRows);
+  await page.click('#ficha-close');
+  await page.waitForFunction(() => !document.getElementById('ficha-dialog').open);
+
+  await page.click('#cartao-prato-btn');
+  await page.waitForFunction(() => document.getElementById('cartao-dialog').open);
+  const macroVis = await page.locator('#cartao-macro-roll20-btn').isVisible();
+  if (!macroVis) throw new Error('Botão Macro Roll20 não visível no Cartão do Prato');
+  await page.click('#cartao-close');
+  await page.waitForFunction(() => !document.getElementById('cartao-dialog').open);
+
   // Testar + Cardápio direto no Livro de Receitas
   await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();
   const cardPlusCount = await page.locator('#lista-items li').count();
@@ -376,7 +392,7 @@ const path = require('path');
     console.error('Erros no console/página:', errors);
     process.exit(1);
   }
-  console.log('E2E Cozinheiro OK: 16 fluxos sem erros.');
+  console.log('E2E Cozinheiro OK: 17 fluxos sem erros.');
 })().catch((err) => {
   console.error(err);
   process.exit(1);

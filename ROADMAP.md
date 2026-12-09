@@ -52,7 +52,7 @@ Este documento organiza como a **Cozinha do Cozinheiro** evolui daqui para frent
 
 ### Bloco 3: Campanha completa e Bancada Multiversal
 
-- [ ] **v3.5 — Pacote Completo de Campanha, Estatísticas e Macros VTT**
+- [x] **v3.5 — Pacote Completo de Campanha, Estatísticas e Macros VTT**
   **Pacote Completo de Campanha** (todos os Personagens + todas as Mesas em 1 `.json` com checksum), **Estatísticas do Cozinheiro** e **Macros VTT** prontos para Roll20 / Foundry.
 
 - [ ] **v4.0 — Motor Portável e Ponte com a Bancada Multiversal**

@@ -1,9 +1,19 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.4';
+  var NOVIDADES_VERSAO = 'v3.5';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.5',
+      titulo: 'Pacote Completo de Campanha, Estatísticas e Macros VTT',
+      novo: [
+        'Pacote Completo de Campanha (.json) na janela Personagens & Mesas para exportar e importar todos os Personagens e todas as Mesas de uma vez, com validação por checksum, Ponto de Recuperação e Desfazer.',
+        'Bloco Estatísticas do Cozinheiro dentro da Ficha resumindo sessões jogadas, ganhos/gastos na Carteira, estoques, criatura mais usada e mutação favorita.',
+        'Botões Macro Roll20 e Macro Foundry dentro do Cartão do Prato para copiar comandos prontos de Degustação direto pro VTT.'
+      ],
+      alterado: []
+    },
     {
       versao: 'v3.4',
       titulo: 'Modo Combate — Turno do Cozinheiro (Alt+B)',

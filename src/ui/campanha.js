@@ -36,6 +36,11 @@
   var mesaImportBtn = document.getElementById('mesa-import-btn');
   var mesaImportFile = document.getElementById('mesa-import-file');
   var mesaListEl = document.getElementById('mesa-list');
+  var campanhaExportBtn = document.getElementById('campanha-export-btn');
+  var campanhaImportBtn = document.getElementById('campanha-import-btn');
+  var campanhaImportFile = document.getElementById('campanha-import-file');
+  var statsBodyEl = document.getElementById('coz-stats-body');
+  var statsBadgeEl = document.getElementById('coz-stats-badge');
 
   var diarioCountEl = document.getElementById('coz-diario-count');
   var sessaoStatusEl = document.getElementById('coz-sessao-status');
@@ -229,10 +234,46 @@
     }
 
     renderDiario();
+    renderEstatisticas();
     if (persDlg && persDlg.open) {
       renderPersonagensLista();
       renderMesasLista();
     }
+  }
+
+  function renderEstatisticas() {
+    if (!statsBodyEl) return;
+    var st = calcEstatisticasCozinheiro({
+      state: state,
+      carteira: carteira,
+      diario: diario,
+      cardapio: cardapio,
+      receitas: receitas,
+      despensa: despensa,
+      estoqueRamos: estoqueRamos,
+      frascos: typeof frascos !== 'undefined' ? frascos : []
+    });
+    if (statsBadgeEl) statsBadgeEl.textContent = st.sessoes + (st.sessoes === 1 ? ' sessão' : ' sessões');
+    var linhas = [
+      ['Sessões no Diário', String(st.sessoes)],
+      ['Total ganho / gasto na Carteira', '+' + fmtMoeda(st.totalGanhosPo) + ' / −' + fmtMoeda(st.totalGastosPo)],
+      ['Cardápio / Receitas favoritas', st.pratosCardapio + ' / ' + st.receitasSalvas],
+      ['Despensa / Ramos / Frascos', st.criaturasDespensa + ' criaturas · ' + st.totalRamos + ' ramos · ' + st.totalFrascos + ' frascos'],
+      ['Criatura mais usada', st.topCriatura],
+      ['Mutação favorita', st.topMutacao]
+    ];
+    statsBodyEl.innerHTML = '';
+    linhas.forEach(function (pair) {
+      var r = document.createElement('div');
+      r.className = 'diag-row';
+      var s1 = document.createElement('span');
+      s1.textContent = pair[0];
+      var s2 = document.createElement('strong');
+      s2.textContent = pair[1];
+      r.appendChild(s1);
+      r.appendChild(s2);
+      statsBodyEl.appendChild(r);
+    });
   }
 
   function renderDiario() {
@@ -625,6 +666,58 @@
     persCartaoBtn.addEventListener('click', function () {
       fecharPersonagens();
       if (typeof abrirCartaoPersonagem === 'function') abrirCartaoPersonagem();
+    });
+  }
+
+  if (campanhaExportBtn) {
+    campanhaExportBtn.addEventListener('click', function () {
+      persistirCampanha();
+      var pkt = montarPacoteCampanha(personagens, mesas, personagemAtivoId);
+      baixarArquivo('campanha-cozinheiro-' + Date.now().toString(36) + '.json', JSON.stringify(pkt, null, 2), 'application/json;charset=utf-8');
+      showToast('Pacote Completo de Campanha exportado (' + personagens.length + ' personagem(ns), ' + mesas.length + ' mesa(s)).');
+    });
+  }
+  if (campanhaImportBtn && campanhaImportFile) {
+    campanhaImportBtn.addEventListener('click', function () { campanhaImportFile.click(); });
+    campanhaImportFile.addEventListener('change', function () {
+      var file = campanhaImportFile.files && campanhaImportFile.files[0];
+      campanhaImportFile.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var val = validarPacoteCampanha(JSON.parse(String(reader.result || '')));
+          if (!val.ok) { showToast(val.erro); return; }
+          if (typeof salvarPontoRecuperacao === 'function') salvarPontoRecuperacao('Antes de importar Pacote de Campanha');
+          var prevPers = JSON.parse(JSON.stringify(personagens));
+          var prevMesas = JSON.parse(JSON.stringify(mesas));
+          var prevAtivo = personagemAtivoId;
+          mesas = val.mesas;
+          personagens = val.personagens;
+          personagemAtivoId = val.personagemAtivoId;
+          aplicarPersonagemNaTela(personagemAtivo());
+          persistirCampanha();
+          renderPersonagensLista();
+          renderMesasLista();
+          showToast(
+            'Campanha importada (' + personagens.length + ' pers., ' + mesas.length + ' mesas)' + (val.checksumOk ? '.' : ' — aviso: checksum alterado.'),
+            'Desfazer',
+            function () {
+              mesas = prevMesas;
+              personagens = prevPers;
+              personagemAtivoId = prevAtivo;
+              aplicarPersonagemNaTela(personagemAtivo());
+              persistirCampanha();
+              renderPersonagensLista();
+              renderMesasLista();
+            },
+            9000
+          );
+        } catch (e) {
+          showToast('Não foi possível ler o Pacote de Campanha.');
+        }
+      };
+      reader.readAsText(file);
     });
   }
 

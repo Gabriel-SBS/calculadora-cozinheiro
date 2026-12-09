@@ -54,7 +54,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.4</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.5</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -1110,6 +1110,13 @@
         </div>
       </details>
 
+      <details class="mods" id="coz-stats-details">
+        <summary class="mods-summary">Estatísticas do Cozinheiro <span class="mods-total" id="coz-stats-badge">Campanha</span></summary>
+        <div class="mods-body">
+          <div class="diag-box" id="coz-stats-body"></div>
+        </div>
+      </details>
+
       <details class="mods" id="coz-economia-details">
         <summary class="mods-summary">Economia de Ação em Combate <span class="mods-total" id="coz-economia-badge">Ação · Bônus · Livre</span></summary>
         <div class="mods-body" id="coz-economia-body"></div>
@@ -1256,6 +1263,8 @@
         <button type="button" class="btn-ghost btn-strong" id="cartao-baixar-btn">Baixar PNG</button>
         <button type="button" class="btn-ghost" id="cartao-copiar-btn">Copiar imagem</button>
         <button type="button" class="btn-ghost" id="cartao-vtt-btn">JSON (VTT)</button>
+        <button type="button" class="btn-ghost" id="cartao-macro-roll20-btn">Macro Roll20</button>
+        <button type="button" class="btn-ghost" id="cartao-macro-foundry-btn">Macro Foundry</button>
       </div>
     </div>
   </div>
@@ -1366,6 +1375,11 @@
           <input type="file" id="mesa-import-file" accept=".json,application/json" hidden />
         </div>
         <div class="coz-sel-list" id="mesa-list"></div>
+      </div>
+      <div class="bkp-foot" style="margin-top:10px">
+        <button type="button" class="btn-ghost" id="campanha-export-btn">Exportar Campanha completa (.json)</button>
+        <button type="button" class="btn-ghost" id="campanha-import-btn">Importar Campanha</button>
+        <input type="file" id="campanha-import-file" accept=".json,application/json" hidden />
       </div>
     </div>
   </div>
