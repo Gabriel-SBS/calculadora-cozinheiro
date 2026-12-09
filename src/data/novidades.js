@@ -1,9 +1,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.8';
+  var NOVIDADES_VERSAO = 'v3.9';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.9',
+      titulo: 'Estabilização geral, auditoria de armazenamento e ponte para a v4.0',
+      novo: [
+        'Contrato de dados cozinheiro-schema-v4 carimbado no Backup v2 (mantendo 100% de compatibilidade com backups antigos v1/v2/v3).',
+        'Medidor de cota do localStorage no Diagnóstico mostrando percentual usado sobre 5 MB e versão do schema ativo.'
+      ],
+      alterado: [
+        'Teste de carga com 12 personagens completos e 3 mesas garantindo integridade de checksum, tamanho enxuto e round-trip de links ?p=.'
+      ]
+    },
     {
       versao: 'v3.8',
       titulo: 'Ícones culinários no Cartão PNG, barra compacta no celular e contraste',

@@ -971,6 +971,44 @@ test('v3.7: Ponte Bancada Multiversal (bancada-pacote-v1 + backup do Forjador, m
   assert.equal(repl.estoqueRamos.verde, 0);
 });
 
+test('v3.9: Schema v4, avaliação de cota localStorage e stress de 12 personagens + 3 mesas', () => {
+  assert.equal(app.COZINHEIRO_SCHEMA_V, 4);
+  const bkp = app.montarPayloadBackup({ state: estado({ nivel: 10 }) }, 'v3.9');
+  assert.equal(bkp.schemaV, 4);
+
+  // Avaliação de cota
+  const uOk = app.avaliarUsoStorage({ a: 1024 * 50 }, 5 * 1024 * 1024);
+  assert.equal(uOk.nivel, 'ok');
+  const uAt = app.avaliarUsoStorage({ a: 3.5 * 1024 * 1024 }, 5 * 1024 * 1024);
+  assert.equal(uAt.nivel, 'atencao');
+  const uCr = app.avaliarUsoStorage({ a: 4.5 * 1024 * 1024 }, 5 * 1024 * 1024);
+  assert.equal(uCr.nivel, 'critico');
+
+  // Stress de 12 personagens cheios + 3 mesas no Pacote Completo de Campanha
+  const mesas12 = [1, 2, 3].map((n) => app.criarMesaObj('Mesa ' + n, [{ id: 'hb' + n, nome: 'Monstro ' + n, tamanho: 'grande', tipo: 'Dragão' }], { artesaoDescPct: 20 }));
+  const pers12 = [];
+  for (let i = 0; i < 12; i++) {
+    pers12.push(app.criarPersonagemObj('Chef ' + (i + 1), app.PERSONAGEM_CORES[i % 6], mesas12[i % 3].id, {
+      state: estado({ nivel: (i % 20) + 1, arquetipo: 'mixologista' }),
+      cardapio: [{ id: 'c' + i, nome: 'Prato ' + i, cd: 14, valor: 20, qtd: 1, feito: false }],
+      receitas: [{ id: 'r' + i, nome: 'Receita ' + i }],
+      despensa: [{ id: 'd' + i, nome: 'Dragão ' + i, tamanho: 'grande', tipo: 'Dragão', porcoes: 20 }],
+      estoqueRamos: Object.assign(app.estoqueRamosVazio(), { amarelo: 2, azul: 1 }),
+      carteira: { po: 100 + i, pp: 5, pc: 0, historico: [] },
+      caderno: { notas: 'Notas ' + i, checklist: [{ id: 'k' + i, texto: 'Item ' + i, feito: false }] },
+      diario: [{ id: 's' + i, titulo: 'Sessão ' + i, data: '01/01/2026', resumo: '+10 PO', notas: '' }]
+    }));
+  }
+  const pkt12 = app.montarPacoteCampanha(pers12, mesas12, pers12[5].id);
+  const jsonBytes = Buffer.byteLength(JSON.stringify(pkt12), 'utf8');
+  assert.ok(jsonBytes < 200 * 1024, 'Pacote de 12 personagens deve ficar bem abaixo de 200 KB: ' + jsonBytes);
+  const val12 = app.validarPacoteCampanha(pkt12);
+  assert.equal(val12.ok, true);
+  assert.equal(val12.checksumOk, true);
+  assert.equal(val12.personagens.length, 12);
+  assert.equal(val12.mesas.length, 3);
+});
+
 test('index.html compilado não contém placeholders pendentes', () => {
   const htmlPath = path.join(__dirname, '..', 'index.html');
   assert.ok(fs.existsSync(htmlPath), 'index.html deve existir');

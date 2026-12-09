@@ -49,7 +49,7 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`3.6.1`, `3.7
 - [x] **v3.8 — Conteúdo novo, personalização e revisão visual**
   Ícones culinários por formato e selo de arquétipo no **Cartão PNG**, revisão da barra do topo no celular (compacta e sem sobrecarga visual), contraste nos temas claro/escuro e navegação por teclado nos modais.
 
-- [ ] **v3.9 — Estabilização geral e ponte para a v4.0**
+- [x] **v3.9 — Estabilização geral e ponte para a v4.0**
   Auditoria de `localStorage` com múltiplos personagens cheios, validação de Backup v2 / Pacote de Campanha / `?p=` em fichas grandes, organização da suíte de testes e preparação do contrato `cozinheiro-schema-v4` sem quebrar backups antigos.
 
 ### Major do ciclo
