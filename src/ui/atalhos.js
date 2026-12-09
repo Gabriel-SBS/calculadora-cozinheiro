@@ -2,6 +2,7 @@
   var fichaBtn = document.getElementById('ficha-btn');
   var fichaDlg = document.getElementById('ficha-dialog');
   var fichaClose = document.getElementById('ficha-close');
+  var paletaBtn = document.getElementById('paleta-btn');
   var paletaDlg = document.getElementById('paleta-dialog');
   var paletaClose = document.getElementById('paleta-close');
   var paletaInput = document.getElementById('paleta-input');
@@ -176,6 +177,7 @@
       if (ev.target === paletaDlg) fecharPaleta(true);
     });
   }
+  if (paletaBtn) paletaBtn.addEventListener('click', abrirPaleta);
   if (paletaClose) paletaClose.addEventListener('click', function () { fecharPaleta(true); });
   if (paletaInput) {
     paletaInput.addEventListener('input', function () {

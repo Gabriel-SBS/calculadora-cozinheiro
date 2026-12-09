@@ -59,7 +59,10 @@
 
   function renderCarteira() {
     carteira = sanitizarCarteira(carteira);
-    if (cartSaldoEl) cartSaldoEl.textContent = fmtMoeda(carteiraTotalPo(carteira));
+    var saldoTxt = fmtMoeda(carteiraTotalPo(carteira));
+    if (cartSaldoEl) cartSaldoEl.textContent = saldoTxt;
+    var fichaOuroEl = document.getElementById('ficha-btn-ouro');
+    if (fichaOuroEl) fichaOuroEl.textContent = saldoTxt;
     if (cartPoIn && document.activeElement !== cartPoIn) cartPoIn.value = String(carteira.po);
     if (cartPpIn && document.activeElement !== cartPpIn) cartPpIn.value = String(carteira.pp);
     if (cartPcIn && document.activeElement !== cartPcIn) cartPcIn.value = String(carteira.pc);

@@ -2960,7 +2960,51 @@
     flex-shrink: 0;
   }
   .pers-pill-btn {
-    border-color: color-mix(in srgb, var(--pers-cor, var(--accent)) 55%, var(--border));
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 5px 8px;
+    min-height: 36px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--pers-cor, var(--accent)) 55%, var(--border));
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color var(--t-fast), background-color var(--t-fast);
+  }
+  .pers-pill-btn:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+  }
+  .pers-pill-nome {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pers-pill-seta {
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .coz-quick-perfil {
+    gap: 8px 12px;
+    padding: 10px 14px;
+    margin: 0 0 18px;
+    border-radius: 12px;
+  }
+  .coz-bar-btn {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  .ficha-btn-ouro {
+    margin-left: 4px;
+    font-family: var(--font-mono, monospace);
+    font-weight: 500;
+    opacity: .85;
   }
   #sessao-btn.is-active {
     border-color: var(--ok, #2f855a);
