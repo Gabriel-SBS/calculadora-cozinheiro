@@ -152,7 +152,11 @@ function gerarResumoMestre(ctx) {
   if (hab.tem('mixologista', 3)) {
     var resB = calcBarril(st.barril);
     var condP = avancarDiasCondensado(st.condensadoRaridade || 'comum', st.condensadoDias || 0, 0);
-    linhas.push('• **Barril Arcano:** ' + fmtMoeda(resB.totalPoDia) + ' / 50 PO/dia · ' + fmtKg(resB.pesoKg) + ' · Condensado (' + condP.raridade.nome + '): ' + condP.diasDepois + '/' + condP.raridade.dias + ' dias');
+    linhas.push('• **Barril Arcano:** ' + fmtMoeda(resB.totalPoDia) + ' / ' + (resB.limitePoDia || 50) + ' PO/dia · ' + fmtKg(resB.pesoKg) + ' · Condensado (' + condP.raridade.nome + '): ' + condP.diasDepois + '/' + condP.raridade.dias + ' dias');
+  }
+  if (typeof resumoFrascos === 'function' && Array.isArray(ctx.frascos) && ctx.frascos.length) {
+    var rf = resumoFrascos(ctx.frascos);
+    if (rf.totalUnidades > 0) linhas.push('• **Frascos Prontos (' + rf.totalUnidades + ' · ' + fmtKg(rf.totalPesoKg) + '):** ' + rf.resumoTexto);
   }
 
   var cksPend = cad.checklist.filter(function (it) { return !it.feito; });
@@ -232,6 +236,10 @@ function gerarFichaMarkdown(ctx) {
   }
 
   out.push('', '## Caderno da Cozinha');
+  if (typeof resumoFrascos === 'function' && Array.isArray(ctx.frascos) && ctx.frascos.length) {
+    var rfMd = resumoFrascos(ctx.frascos);
+    out.splice(out.length - 2, 0, '', '## Frascos Prontos (' + rfMd.totalUnidades + ' · ' + fmtKg(rfMd.totalPesoKg) + ')', '- ' + rfMd.resumoTexto);
+  }
   if (cad.notas.trim()) out.push(cad.notas.trim(), '');
   if (cad.checklist.length) {
     cad.checklist.forEach(function (ck) {

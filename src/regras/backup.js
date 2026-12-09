@@ -11,7 +11,8 @@ var BACKUP_BLOCOS = [
   { key: 'homebrewCriaturas', label: 'Criaturas Homebrew', colecao: true },
   { key: 'carteira', label: 'Carteira (PO, PP e PC)', colecao: true },
   { key: 'caderno', label: 'Caderno da Cozinha', colecao: true },
-  { key: 'regrasCasa', label: 'Regras da Casa', colecao: true }
+  { key: 'regrasCasa', label: 'Regras da Casa', colecao: true },
+  { key: 'frascos', label: 'Frascos Prontos (Mixologista)', colecao: true }
 ];
 
 function extrairDadosBackup(obj) {

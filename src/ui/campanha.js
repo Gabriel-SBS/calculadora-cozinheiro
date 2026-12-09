@@ -90,6 +90,7 @@
       grupo: JSON.parse(JSON.stringify(grupo)),
       carteira: JSON.parse(JSON.stringify(carteira)),
       caderno: JSON.parse(JSON.stringify(caderno)),
+      frascos: typeof frascos !== 'undefined' ? JSON.parse(JSON.stringify(frascos)) : [],
       diario: JSON.parse(JSON.stringify(diario)),
       sessaoAtiva: sessaoAtiva ? JSON.parse(JSON.stringify(sessaoAtiva)) : null
     };
@@ -123,6 +124,7 @@
     grupo = Array.isArray(d.grupo) ? JSON.parse(JSON.stringify(d.grupo)) : [];
     carteira = sanitizarCarteira(d.carteira || carteiraPadrao());
     caderno = sanitizarCaderno(d.caderno || cadernoPadrao());
+    if (typeof frascos !== 'undefined') frascos = sanitizarFrascos(d.frascos || []);
     diario = sanitizarDiario(d.diario || []);
     sessaoAtiva = d.sessaoAtiva || null;
 
@@ -142,6 +144,7 @@
     saveHomebrewCriaturas();
     saveCarteira();
     saveCaderno();
+    if (typeof saveFrascos === 'function') saveFrascos();
     saveRegrasCasa();
     safeStorageSet(PERS_ATIVO_KEY, p.id);
     safeStorageSet(DIARIO_KEY, JSON.stringify(diario));
@@ -157,6 +160,7 @@
     renderHomebrewLista();
     renderCarteira();
     renderCaderno();
+    if (typeof renderFrascos === 'function') renderFrascos();
     renderRegrasCasa();
     renderCampanhaUI();
   }

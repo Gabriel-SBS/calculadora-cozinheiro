@@ -122,8 +122,27 @@
       var meta = document.createElement('span');
       meta.className = 'ramo-row-meta';
       meta.textContent = 'd20: ' + (r.min === r.max ? r.min : r.min + '–' + r.max) + ' · ' + fmtMoeda(r.preco) + ' (venda ' + fmtMoeda(r.preco / 2) + ')';
+      var forrBtn = document.createElement('button');
+      forrBtn.type = 'button';
+      forrBtn.className = 'btn-ghost li-open-btn';
+      forrBtn.textContent = '+1 forrageado';
+      forrBtn.title = 'Forragear (1h · CD 14 Sobrevivência/Natureza · p. 148) e somar ao estoque';
+      forrBtn.addEventListener('click', function () {
+        var prev = Object.assign({}, estoqueRamos);
+        estoqueRamos[r.id] = (estoqueRamos[r.id] || 0) + 1;
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+        if (typeof updateCozinha === 'function') updateCozinha();
+        showToast('+1 Ramo ' + r.nome + ' forrageado e salvo no estoque.', 'Desfazer', function () {
+          estoqueRamos = prev;
+          saveEstoqueRamos();
+          renderEstoqueRamos();
+          if (typeof updateCozinha === 'function') updateCozinha();
+        });
+      });
       top.appendChild(nm);
       top.appendChild(meta);
+      top.appendChild(forrBtn);
       var desc = document.createElement('p');
       desc.className = 'ramo-row-desc';
       desc.textContent = r.desc;

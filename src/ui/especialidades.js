@@ -42,6 +42,134 @@
   var hellsUsosEl = document.getElementById('coz-hells-usos');
   var hellsCardEl = document.getElementById('coz-hells-card');
 
+  var FRASCOS_KEY = 'cozinheiro-frascos-v1';
+  var frascos = [];
+  var condGuardarBtn = document.getElementById('coz-cond-guardar-btn');
+  var frascosCounterEl = document.getElementById('coz-frascos-counter');
+  var frascoNomeIn = document.getElementById('coz-frasco-nome');
+  var frascoQtdIn = document.getElementById('coz-frasco-qtd');
+  var frascoAddBtn = document.getElementById('coz-frasco-add-btn');
+  var frascosListEl = document.getElementById('coz-frascos-list');
+
+  function loadFrascos() {
+    try {
+      var raw = localStorage.getItem(FRASCOS_KEY);
+      return raw ? sanitizarFrascos(JSON.parse(raw)) : [];
+    } catch (e) { return []; }
+  }
+  function saveFrascos() {
+    safeStorageSet(FRASCOS_KEY, JSON.stringify(frascos));
+  }
+  function renderFrascos() {
+    frascos = sanitizarFrascos(frascos);
+    var res = resumoFrascos(frascos);
+    if (frascosCounterEl) {
+      frascosCounterEl.textContent = res.totalUnidades + (res.totalUnidades === 1 ? ' frasco' : ' frascos') + ' · ' + fmtKg(res.totalPesoKg);
+    }
+    if (!frascosListEl) return;
+    frascosListEl.innerHTML = '';
+    if (!frascos.length) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.style.margin = '0';
+      p.textContent = 'Nenhum frasco pronto na mochila. Retire unidades do Barril, guarde um Condensado ou adicione acima.';
+      frascosListEl.appendChild(p);
+      return;
+    }
+    frascos.forEach(function (fr, idx) {
+      var card = document.createElement('div');
+      card.className = 'coz-sel-card';
+      var head = document.createElement('div');
+      head.className = 'coz-sel-head';
+      var title = document.createElement('div');
+      title.className = 'coz-sel-title';
+      title.textContent = fr.nome;
+      var tag = document.createElement('span');
+      tag.className = 'coz-grau';
+      tag.textContent = fr.origem + ' · ' + fmtKg(fr.qtd * fr.pesoUnitKg);
+      title.appendChild(tag);
+
+      var acts = document.createElement('div');
+      acts.className = 'coz-inline-actions';
+      var ctrl = document.createElement('span');
+      ctrl.className = 'li-qty';
+      var minus = document.createElement('button');
+      minus.type = 'button';
+      minus.className = 'li-qty-btn';
+      minus.textContent = '−';
+      minus.setAttribute('aria-label', 'Usar 1 frasco de ' + fr.nome);
+      minus.addEventListener('click', function () {
+        var prev = JSON.parse(JSON.stringify(frascos));
+        frascos = usarFrascoLista(frascos, fr.id);
+        saveFrascos();
+        renderFrascos();
+        showToast('Usado 1× ' + fr.nome + '.', 'Desfazer', function () {
+          frascos = prev;
+          saveFrascos();
+          renderFrascos();
+        });
+      });
+      var qSp = document.createElement('span');
+      qSp.className = 'li-qty-val';
+      qSp.textContent = String(fr.qtd);
+      var plus = document.createElement('button');
+      plus.type = 'button';
+      plus.className = 'li-qty-btn';
+      plus.textContent = '+';
+      plus.setAttribute('aria-label', 'Adicionar 1 frasco de ' + fr.nome);
+      plus.addEventListener('click', function () {
+        frascos[idx].qtd++;
+        saveFrascos();
+        renderFrascos();
+      });
+      ctrl.appendChild(minus);
+      ctrl.appendChild(qSp);
+      ctrl.appendChild(plus);
+      acts.appendChild(ctrl);
+      head.appendChild(title);
+      head.appendChild(acts);
+      card.appendChild(head);
+      frascosListEl.appendChild(card);
+    });
+  }
+  if (frascoAddBtn) {
+    frascoAddBtn.addEventListener('click', function () {
+      var nm = frascoNomeIn ? frascoNomeIn.value.trim() : '';
+      if (!nm) { showToast('Informe o nome do frasco ou poção.'); return; }
+      var q = Math.max(1, Math.floor(num(frascoQtdIn ? frascoQtdIn.value : 1, 1)));
+      frascos = adicionarFrascoLista(frascos, nm, q, 'Manual', 0.5);
+      if (frascoNomeIn) frascoNomeIn.value = '';
+      if (frascoQtdIn) frascoQtdIn.value = '1';
+      saveFrascos();
+      renderFrascos();
+      showToast('Guardado nos Frascos: ' + q + '× ' + nm + '.');
+    });
+  }
+  if (condGuardarBtn) {
+    condGuardarBtn.addEventListener('click', function () {
+      var rarId = state.condensadoRaridade || 'comum';
+      var progC = avancarDiasCondensado(rarId, state.condensadoDias || 0, 0);
+      if (!progC.pronto) return;
+      var prevF = JSON.parse(JSON.stringify(frascos));
+      var prevD = state.condensadoDias || 0;
+      var nm = 'Poção Condensada (' + progC.raridade.nome + ')';
+      frascos = adicionarFrascoLista(frascos, nm, 1, 'Condensado', 0.5);
+      state.condensadoDias = 0;
+      saveFrascos();
+      saveState();
+      renderFrascos();
+      updateEspecialidades();
+      showToast(nm + ' guardada nos Frascos Prontos!', 'Desfazer', function () {
+        frascos = prevF;
+        state.condensadoDias = prevD;
+        saveFrascos();
+        saveState();
+        renderFrascos();
+        updateEspecialidades();
+      });
+    });
+  }
+
   var barrilBuilt = false;
   var barrilRefs = [];
   var barrilAbertos = { 0: true };
@@ -356,16 +484,30 @@
           onChange();
         });
         retirarBtn.addEventListener('click', function () {
+          var prevBar = JSON.parse(JSON.stringify(state.barril[idx] || compartimentoVazio()));
+          var prevFr = JSON.parse(JSON.stringify(frascos));
           var c = state.barril[idx] || compartimentoVazio();
+          var nmFr = (c.nome || '').trim() || (c.bebidaMagica ? 'Bebida Mágica' : ('Líquido Comp. ' + (idx + 1)));
+          var pesoFr = num(c.volumeUnidade, 0) > 0 ? num(c.volumeUnidade, 0) : 0.5;
           if (c.bebidaMagica) {
             c.diasBebida = 0;
           } else if (num(c.preco, 0) > 0) {
             c.poAcumulado = Math.max(0, Math.round((num(c.poAcumulado, 0) - num(c.preco, 0)) * 100) / 100);
           }
           state.barril[idx] = c;
+          frascos = adicionarFrascoLista(frascos, nmFr, 1, c.bebidaMagica ? 'Bebida Mágica' : 'Barril', pesoFr);
           saveState();
+          saveFrascos();
+          renderFrascos();
           updateEspecialidades();
-          showToast('1 unidade retirada do compartimento ' + (idx + 1) + '.');
+          showToast('1× ' + nmFr + ' retirado e guardado nos Frascos Prontos.', 'Desfazer', function () {
+            state.barril[idx] = prevBar;
+            frascos = prevFr;
+            saveState();
+            saveFrascos();
+            renderFrascos();
+            updateEspecialidades();
+          });
         });
         zerarAcumBtn.addEventListener('click', function () {
           var c = state.barril[idx] || compartimentoVazio();
@@ -848,6 +990,7 @@
     if (condensadoCounterEl) {
       condensadoCounterEl.textContent = condProg.pronto ? 'Pronta! (' + cond.dias + '/' + cond.dias + 'd)' : (condProg.diasDepois + ' / ' + cond.dias + ' dias');
     }
+    if (condGuardarBtn) condGuardarBtn.hidden = !condProg.pronto;
     condensadoInfoEl.innerHTML = '';
     var cBox = document.createElement('div');
     cBox.className = 'coz-sel-card';

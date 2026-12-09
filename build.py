@@ -27,6 +27,7 @@ APP_PARTS = [
     SRC / "core" / "icones.js",
     SRC / "regras" / "estado.js",
     SRC / "regras" / "regras-casa.js",
+    SRC / "regras" / "frascos.js",
     SRC / "regras" / "carteira.js",
     SRC / "regras" / "backup.js",
     SRC / "regras" / "campanha.js",

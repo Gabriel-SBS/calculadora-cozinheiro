@@ -193,6 +193,23 @@ const path = require('path');
   await page.locator('#pers-list button', { hasText: 'Usar' }).first().click();
   await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
 
+  // 10) v3.1: Cartão direto do Cardápio, Frascos Prontos e +1 forrageado nos 8 Ramos
+  await page.locator('#lista-items button', { hasText: 'Cartão' }).first().click();
+  await page.waitForFunction(() => document.getElementById('cartao-dialog').open);
+  await page.click('#cartao-close');
+  await page.waitForFunction(() => !document.getElementById('cartao-dialog').open);
+
+  await page.click('#tab-especialidades');
+  await page.fill('#coz-frasco-nome', 'Ácido');
+  await page.fill('#coz-frasco-qtd', '2');
+  await page.click('#coz-frasco-add-btn');
+  const frCnt = await page.locator('#coz-frascos-counter').textContent();
+  if (!/2 frascos/.test(frCnt)) throw new Error('Frasco não foi adicionado: ' + frCnt);
+  await page.click('#tab-despensa');
+  await page.locator('#panel-despensa details > summary').first().click();
+  await page.locator('#coz-ramos-grid button', { hasText: '+1 forrageado' }).first().click();
+  await page.click('#tab-cozinha');
+
   // Testar + Cardápio direto no Livro de Receitas
   await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();
   const cardPlusCount = await page.locator('#lista-items li').count();
@@ -320,7 +337,7 @@ const path = require('path');
     console.error('Erros no console/página:', errors);
     process.exit(1);
   }
-  console.log('E2E Cozinheiro OK: 12 fluxos sem erros.');
+  console.log('E2E Cozinheiro OK: 13 fluxos sem erros.');
 })().catch((err) => {
   console.error(err);
   process.exit(1);
