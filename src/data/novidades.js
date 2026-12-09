@@ -1,9 +1,19 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.2';
+  var NOVIDADES_VERSAO = 'v3.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.3',
+      titulo: 'Painéis vivos dos 4 Arquétipos',
+      novo: [
+        'Exótico: botão "Sugerir combinação da Despensa" cruzando as carnes estocadas por tipo distinto (com aplicação direta na Cozinha) e histórico dos últimos resultados do Menu do Caos (1d12).',
+        'Mixologista: alertas automáticos no Barril Arcano quando algum compartimento já atingiu 5 L ou vai encher no próximo dia de downtime.',
+        'Açougueiro e Hell\'s Kitchen: cartões táticos vivos já preenchidos com seu nível, BP e CD de Degustação atuais.'
+      ],
+      alterado: []
+    },
     {
       versao: 'v3.2',
       titulo: 'Impressão de mesa, Planejador de Banquete e Comparador A vs B',

@@ -1,4 +1,4 @@
-const CACHE = 'cozinheiro-v3-2';
+const CACHE = 'cozinheiro-v3-3';
 const PAGINA = './index.html';
 const PRECACHE = [PAGINA, './manifest.webmanifest'];
 

@@ -281,3 +281,73 @@
     }
     return { estado: clone, resumo: resumo };
   }
+
+  // v3.3: Sugestor de combinações do Exótico usando a Despensa
+  function sugerirCombinacaoDespensa(despensaLista, st) {
+    var s = st || estadoPadrao();
+    var disp = (Array.isArray(despensaLista) ? despensaLista : []).filter(function (d) {
+      return d && d.tipo && (d.porcoes == null || num(d.porcoes, 0) > 0);
+    });
+    var porTipo = {};
+    var tipos = [];
+    var criaturas = [];
+    disp.forEach(function (d) {
+      if (!porTipo[d.tipo]) {
+        porTipo[d.tipo] = d;
+        tipos.push(d.tipo);
+        criaturas.push(d);
+      }
+    });
+    var teste = Object.assign({}, s, { criaturaTipos: tipos.length ? tipos : ['Besta'] });
+    var bonus = typeof bonusExoticoTipos === 'function' ? bonusExoticoTipos(teste) : 0;
+    return {
+      tipos: tipos,
+      criaturas: criaturas,
+      bonusMutacoes: bonus,
+      metaTexto: tipos.length
+        ? (tipos.length + ' tipo(s) distinto(s) na Despensa → +' + bonus + ' mutação(ões) extra(s)')
+        : 'Nenhuma carne disponível na Despensa.'
+    };
+  }
+
+  // v3.3: Alertas de compartimentos cheios ou prestes a encher (5 L) no Barril Arcano
+  function alertasBarrilCheio(barrilRes, dias) {
+    var dMax = Math.max(1, Math.floor(num(dias, 1)));
+    var comps = (barrilRes && Array.isArray(barrilRes.compartimentos)) ? barrilRes.compartimentos : [];
+    var alertas = [];
+    comps.forEach(function (c) {
+      if (!c.nome && !c.poDiaPo && !c.litros && !c.bebidaMagica) return;
+      if (c.cheio) {
+        alertas.push({ indice: c.indice, nome: c.nome || ('Comp. ' + (c.indice + 1)), jaCheio: true, diasParaEncher: 0 });
+      } else if (c.diasParaEncher != null && c.diasParaEncher <= dMax) {
+        alertas.push({ indice: c.indice, nome: c.nome || ('Comp. ' + (c.indice + 1)), jaCheio: false, diasParaEncher: c.diasParaEncher });
+      }
+    });
+    return alertas;
+  }
+
+  // v3.3: Resumos táticos vivos para Açougueiro e Hell's Kitchen
+  function resumoTaticoArquetipo(arqId, st) {
+    var s = st || estadoPadrao();
+    var nv = clampNivel(s.nivel);
+    var cd = calcCozinha(s).cd;
+    var prog = progressoNivel(nv, s.iniciado);
+    if (arqId === 'acougueiro') {
+      var itensA = [
+        { titulo: 'Crítico Ampliado (nv. 3)', texto: 'Margem de crítico 19–20 com armas de corte/perfuração e leitura de carne (p. 35).' }
+      ];
+      if (nv >= 10) itensA.push({ titulo: 'Esquentar Metal (nv. 10)', texto: '3×/descanso longo · CD ' + cd + ' (CON) · 2d8 fogo + desvantagem em ataques/testes.' });
+      if (nv >= 14) itensA.push({ titulo: 'Arranca Pedaço (nv. 14)', texto: 'No crítico ou golpe certeiro, retira carne fresca na hora para cozinhar (BP +' + prog.bp + ').' });
+      return itensA;
+    }
+    if (arqId === 'hells_kitchen') {
+      var itensH = [
+        { titulo: 'Tempero Infernal (nv. 3)', texto: 'Resistência a dano de fogo e controle térmico na cozinha (p. 38).' }
+      ];
+      if (nv >= 6) itensH.push({ titulo: 'Demonologia (nv. 6)', texto: '1×/dia · CD ' + cd + ' · vantagem contra efeitos de Corruptores.' });
+      if (nv >= 10) itensH.push({ titulo: 'Defumador (nv. 10)', texto: '1×/descanso longo · área de fumaça de 6 m por 8h ao preparar refeição com Corruptor.' });
+      if (nv >= 14) itensH.push({ titulo: 'Cozinha de Mefistófeles (nv. 14)', texto: '1×/descanso curto · CD ' + cd + ' · explosão culinária em área.' });
+      return itensH;
+    }
+    return [];
+  }

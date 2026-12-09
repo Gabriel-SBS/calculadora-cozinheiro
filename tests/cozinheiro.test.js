@@ -863,6 +863,33 @@ test('v3.2: Planejador de Banquete e Comparador A vs B', () => {
   assert.ok(cmp.diffCustoPo > 0);
 });
 
+test('v3.3: Sugestor de combinação da Despensa (Exótico), alertas do Barril (5 L) e resumos táticos', () => {
+  const desp = [
+    { nome: 'Urso', tipo: 'Besta', tamanho: 'grande', porcoes: 20 },
+    { nome: 'Lobo', tipo: 'Besta', tamanho: 'medio', porcoes: 8 },
+    { nome: 'Dragão', tipo: 'Dragão', tamanho: 'grande', porcoes: 20 },
+    { nome: 'Cubo', tipo: 'Limo', tamanho: 'grande', porcoes: 0 } // zerado, ignora
+  ];
+  const sug = app.sugerirCombinacaoDespensa(desp, estado({ nivel: 6, arquetipo: 'exotico' }));
+  assert.equal(sug.tipos.length, 2); // Besta + Dragão
+  assert.equal(sug.bonusMutacoes, 1);
+
+  const comp = app.estadoPadrao().barril;
+  comp[0] = Object.assign(app.compartimentoVazio(), { nome: 'Cerveja', preco: 0.04, poDia: 1, litros: 5, barato: true });
+  comp[1] = Object.assign(app.compartimentoVazio(), { nome: 'Vinho', preco: 0.2, poDia: 1, litros: 3, barato: true });
+  const al = app.alertasBarrilCheio(app.calcBarril(comp), 1);
+  assert.equal(al.length, 2);
+  assert.equal(al[0].jaCheio, true);
+  assert.equal(al[1].jaCheio, false);
+  assert.equal(al[1].diasParaEncher, 1);
+
+  const tatA = app.resumoTaticoArquetipo('acougueiro', estado({ nivel: 10, arquetipo: 'acougueiro' }));
+  assert.equal(tatA.length, 2);
+  assert.match(tatA[1].texto, /CD 14/);
+  const tatH = app.resumoTaticoArquetipo('hells_kitchen', estado({ nivel: 14, arquetipo: 'hells_kitchen' }));
+  assert.equal(tatH.length, 4);
+});
+
 test('index.html compilado não contém placeholders pendentes', () => {
   const htmlPath = path.join(__dirname, '..', 'index.html');
   assert.ok(fs.existsSync(htmlPath), 'index.html deve existir');

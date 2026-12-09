@@ -44,7 +44,7 @@ Este documento organiza como a **Cozinha do Cozinheiro** evolui daqui para frent
 
 ### Bloco 2: Profundidade dos Arquétipos e Combate
 
-- [ ] **v3.3 — Painéis vivos dos 4 Arquétipos**
+- [x] **v3.3 — Painéis vivos dos 4 Arquétipos**
   Sugestor de combinações do **Exótico** usando a Despensa + histórico do Menu do Caos, resumos táticos de **Açougueiro** e **Hell's Kitchen**, e alertas de compartimento prestes a encher (5 L) no **Barril Arcano**.
 
 - [ ] **v3.4 — Modo Combate (Turno do Cozinheiro)**

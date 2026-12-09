@@ -54,7 +54,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.2</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.3</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -740,6 +740,7 @@
         </div>
 
         <div class="mods-warn" id="coz-barril-warn" role="status" hidden></div>
+        <div class="coz-estoque-bar" id="coz-barril-cheio-alert" hidden></div>
         <div class="coz-barril-list" id="coz-barril-list"></div>
         <div class="coz-inline-actions">
           <button type="button" class="btn-ghost" id="coz-barril-add-comp">+ Adicionar compartimento (1 / 8)</button>
@@ -809,8 +810,13 @@
             <p>Clique no número rolado no d12 na mesa/Discord para consultar o tempero grátis (p. 36)</p>
           </div>
         </header>
+        <div class="coz-inline-actions" style="margin-bottom:8px">
+          <button type="button" class="btn-ghost" id="coz-exotico-sug-btn">Sugerir combinação da Despensa</button>
+        </div>
+        <div id="coz-exotico-sug-out" hidden></div>
         <div class="coz-caos-result" id="coz-caos-result" hidden></div>
         <div class="coz-caos-grid" id="coz-caos-grid"></div>
+        <p class="mao-obra-note" id="coz-caos-hist" hidden></p>
       </section>
     </div>
 
@@ -824,6 +830,7 @@
           </div>
         </header>
         <div id="coz-acougueiro-usos"></div>
+        <div class="coz-sel-list" id="coz-acougueiro-tatico"></div>
         <div id="coz-acougueiro-card"></div>
       </section>
     </div>
@@ -838,6 +845,7 @@
           </div>
         </header>
         <div id="coz-hells-usos"></div>
+        <div class="coz-sel-list" id="coz-hells-tatico"></div>
         <div id="coz-hells-card"></div>
       </section>
     </div>
