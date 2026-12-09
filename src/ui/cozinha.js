@@ -789,9 +789,13 @@
       arqDuploSelect.value = state.arquetipoDuplo || '';
     }
 
+    var cozInvChk = document.getElementById('coz-invocacao-chk');
+    if (cozInvChk) cozInvChk.checked = !!state.cozInvocacao;
+
     // Badge resumo
     if (talentosArqBadge) {
       var partes = [];
+      if (state.cozInvocacao) partes.push('Invocação');
       var extrasValidos = state.arquetiposExtras.filter(function (id) { return id && id !== principal; });
       if (extrasValidos.length) partes.push(extrasValidos.length + ' extra');
       var versCount = [6, 10, 14].filter(function (m) { return nv >= m && !!state.arquetipoVersatil[String(m)]; }).length;
@@ -807,6 +811,14 @@
   if (arqDuploSelect) {
     arqDuploSelect.addEventListener('change', function () {
       state.arquetipoDuplo = arqDuploSelect.value;
+      saveState();
+      update();
+    });
+  }
+  var cozInvocacaoChk = document.getElementById('coz-invocacao-chk');
+  if (cozInvocacaoChk) {
+    cozInvocacaoChk.addEventListener('change', function () {
+      state.cozInvocacao = !!cozInvocacaoChk.checked;
       saveState();
       update();
     });

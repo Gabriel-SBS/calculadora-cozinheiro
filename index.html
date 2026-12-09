@@ -3358,8 +3358,15 @@
       </div>
 
       <details class="mods" id="coz-talentos-arq-details" hidden>
-        <summary class="mods-summary">Talentos de Arquétipo (p. 211 e 214) <span class="mods-total" id="coz-talentos-arq-badge">nenhum</span></summary>
+        <summary class="mods-summary">Talentos (p. 211–214) <span class="mods-total" id="coz-talentos-arq-badge">nenhum</span></summary>
         <div class="mods-body">
+          <div class="field-group" id="coz-invocacao-wrap">
+            <label class="toggle-row" for="coz-invocacao-chk" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+              <input type="checkbox" id="coz-invocacao-chk" />
+              <span>Cozinheiro de Invocação (nv. 4+ · p. 212)</span>
+            </label>
+            <p class="magicos-note">+1 em Constituição (até 20) e permite criar refeições de Cozinheiro usando criaturas invocadas.</p>
+          </div>
           <div class="field-group" id="coz-arq-extras-wrap">
             <span class="label">Arquétipo Extra (nv. 4+ · repetível · p. 211)</span>
             <p class="magicos-note">Concede apenas a primeira habilidade (nv. 3) de cada arquétipo extra marcado.</p>
@@ -5614,6 +5621,7 @@
     arquetiposExtras: [],
     arquetipoVersatil: { '6': '', '10': '', '14': '' },
     arquetipoDuplo: '',
+    cozInvocacao: false,
     modoProgressao: true,
     caminho7: 'buffet',
     iniciado: false,
@@ -6046,6 +6054,9 @@ function gerarResumoMestre(ctx) {
     '• **CD de Degustação:** ' + calc.cd + ' (BP +' + prog.bp + ' · CON ' + (con >= 0 ? '+' : '') + con + ')',
     '• **Carteira:** ' + fmtMoeda(carteiraTotalPo(cart)) + ' (' + cart.po + ' PO, ' + cart.pp + ' PP, ' + cart.pc + ' PC)'
   ];
+  if (st.cozInvocacao && nv >= 4) {
+    linhas.push('• **Talento:** Cozinheiro de Invocação (p. 212 — pode cozinhar com criaturas invocadas)');
+  }
 
   var pend = card.filter(function (it) { return !it.feito; });
   if (pend.length) {
@@ -9377,9 +9388,13 @@ function montarEventoBancada(tipo, dados) {
       arqDuploSelect.value = state.arquetipoDuplo || '';
     }
 
+    var cozInvChk = document.getElementById('coz-invocacao-chk');
+    if (cozInvChk) cozInvChk.checked = !!state.cozInvocacao;
+
     // Badge resumo
     if (talentosArqBadge) {
       var partes = [];
+      if (state.cozInvocacao) partes.push('Invocação');
       var extrasValidos = state.arquetiposExtras.filter(function (id) { return id && id !== principal; });
       if (extrasValidos.length) partes.push(extrasValidos.length + ' extra');
       var versCount = [6, 10, 14].filter(function (m) { return nv >= m && !!state.arquetipoVersatil[String(m)]; }).length;
@@ -9395,6 +9410,14 @@ function montarEventoBancada(tipo, dados) {
   if (arqDuploSelect) {
     arqDuploSelect.addEventListener('change', function () {
       state.arquetipoDuplo = arqDuploSelect.value;
+      saveState();
+      update();
+    });
+  }
+  var cozInvocacaoChk = document.getElementById('coz-invocacao-chk');
+  if (cozInvocacaoChk) {
+    cozInvocacaoChk.addEventListener('change', function () {
+      state.cozInvocacao = !!cozInvocacaoChk.checked;
       saveState();
       update();
     });
