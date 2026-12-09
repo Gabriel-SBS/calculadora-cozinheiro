@@ -28,6 +28,7 @@ APP_PARTS = [
     SRC / "regras" / "estado.js",
     SRC / "regras" / "regras-casa.js",
     SRC / "regras" / "frascos.js",
+    SRC / "regras" / "mesa-ferramentas.js",
     SRC / "regras" / "carteira.js",
     SRC / "regras" / "backup.js",
     SRC / "regras" / "campanha.js",
@@ -52,6 +53,7 @@ APP_PARTS = [
     SRC / "ui" / "cartao.js",
     SRC / "ui" / "enciclopedia.js",
     SRC / "ui" / "campanha.js",
+    SRC / "ui" / "mesa-ferramentas.js",
     SRC / "ui" / "atalhos.js",
     SRC / "ui" / "init.js",
 ]

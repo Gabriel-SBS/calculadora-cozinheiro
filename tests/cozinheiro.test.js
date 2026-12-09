@@ -17,6 +17,7 @@ const ARQUIVOS = [
   'regras/estado.js',
   'regras/regras-casa.js',
   'regras/frascos.js',
+  'regras/mesa-ferramentas.js',
   'regras/carteira.js',
   'regras/backup.js',
   'regras/campanha.js',
@@ -839,6 +840,27 @@ test('v3.1: Frascos Prontos (adicionar, somar duplicados, usar -1, peso e Resumo
 
   const resumo = app.gerarResumoMestre({ state: estado({ nivel: 5, arquetipo: 'mixologista' }), frascos: lista });
   assert.match(resumo, /Frascos Prontos \(2 · 1 kg\):\*\* 2× Ácido/);
+});
+
+test('v3.2: Planejador de Banquete e Comparador A vs B', () => {
+  // Refeição com Essência Curativa (vermelho 50 + azul 50 = 100 PO cheio, 80 PO com Artesão) para 4 aliados no nv. 5 (BP 3)
+  const stRef = estado({ nivel: 5, formato: 'refeicao', criaturaNome: 'Urso', temperos: ['essencia_curativa'], artesao: true });
+  const est = Object.assign(app.estoqueRamosVazio(), { vermelho: 1, azul: 0 });
+  const b = app.calcBanquete(stRef, 4, est);
+  assert.equal(b.lotes, 4);
+  assert.equal(b.porcoesCriatura, 4);
+  assert.equal(b.excedeLimiteAtivas, true); // 4 > BP 3
+  approx(b.custoTotalPo, 320); // 4 * 80
+  // Faltam 3 vermelhos (150) + 4 azuis (200) = 350 cheio * 0.8 = 280 PO
+  approx(b.custoFaltantesPo, 280);
+
+  // Comparador A vs B
+  const stA = estado({ nivel: 5, formato: 'refeicao', temperos: ['pimenta_ardida'] });
+  const stB = estado({ nivel: 5, formato: 'refeicao', temperos: ['essencia_curativa'], mutacoes: [{ id: 'pele_dura', detalhe: '' }] });
+  const cmp = app.compararPratos(stA, stB);
+  assert.equal(cmp.diffCd, 0);
+  assert.equal(cmp.diffMutacoes, 1);
+  assert.ok(cmp.diffCustoPo > 0);
 });
 
 test('index.html compilado não contém placeholders pendentes', () => {

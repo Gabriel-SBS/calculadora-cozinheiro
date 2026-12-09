@@ -54,7 +54,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.2</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -861,6 +861,8 @@
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar ao cardápio</button>
       <button type="button" class="btn-ghost" id="copy-btn">Copiar prato</button>
       <button type="button" class="btn-ghost" id="cartao-prato-btn">Cartão PNG</button>
+      <button type="button" class="btn-ghost" id="banquete-btn">Banquete</button>
+      <button type="button" class="btn-ghost" id="comparar-btn">Comparar A vs B</button>
       <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
     </div>
     <div class="receipt">
@@ -993,9 +995,12 @@
         <h2 id="ficha-title">Ficha do Cozinheiro</h2>
         <p class="nov-sub">Carteira, Efeitos no Grupo, Caderno, Economia de Ação e Tabela 1–20 (Alt+F)</p>
       </div>
-      <button type="button" class="nov-close" id="ficha-close" aria-label="Fechar ficha" title="Fechar">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
+      <div class="coz-inline-actions">
+        <button type="button" class="btn-ghost li-open-btn" id="print-ficha-btn" title="Imprimir ou salvar folha de mesa em PDF">Imprimir / PDF</button>
+        <button type="button" class="nov-close" id="ficha-close" aria-label="Fechar ficha" title="Fechar">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
     </header>
     <div class="nov-body ficha-body">
       <details class="mods" id="coz-carteira-details" open>
@@ -1355,6 +1360,57 @@
     </div>
   </div>
 </dialog>
+
+<dialog class="nov-dialog" id="banquete-dialog" aria-labelledby="banquete-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="banquete-title">Planejador de Banquete</h2>
+        <p class="nov-sub">Calcule porções, ramos e custo do prato atual para o grupo inteiro</p>
+      </div>
+      <button type="button" class="nov-close" id="banquete-close" aria-label="Fechar banquete" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="coz-downtime-bar">
+        <label for="banq-aliados" class="coz-downtime-lbl">Aliados na mesa:</label>
+        <input id="banq-aliados" type="number" min="1" max="20" step="1" value="4" style="max-width:74px" />
+        <button type="button" class="btn-chip" data-banq-n="3">3</button>
+        <button type="button" class="btn-chip" data-banq-n="4">4</button>
+        <button type="button" class="btn-chip" data-banq-n="5">5</button>
+        <button type="button" class="btn-chip" data-banq-n="6">6</button>
+      </div>
+      <div class="diag-box" id="banq-resumo"></div>
+      <div class="bkp-foot">
+        <button type="button" class="btn-ghost btn-strong" id="banq-add-btn">Enviar pro Cardápio</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog ficha-dialog" id="comparador-dialog" aria-labelledby="comparador-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="comparador-title">Comparador de Pratos (A vs B)</h2>
+        <p class="nov-sub">Fixe um prato como referência A e compare com o prato atual B</p>
+      </div>
+      <button type="button" class="nov-close" id="comparador-close" aria-label="Fechar comparador" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="coz-inline-actions">
+        <button type="button" class="btn-ghost" id="comp-fixar-a-btn">Fixar prato atual como A</button>
+        <button type="button" class="btn-ghost" id="comp-carregar-a-btn" hidden>Carregar prato A</button>
+      </div>
+      <div class="comp-grid" id="comp-grid"></div>
+    </div>
+  </div>
+</dialog>
+
+<section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
 
 <div class="pwa-update-bar" id="pwa-update-bar" role="status" hidden>
   <span>Saiu atualização nova da calculadora.</span>
