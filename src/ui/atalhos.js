@@ -23,6 +23,7 @@
       if (typeof renderCaderno === 'function') renderCaderno();
       if (typeof renderEconomiaAcao === 'function') renderEconomiaAcao();
       if (typeof renderRefTabela === 'function') renderRefTabela();
+      if (typeof renderEstatisticas === 'function') renderEstatisticas();
       fichaDlg.showModal();
     }
     if (secaoId) {

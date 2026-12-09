@@ -8,6 +8,8 @@
   var cartaoBaixarBtn = document.getElementById('cartao-baixar-btn');
   var cartaoCopiarBtn = document.getElementById('cartao-copiar-btn');
   var cartaoVttBtn = document.getElementById('cartao-vtt-btn');
+  var cartaoMacroRoll20Btn = document.getElementById('cartao-macro-roll20-btn');
+  var cartaoMacroFoundryBtn = document.getElementById('cartao-macro-foundry-btn');
 
   var cartaoTema = 'cozinha';
   var cartaoCor = '#2b6cb0';
@@ -372,6 +374,8 @@
     cartaoModo = 'prato';
     cartaoStateRef = customSt || null;
     if (cartaoVttBtn) cartaoVttBtn.hidden = false;
+    if (cartaoMacroRoll20Btn) cartaoMacroRoll20Btn.hidden = false;
+    if (cartaoMacroFoundryBtn) cartaoMacroFoundryBtn.hidden = false;
     var tit = document.getElementById('cartao-title');
     if (tit) tit.textContent = 'Cartão PNG 2× HD do Prato';
     ultimoFocoCartao = document.activeElement;
@@ -382,6 +386,8 @@
     if (!cartaoDlg) return;
     cartaoModo = 'personagem';
     if (cartaoVttBtn) cartaoVttBtn.hidden = true;
+    if (cartaoMacroRoll20Btn) cartaoMacroRoll20Btn.hidden = true;
+    if (cartaoMacroFoundryBtn) cartaoMacroFoundryBtn.hidden = true;
     var tit = document.getElementById('cartao-title');
     if (tit) tit.textContent = 'Cartão PNG 2× HD do Personagem';
     ultimoFocoCartao = document.activeElement;
@@ -450,5 +456,17 @@
       var json = JSON.stringify(gerarJsonVttPrato(st, calcCozinha(st)), null, 2);
       baixarArquivo('prato-vtt-' + Date.now().toString(36) + '.json', json, 'application/json;charset=utf-8');
       showToast('JSON (VTT) exportado.');
+    });
+  }
+  if (cartaoMacroRoll20Btn) {
+    cartaoMacroRoll20Btn.addEventListener('click', function () {
+      var st = cartaoStateRef || state;
+      copyText(gerarMacrosVtt(st, calcCozinha(st)).roll20, cartaoMacroRoll20Btn, 'Macro Roll20 copiada!');
+    });
+  }
+  if (cartaoMacroFoundryBtn) {
+    cartaoMacroFoundryBtn.addEventListener('click', function () {
+      var st = cartaoStateRef || state;
+      copyText(gerarMacrosVtt(st, calcCozinha(st)).foundry, cartaoMacroFoundryBtn, 'Macro Foundry copiada!');
     });
   }

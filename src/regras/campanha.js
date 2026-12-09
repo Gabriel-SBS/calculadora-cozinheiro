@@ -203,3 +203,136 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     discordTexto: discordTexto
   };
 }
+
+// v3.5: Pacote Completo de Campanha (todos os Personagens + todas as Mesas com checksum)
+function montarPacoteCampanha(personagensLista, mesasLista, persAtivoId) {
+  var mList = sanitizarMesas(mesasLista);
+  var pList = sanitizarPersonagens(personagensLista, mList[0].id);
+  var corpo = {
+    personagemAtivoId: String(persAtivoId || pList[0].id),
+    mesas: mList,
+    personagens: pList
+  };
+  var str = JSON.stringify(corpo);
+  var h = 2166136261;
+  for (var i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return {
+    app: APP_ID,
+    tipo: 'pacote-campanha',
+    v: 1,
+    exportadoEm: new Date().toISOString(),
+    checksum: ('00000000' + (h >>> 0).toString(16)).slice(-8),
+    personagemAtivoId: corpo.personagemAtivoId,
+    mesas: corpo.mesas,
+    personagens: corpo.personagens
+  };
+}
+
+function validarPacoteCampanha(data) {
+  if (!data || typeof data !== 'object' || data.app !== APP_ID || data.tipo !== 'pacote-campanha') {
+    return { ok: false, erro: 'Arquivo inválido ou não é um Pacote Completo de Campanha.' };
+  }
+  if (!Array.isArray(data.personagens) || !data.personagens.length) {
+    return { ok: false, erro: 'O Pacote de Campanha não contém personagens.' };
+  }
+  var mList = sanitizarMesas(data.mesas);
+  var pList = sanitizarPersonagens(data.personagens, mList[0].id);
+  var ativo = String(data.personagemAtivoId || pList[0].id);
+  if (!pList.some(function (p) { return p.id === ativo; })) ativo = pList[0].id;
+  var corpo = { personagemAtivoId: String(data.personagemAtivoId || pList[0].id), mesas: data.mesas, personagens: data.personagens };
+  var str = JSON.stringify(corpo);
+  var h = 2166136261;
+  for (var i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  var esperado = ('00000000' + (h >>> 0).toString(16)).slice(-8);
+  return {
+    ok: true,
+    checksumOk: !data.checksum || String(data.checksum) === esperado,
+    mesas: mList,
+    personagens: pList,
+    personagemAtivoId: ativo
+  };
+}
+
+// v3.5: Estatísticas da Campanha do Cozinheiro
+function calcEstatisticasCozinheiro(ctx) {
+  var cart = sanitizarCarteira(ctx.carteira);
+  var ganhos = 0, gastos = 0;
+  cart.historico.forEach(function (h) {
+    if (h.deltaPo >= 0) ganhos += h.deltaPo;
+    else gastos += Math.abs(h.deltaPo);
+  });
+  var freqCri = {};
+  (Array.isArray(ctx.despensa) ? ctx.despensa : []).forEach(function (d) {
+    if (d && d.nome) freqCri[d.nome] = (freqCri[d.nome] || 0) + 1;
+  });
+  (Array.isArray(ctx.receitas) ? ctx.receitas : []).forEach(function (r) {
+    var cn = r && r.snapshot && r.snapshot.criaturaNome;
+    if (cn) freqCri[cn] = (freqCri[cn] || 0) + 1;
+  });
+  var topCriatura = '';
+  var maxCri = 0;
+  Object.keys(freqCri).forEach(function (k) {
+    if (freqCri[k] > maxCri) { maxCri = freqCri[k]; topCriatura = k; }
+  });
+
+  var freqMut = {};
+  var contarMuts = function (arr) {
+    (Array.isArray(arr) ? arr : []).forEach(function (x) {
+      var m = x && x.id ? mutacaoById(x.id) : null;
+      var nm = m ? m.nome : (x && x.customNome ? x.customNome : '');
+      if (nm) freqMut[nm] = (freqMut[nm] || 0) + 1;
+    });
+  };
+  if (ctx.state) contarMuts(ctx.state.mutacoes);
+  (Array.isArray(ctx.receitas) ? ctx.receitas : []).forEach(function (r) {
+    if (r && r.snapshot) contarMuts(r.snapshot.mutacoes);
+  });
+  var topMutacao = '';
+  var maxMut = 0;
+  Object.keys(freqMut).forEach(function (k) {
+    if (freqMut[k] > maxMut) { maxMut = freqMut[k]; topMutacao = k; }
+  });
+
+  var frRes = typeof resumoFrascos === 'function' ? resumoFrascos(ctx.frascos) : { totalUnidades: 0 };
+  return {
+    sessoes: Array.isArray(ctx.diario) ? ctx.diario.length : 0,
+    totalGanhosPo: Math.round(ganhos * 100) / 100,
+    totalGastosPo: Math.round(gastos * 100) / 100,
+    saldoPo: carteiraTotalPo(cart),
+    pratosCardapio: Array.isArray(ctx.cardapio) ? ctx.cardapio.length : 0,
+    receitasSalvas: Array.isArray(ctx.receitas) ? ctx.receitas.length : 0,
+    criaturasDespensa: Array.isArray(ctx.despensa) ? ctx.despensa.length : 0,
+    totalRamos: contarItensRamos(ctx.estoqueRamos),
+    totalFrascos: frRes.totalUnidades,
+    topCriatura: topCriatura || '—',
+    topMutacao: topMutacao || '—'
+  };
+}
+
+// v3.5: Macros prontos para Roll20 e Foundry VTT
+function gerarMacrosVtt(st, calc) {
+  var s = st || estadoPadrao();
+  var c = calc || calcCozinha(s);
+  var semMut = !!c.formatoInfo.semMutacoes;
+  var nome = c.formatoInfo.nome + (!semMut && s.criaturaNome ? ' de ' + s.criaturaNome : '');
+  var muts = semMut ? [] : (s.mutacoes || []).map(function (x) {
+    var m = x.id ? mutacaoById(x.id) : null;
+    return (m ? m.nome : (x.customNome || 'Personalizada')) + (x.detalhe ? ' (' + x.detalhe + ')' : '');
+  });
+  var temps = c.custoTemperos.itens.map(function (ct) { return ct.tempero.nome; });
+  var roll20 = '&{template:default} {{name=' + nome + '}} {{CD de Degustação=CD ' + c.cd + ' (TR Constituição)}} {{Rende=' + c.formatoInfo.quantidade + '}}' +
+    (muts.length ? ' {{Mutações=' + muts.join(', ') + '}}' : '') +
+    (temps.length ? ' {{Temperos=' + temps.join(', ') + '}}' : '') +
+    ' {{Duração=' + c.formatoInfo.duracao + '}}';
+  var foundry = 'ChatMessage.create({ content: "<h3>' + nome.replace(/"/g, '\\"') + '</h3><p><strong>CD de Degustação:</strong> ' + c.cd + ' (CON) · ' + c.formatoInfo.quantidade + '</p>' +
+    (muts.length ? '<p><strong>Mutações:</strong> ' + muts.join(', ').replace(/"/g, '\\"') + '</p>' : '') +
+    (temps.length ? '<p><strong>Temperos:</strong> ' + temps.join(', ').replace(/"/g, '\\"') + '</p>' : '') +
+    '" });';
+  return { roll20: roll20, foundry: foundry };
+}

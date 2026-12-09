@@ -3057,7 +3057,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.4</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.5</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -4113,6 +4113,13 @@
         </div>
       </details>
 
+      <details class="mods" id="coz-stats-details">
+        <summary class="mods-summary">Estatísticas do Cozinheiro <span class="mods-total" id="coz-stats-badge">Campanha</span></summary>
+        <div class="mods-body">
+          <div class="diag-box" id="coz-stats-body"></div>
+        </div>
+      </details>
+
       <details class="mods" id="coz-economia-details">
         <summary class="mods-summary">Economia de Ação em Combate <span class="mods-total" id="coz-economia-badge">Ação · Bônus · Livre</span></summary>
         <div class="mods-body" id="coz-economia-body"></div>
@@ -4259,6 +4266,8 @@
         <button type="button" class="btn-ghost btn-strong" id="cartao-baixar-btn">Baixar PNG</button>
         <button type="button" class="btn-ghost" id="cartao-copiar-btn">Copiar imagem</button>
         <button type="button" class="btn-ghost" id="cartao-vtt-btn">JSON (VTT)</button>
+        <button type="button" class="btn-ghost" id="cartao-macro-roll20-btn">Macro Roll20</button>
+        <button type="button" class="btn-ghost" id="cartao-macro-foundry-btn">Macro Foundry</button>
       </div>
     </div>
   </div>
@@ -4369,6 +4378,11 @@
           <input type="file" id="mesa-import-file" accept=".json,application/json" hidden />
         </div>
         <div class="coz-sel-list" id="mesa-list"></div>
+      </div>
+      <div class="bkp-foot" style="margin-top:10px">
+        <button type="button" class="btn-ghost" id="campanha-export-btn">Exportar Campanha completa (.json)</button>
+        <button type="button" class="btn-ghost" id="campanha-import-btn">Importar Campanha</button>
+        <input type="file" id="campanha-import-file" accept=".json,application/json" hidden />
       </div>
     </div>
   </div>
@@ -4969,9 +4983,19 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.4';
+  var NOVIDADES_VERSAO = 'v3.5';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.5',
+      titulo: 'Pacote Completo de Campanha, Estatísticas e Macros VTT',
+      novo: [
+        'Pacote Completo de Campanha (.json) na janela Personagens & Mesas para exportar e importar todos os Personagens e todas as Mesas de uma vez, com validação por checksum, Ponto de Recuperação e Desfazer.',
+        'Bloco Estatísticas do Cozinheiro dentro da Ficha resumindo sessões jogadas, ganhos/gastos na Carteira, estoques, criatura mais usada e mutação favorita.',
+        'Botões Macro Roll20 e Macro Foundry dentro do Cartão do Prato para copiar comandos prontos de Degustação direto pro VTT.'
+      ],
+      alterado: []
+    },
     {
       versao: 'v3.4',
       titulo: 'Modo Combate — Turno do Cozinheiro (Alt+B)',
@@ -6407,6 +6431,139 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     resumoTexto: resumoLinha,
     discordTexto: discordTexto
   };
+}
+
+// v3.5: Pacote Completo de Campanha (todos os Personagens + todas as Mesas com checksum)
+function montarPacoteCampanha(personagensLista, mesasLista, persAtivoId) {
+  var mList = sanitizarMesas(mesasLista);
+  var pList = sanitizarPersonagens(personagensLista, mList[0].id);
+  var corpo = {
+    personagemAtivoId: String(persAtivoId || pList[0].id),
+    mesas: mList,
+    personagens: pList
+  };
+  var str = JSON.stringify(corpo);
+  var h = 2166136261;
+  for (var i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return {
+    app: APP_ID,
+    tipo: 'pacote-campanha',
+    v: 1,
+    exportadoEm: new Date().toISOString(),
+    checksum: ('00000000' + (h >>> 0).toString(16)).slice(-8),
+    personagemAtivoId: corpo.personagemAtivoId,
+    mesas: corpo.mesas,
+    personagens: corpo.personagens
+  };
+}
+
+function validarPacoteCampanha(data) {
+  if (!data || typeof data !== 'object' || data.app !== APP_ID || data.tipo !== 'pacote-campanha') {
+    return { ok: false, erro: 'Arquivo inválido ou não é um Pacote Completo de Campanha.' };
+  }
+  if (!Array.isArray(data.personagens) || !data.personagens.length) {
+    return { ok: false, erro: 'O Pacote de Campanha não contém personagens.' };
+  }
+  var mList = sanitizarMesas(data.mesas);
+  var pList = sanitizarPersonagens(data.personagens, mList[0].id);
+  var ativo = String(data.personagemAtivoId || pList[0].id);
+  if (!pList.some(function (p) { return p.id === ativo; })) ativo = pList[0].id;
+  var corpo = { personagemAtivoId: String(data.personagemAtivoId || pList[0].id), mesas: data.mesas, personagens: data.personagens };
+  var str = JSON.stringify(corpo);
+  var h = 2166136261;
+  for (var i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  var esperado = ('00000000' + (h >>> 0).toString(16)).slice(-8);
+  return {
+    ok: true,
+    checksumOk: !data.checksum || String(data.checksum) === esperado,
+    mesas: mList,
+    personagens: pList,
+    personagemAtivoId: ativo
+  };
+}
+
+// v3.5: Estatísticas da Campanha do Cozinheiro
+function calcEstatisticasCozinheiro(ctx) {
+  var cart = sanitizarCarteira(ctx.carteira);
+  var ganhos = 0, gastos = 0;
+  cart.historico.forEach(function (h) {
+    if (h.deltaPo >= 0) ganhos += h.deltaPo;
+    else gastos += Math.abs(h.deltaPo);
+  });
+  var freqCri = {};
+  (Array.isArray(ctx.despensa) ? ctx.despensa : []).forEach(function (d) {
+    if (d && d.nome) freqCri[d.nome] = (freqCri[d.nome] || 0) + 1;
+  });
+  (Array.isArray(ctx.receitas) ? ctx.receitas : []).forEach(function (r) {
+    var cn = r && r.snapshot && r.snapshot.criaturaNome;
+    if (cn) freqCri[cn] = (freqCri[cn] || 0) + 1;
+  });
+  var topCriatura = '';
+  var maxCri = 0;
+  Object.keys(freqCri).forEach(function (k) {
+    if (freqCri[k] > maxCri) { maxCri = freqCri[k]; topCriatura = k; }
+  });
+
+  var freqMut = {};
+  var contarMuts = function (arr) {
+    (Array.isArray(arr) ? arr : []).forEach(function (x) {
+      var m = x && x.id ? mutacaoById(x.id) : null;
+      var nm = m ? m.nome : (x && x.customNome ? x.customNome : '');
+      if (nm) freqMut[nm] = (freqMut[nm] || 0) + 1;
+    });
+  };
+  if (ctx.state) contarMuts(ctx.state.mutacoes);
+  (Array.isArray(ctx.receitas) ? ctx.receitas : []).forEach(function (r) {
+    if (r && r.snapshot) contarMuts(r.snapshot.mutacoes);
+  });
+  var topMutacao = '';
+  var maxMut = 0;
+  Object.keys(freqMut).forEach(function (k) {
+    if (freqMut[k] > maxMut) { maxMut = freqMut[k]; topMutacao = k; }
+  });
+
+  var frRes = typeof resumoFrascos === 'function' ? resumoFrascos(ctx.frascos) : { totalUnidades: 0 };
+  return {
+    sessoes: Array.isArray(ctx.diario) ? ctx.diario.length : 0,
+    totalGanhosPo: Math.round(ganhos * 100) / 100,
+    totalGastosPo: Math.round(gastos * 100) / 100,
+    saldoPo: carteiraTotalPo(cart),
+    pratosCardapio: Array.isArray(ctx.cardapio) ? ctx.cardapio.length : 0,
+    receitasSalvas: Array.isArray(ctx.receitas) ? ctx.receitas.length : 0,
+    criaturasDespensa: Array.isArray(ctx.despensa) ? ctx.despensa.length : 0,
+    totalRamos: contarItensRamos(ctx.estoqueRamos),
+    totalFrascos: frRes.totalUnidades,
+    topCriatura: topCriatura || '—',
+    topMutacao: topMutacao || '—'
+  };
+}
+
+// v3.5: Macros prontos para Roll20 e Foundry VTT
+function gerarMacrosVtt(st, calc) {
+  var s = st || estadoPadrao();
+  var c = calc || calcCozinha(s);
+  var semMut = !!c.formatoInfo.semMutacoes;
+  var nome = c.formatoInfo.nome + (!semMut && s.criaturaNome ? ' de ' + s.criaturaNome : '');
+  var muts = semMut ? [] : (s.mutacoes || []).map(function (x) {
+    var m = x.id ? mutacaoById(x.id) : null;
+    return (m ? m.nome : (x.customNome || 'Personalizada')) + (x.detalhe ? ' (' + x.detalhe + ')' : '');
+  });
+  var temps = c.custoTemperos.itens.map(function (ct) { return ct.tempero.nome; });
+  var roll20 = '&{template:default} {{name=' + nome + '}} {{CD de Degustação=CD ' + c.cd + ' (TR Constituição)}} {{Rende=' + c.formatoInfo.quantidade + '}}' +
+    (muts.length ? ' {{Mutações=' + muts.join(', ') + '}}' : '') +
+    (temps.length ? ' {{Temperos=' + temps.join(', ') + '}}' : '') +
+    ' {{Duração=' + c.formatoInfo.duracao + '}}';
+  var foundry = 'ChatMessage.create({ content: "<h3>' + nome.replace(/"/g, '\\"') + '</h3><p><strong>CD de Degustação:</strong> ' + c.cd + ' (CON) · ' + c.formatoInfo.quantidade + '</p>' +
+    (muts.length ? '<p><strong>Mutações:</strong> ' + muts.join(', ').replace(/"/g, '\\"') + '</p>' : '') +
+    (temps.length ? '<p><strong>Temperos:</strong> ' + temps.join(', ').replace(/"/g, '\\"') + '</p>' : '') +
+    '" });';
+  return { roll20: roll20, foundry: foundry };
 }
   // Regras que valem para mais de uma classe. Talento Artesão: 20% de desconto
   // na compra de itens não mágicos (a Forja aplica uma ou duas vezes, p. 124).
@@ -13766,6 +13923,8 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
   var cartaoBaixarBtn = document.getElementById('cartao-baixar-btn');
   var cartaoCopiarBtn = document.getElementById('cartao-copiar-btn');
   var cartaoVttBtn = document.getElementById('cartao-vtt-btn');
+  var cartaoMacroRoll20Btn = document.getElementById('cartao-macro-roll20-btn');
+  var cartaoMacroFoundryBtn = document.getElementById('cartao-macro-foundry-btn');
 
   var cartaoTema = 'cozinha';
   var cartaoCor = '#2b6cb0';
@@ -14130,6 +14289,8 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     cartaoModo = 'prato';
     cartaoStateRef = customSt || null;
     if (cartaoVttBtn) cartaoVttBtn.hidden = false;
+    if (cartaoMacroRoll20Btn) cartaoMacroRoll20Btn.hidden = false;
+    if (cartaoMacroFoundryBtn) cartaoMacroFoundryBtn.hidden = false;
     var tit = document.getElementById('cartao-title');
     if (tit) tit.textContent = 'Cartão PNG 2× HD do Prato';
     ultimoFocoCartao = document.activeElement;
@@ -14140,6 +14301,8 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     if (!cartaoDlg) return;
     cartaoModo = 'personagem';
     if (cartaoVttBtn) cartaoVttBtn.hidden = true;
+    if (cartaoMacroRoll20Btn) cartaoMacroRoll20Btn.hidden = true;
+    if (cartaoMacroFoundryBtn) cartaoMacroFoundryBtn.hidden = true;
     var tit = document.getElementById('cartao-title');
     if (tit) tit.textContent = 'Cartão PNG 2× HD do Personagem';
     ultimoFocoCartao = document.activeElement;
@@ -14208,6 +14371,18 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       var json = JSON.stringify(gerarJsonVttPrato(st, calcCozinha(st)), null, 2);
       baixarArquivo('prato-vtt-' + Date.now().toString(36) + '.json', json, 'application/json;charset=utf-8');
       showToast('JSON (VTT) exportado.');
+    });
+  }
+  if (cartaoMacroRoll20Btn) {
+    cartaoMacroRoll20Btn.addEventListener('click', function () {
+      var st = cartaoStateRef || state;
+      copyText(gerarMacrosVtt(st, calcCozinha(st)).roll20, cartaoMacroRoll20Btn, 'Macro Roll20 copiada!');
+    });
+  }
+  if (cartaoMacroFoundryBtn) {
+    cartaoMacroFoundryBtn.addEventListener('click', function () {
+      var st = cartaoStateRef || state;
+      copyText(gerarMacrosVtt(st, calcCozinha(st)).foundry, cartaoMacroFoundryBtn, 'Macro Foundry copiada!');
     });
   }
   // Enciclopédia de Criaturas (308+ SRD + Homebrew) & Mutações (21)
@@ -14498,6 +14673,11 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
   var mesaImportBtn = document.getElementById('mesa-import-btn');
   var mesaImportFile = document.getElementById('mesa-import-file');
   var mesaListEl = document.getElementById('mesa-list');
+  var campanhaExportBtn = document.getElementById('campanha-export-btn');
+  var campanhaImportBtn = document.getElementById('campanha-import-btn');
+  var campanhaImportFile = document.getElementById('campanha-import-file');
+  var statsBodyEl = document.getElementById('coz-stats-body');
+  var statsBadgeEl = document.getElementById('coz-stats-badge');
 
   var diarioCountEl = document.getElementById('coz-diario-count');
   var sessaoStatusEl = document.getElementById('coz-sessao-status');
@@ -14691,10 +14871,46 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     }
 
     renderDiario();
+    renderEstatisticas();
     if (persDlg && persDlg.open) {
       renderPersonagensLista();
       renderMesasLista();
     }
+  }
+
+  function renderEstatisticas() {
+    if (!statsBodyEl) return;
+    var st = calcEstatisticasCozinheiro({
+      state: state,
+      carteira: carteira,
+      diario: diario,
+      cardapio: cardapio,
+      receitas: receitas,
+      despensa: despensa,
+      estoqueRamos: estoqueRamos,
+      frascos: typeof frascos !== 'undefined' ? frascos : []
+    });
+    if (statsBadgeEl) statsBadgeEl.textContent = st.sessoes + (st.sessoes === 1 ? ' sessão' : ' sessões');
+    var linhas = [
+      ['Sessões no Diário', String(st.sessoes)],
+      ['Total ganho / gasto na Carteira', '+' + fmtMoeda(st.totalGanhosPo) + ' / −' + fmtMoeda(st.totalGastosPo)],
+      ['Cardápio / Receitas favoritas', st.pratosCardapio + ' / ' + st.receitasSalvas],
+      ['Despensa / Ramos / Frascos', st.criaturasDespensa + ' criaturas · ' + st.totalRamos + ' ramos · ' + st.totalFrascos + ' frascos'],
+      ['Criatura mais usada', st.topCriatura],
+      ['Mutação favorita', st.topMutacao]
+    ];
+    statsBodyEl.innerHTML = '';
+    linhas.forEach(function (pair) {
+      var r = document.createElement('div');
+      r.className = 'diag-row';
+      var s1 = document.createElement('span');
+      s1.textContent = pair[0];
+      var s2 = document.createElement('strong');
+      s2.textContent = pair[1];
+      r.appendChild(s1);
+      r.appendChild(s2);
+      statsBodyEl.appendChild(r);
+    });
   }
 
   function renderDiario() {
@@ -15087,6 +15303,58 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     persCartaoBtn.addEventListener('click', function () {
       fecharPersonagens();
       if (typeof abrirCartaoPersonagem === 'function') abrirCartaoPersonagem();
+    });
+  }
+
+  if (campanhaExportBtn) {
+    campanhaExportBtn.addEventListener('click', function () {
+      persistirCampanha();
+      var pkt = montarPacoteCampanha(personagens, mesas, personagemAtivoId);
+      baixarArquivo('campanha-cozinheiro-' + Date.now().toString(36) + '.json', JSON.stringify(pkt, null, 2), 'application/json;charset=utf-8');
+      showToast('Pacote Completo de Campanha exportado (' + personagens.length + ' personagem(ns), ' + mesas.length + ' mesa(s)).');
+    });
+  }
+  if (campanhaImportBtn && campanhaImportFile) {
+    campanhaImportBtn.addEventListener('click', function () { campanhaImportFile.click(); });
+    campanhaImportFile.addEventListener('change', function () {
+      var file = campanhaImportFile.files && campanhaImportFile.files[0];
+      campanhaImportFile.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var val = validarPacoteCampanha(JSON.parse(String(reader.result || '')));
+          if (!val.ok) { showToast(val.erro); return; }
+          if (typeof salvarPontoRecuperacao === 'function') salvarPontoRecuperacao('Antes de importar Pacote de Campanha');
+          var prevPers = JSON.parse(JSON.stringify(personagens));
+          var prevMesas = JSON.parse(JSON.stringify(mesas));
+          var prevAtivo = personagemAtivoId;
+          mesas = val.mesas;
+          personagens = val.personagens;
+          personagemAtivoId = val.personagemAtivoId;
+          aplicarPersonagemNaTela(personagemAtivo());
+          persistirCampanha();
+          renderPersonagensLista();
+          renderMesasLista();
+          showToast(
+            'Campanha importada (' + personagens.length + ' pers., ' + mesas.length + ' mesas)' + (val.checksumOk ? '.' : ' — aviso: checksum alterado.'),
+            'Desfazer',
+            function () {
+              mesas = prevMesas;
+              personagens = prevPers;
+              personagemAtivoId = prevAtivo;
+              aplicarPersonagemNaTela(personagemAtivo());
+              persistirCampanha();
+              renderPersonagensLista();
+              renderMesasLista();
+            },
+            9000
+          );
+        } catch (e) {
+          showToast('Não foi possível ler o Pacote de Campanha.');
+        }
+      };
+      reader.readAsText(file);
     });
   }
 
@@ -15580,6 +15848,7 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       if (typeof renderCaderno === 'function') renderCaderno();
       if (typeof renderEconomiaAcao === 'function') renderEconomiaAcao();
       if (typeof renderRefTabela === 'function') renderRefTabela();
+      if (typeof renderEstatisticas === 'function') renderEstatisticas();
       fichaDlg.showModal();
     }
     if (secaoId) {

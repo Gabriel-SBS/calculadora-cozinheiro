@@ -890,6 +890,46 @@ test('v3.3: Sugestor de combinação da Despensa (Exótico), alertas do Barril (
   assert.equal(tatH.length, 4);
 });
 
+test('v3.5: Pacote Completo de Campanha, Estatísticas do Cozinheiro e Macros VTT', () => {
+  const m1 = app.criarMesaObj('Mesa Norte', [], { artesaoDescPct: 25 });
+  const p1 = app.criarPersonagemObj('Chef A', '#2b6cb0', m1.id, {});
+  const p2 = app.criarPersonagemObj('Chef B', '#2f855a', m1.id, {});
+  const pkt = app.montarPacoteCampanha([p1, p2], [m1], p2.id);
+  assert.equal(pkt.tipo, 'pacote-campanha');
+  assert.equal(pkt.checksum.length, 8);
+  const val = app.validarPacoteCampanha(pkt);
+  assert.equal(val.ok, true);
+  assert.equal(val.checksumOk, true);
+  assert.equal(val.personagens.length, 2);
+  assert.equal(val.personagemAtivoId, p2.id);
+
+  // Estatísticas
+  const m0 = app.MUTACOES_DB[0];
+  const stats = app.calcEstatisticasCozinheiro({
+    state: estado({ mutacoes: [{ id: m0.id, detalhe: '' }] }),
+    carteira: { po: 50, pp: 0, pc: 0, historico: [{ deltaPo: 80, tipo: 'ganho' }, { deltaPo: -30, tipo: 'gasto' }] },
+    diario: [{ id: '1', titulo: 'S1' }, { id: '2', titulo: 'S2' }],
+    cardapio: [{ nome: 'P1' }],
+    receitas: [{ nome: 'R1', snapshot: { criaturaNome: 'Urso', mutacoes: [{ id: m0.id }] } }],
+    despensa: [{ nome: 'Urso', porcoes: 20 }],
+    estoqueRamos: Object.assign(app.estoqueRamosVazio(), { amarelo: 3 }),
+    frascos: [{ id: 'f1', nome: 'Ácido', qtd: 2, pesoUnitKg: 0.5 }]
+  });
+  assert.equal(stats.sessoes, 2);
+  approx(stats.totalGanhosPo, 80);
+  approx(stats.totalGastosPo, 30);
+  assert.equal(stats.topCriatura, 'Urso');
+  assert.equal(stats.topMutacao, m0.nome);
+  assert.equal(stats.totalFrascos, 2);
+
+  // Macros VTT
+  const macros = app.gerarMacrosVtt(estado({ nivel: 5, criaturaNome: 'Hidra', mutacoes: [{ id: m0.id, detalhe: '' }] }));
+  assert.match(macros.roll20, /&\{template:default\}/);
+  assert.match(macros.roll20, /CD 13/);
+  assert.match(macros.foundry, /ChatMessage\.create/);
+  assert.match(macros.foundry, /Hidra/);
+});
+
 test('index.html compilado não contém placeholders pendentes', () => {
   const htmlPath = path.join(__dirname, '..', 'index.html');
   assert.ok(fs.existsSync(htmlPath), 'index.html deve existir');
