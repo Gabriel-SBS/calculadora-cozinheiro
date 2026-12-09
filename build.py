@@ -57,6 +57,7 @@ APP_PARTS = [
     SRC / "ui" / "mesa-ferramentas.js",
     SRC / "ui" / "combate.js",
     SRC / "ui" / "atalhos.js",
+    SRC / "ui" / "embed.js",
     SRC / "ui" / "init.js",
 ]
 

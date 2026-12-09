@@ -1,9 +1,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.9';
+  var NOVIDADES_VERSAO = 'v4.0';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.0',
+      titulo: 'Motor Portável, Bancada Multiversal e Transferência entre Personagens',
+      novo: [
+        'Modo Embutido (?embed=1) e protocolo postMessage (bancada:pronto, bancada:tema, bancada:abrir-aba e bancada:pedir-resumo) para rodar a Cozinha do Cozinheiro integrada dentro do site unificado do Segredos do Multiverso / Bancada Multiversal.',
+        'Transferência de ouro (PO) entre Personagens locais dentro da janela Personagens & Mesas, registrando a movimentação no histórico da Carteira dos dois lados com Desfazer.'
+      ],
+      alterado: [
+        'Fecha o ciclo v3.1–v4.0 consolidando a arquitetura modular, cobertura de testes unitários e E2E, acessibilidade/mobile, armazenamento schema v4 e ponte com a Calculadora do Forjador.'
+      ]
+    },
     {
       versao: 'v3.9',
       titulo: 'Estabilização geral, auditoria de armazenamento e ponte para a v4.0',

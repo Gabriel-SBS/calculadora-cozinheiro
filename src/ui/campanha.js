@@ -29,6 +29,10 @@
   var persNovoCorBtns = Array.prototype.slice.call(document.querySelectorAll('#pers-novo-cores [data-pers-cor]'));
   var persNovoAddBtn = document.getElementById('pers-novo-add-btn');
   var persListEl = document.getElementById('pers-list');
+  var persTransfBox = document.getElementById('pers-transf-box');
+  var persTransfDest = document.getElementById('pers-transf-dest');
+  var persTransfOuro = document.getElementById('pers-transf-ouro');
+  var persTransfBtn = document.getElementById('pers-transf-btn');
 
   var mesaNovaNomeIn = document.getElementById('mesa-nova-nome');
   var mesaNovaAddBtn = document.getElementById('mesa-nova-add-btn');
@@ -580,6 +584,17 @@
       card.appendChild(head);
       persListEl.appendChild(card);
     });
+    if (persTransfBox && persTransfDest) {
+      var outros = personagens.filter(function (x) { return x.id !== personagemAtivoId; });
+      persTransfBox.hidden = !outros.length;
+      persTransfDest.innerHTML = '';
+      outros.forEach(function (o) {
+        var op = document.createElement('option');
+        op.value = o.id;
+        op.textContent = o.nome;
+        persTransfDest.appendChild(op);
+      });
+    }
   }
 
   function renderMesasLista() {
@@ -798,6 +813,36 @@
         ? 'Link copiado (longo: ' + url.length + ' caracteres; prefira backup .json).'
         : 'Link do personagem (?p=) copiado!';
       copyText(url, persShareBtn, msg);
+    });
+  }
+
+  if (persTransfBtn) {
+    persTransfBtn.addEventListener('click', function () {
+      var destId = persTransfDest ? persTransfDest.value : '';
+      var valorPo = num(persTransfOuro ? persTransfOuro.value : 0, 0);
+      if (valorPo <= 0) { showToast('Informe um valor em PO maior que zero.'); return; }
+      persistirCampanha();
+      var origIdx = -1, destIdx = -1;
+      personagens.forEach(function (p, i) {
+        if (p.id === personagemAtivoId) origIdx = i;
+        if (p.id === destId) destIdx = i;
+      });
+      if (origIdx < 0 || destIdx < 0) return;
+      var prevPers = JSON.parse(JSON.stringify(personagens));
+      var res = transferirEntrePersonagens(personagens[origIdx], personagens[destIdx], { ouroPo: valorPo });
+      if (!res.ok) { showToast(res.erro); return; }
+      personagens[origIdx] = res.origem;
+      personagens[destIdx] = res.destino;
+      carteira = sanitizarCarteira(res.origem.dados.carteira);
+      saveCarteira();
+      renderCarteira();
+      persistirCampanha();
+      if (persTransfOuro) persTransfOuro.value = '';
+      showToast(res.resumo, 'Desfazer', function () {
+        personagens = prevPers;
+        aplicarPersonagemNaTela(personagemAtivo());
+        persistirCampanha();
+      }, 8000);
     });
   }
 

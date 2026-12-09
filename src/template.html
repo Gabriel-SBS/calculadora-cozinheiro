@@ -54,7 +54,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.9</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.0</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -1375,6 +1375,14 @@
           <button type="button" class="btn-ghost btn-strong" id="pers-novo-add-btn">+ Criar</button>
         </div>
         <div class="coz-sel-list" id="pers-list"></div>
+        <div class="diag-box" id="pers-transf-box" style="margin-top:10px" hidden>
+          <h3>Transferir para outro personagem</h3>
+          <div class="coz-inline-form">
+            <select id="pers-transf-dest" aria-label="Personagem de destino"></select>
+            <input id="pers-transf-ouro" type="number" min="0" step="0.01" placeholder="Ouro (PO)" style="max-width:110px" aria-label="Valor em PO para transferir" />
+            <button type="button" class="btn-ghost btn-strong" id="pers-transf-btn">Enviar PO</button>
+          </div>
+        </div>
       </div>
       <div id="pers-view-mesas" hidden>
         <p class="magicos-note">Cada Mesa guarda Criaturas Homebrew e Regras da Casa compartilhadas pelos personagens ligados a ela.</p>

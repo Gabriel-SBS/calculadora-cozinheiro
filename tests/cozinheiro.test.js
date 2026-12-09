@@ -1009,6 +1009,39 @@ test('v3.9: Schema v4, avaliação de cota localStorage e stress de 12 personage
   assert.equal(val12.mesas.length, 3);
 });
 
+test('v4.0: Transferência entre personagens (ouro, prato, frasco) e envelope postMessage', () => {
+  const m = app.criarMesaObj('Mesa 1', [], {});
+  const pA = app.criarPersonagemObj('Torin', '#2b6cb0', m.id, {
+    carteira: { po: 80, pp: 0, pc: 0, historico: [] },
+    frascos: [{ id: 'f1', nome: 'Ácido', qtd: 2, origem: 'Barril', pesoUnitKg: 0.5 }],
+    cardapio: [{ id: 'c1', nome: 'Sopa de Dragão', cd: 15, valor: 10, qtd: 1, feito: false }]
+  });
+  const pB = app.criarPersonagemObj('Lyra', '#2f855a', m.id, {
+    carteira: { po: 10, pp: 0, pc: 0, historico: [] },
+    frascos: [],
+    cardapio: []
+  });
+
+  // Saldo insuficiente falha sem alterar nada
+  assert.equal(app.transferirEntrePersonagens(pA, pB, { ouroPo: 500 }).ok, false);
+
+  // Transferência completa: 25 PO + 1 frasco + 1 prato
+  const res = app.transferirEntrePersonagens(pA, pB, { ouroPo: 25, frascoId: 'f1', pratoIdx: 0 });
+  assert.equal(res.ok, true);
+  assert.equal(res.origem.dados.carteira.po, 55);
+  assert.equal(res.destino.dados.carteira.po, 35);
+  assert.equal(res.origem.dados.frascos[0].qtd, 1);
+  assert.equal(res.destino.dados.frascos[0].qtd, 1);
+  assert.equal(res.origem.dados.cardapio.length, 0);
+  assert.equal(res.destino.dados.cardapio.length, 1);
+
+  // Envelope postMessage
+  const ev = app.montarEventoBancada('bancada:pronto', { nivel: 5 });
+  assert.equal(ev.fonte, 'bancada-cozinheiro');
+  assert.equal(ev.schemaV, 4);
+  assert.equal(ev.tipo, 'bancada:pronto');
+});
+
 test('index.html compilado não contém placeholders pendentes', () => {
   const htmlPath = path.join(__dirname, '..', 'index.html');
   assert.ok(fs.existsSync(htmlPath), 'index.html deve existir');

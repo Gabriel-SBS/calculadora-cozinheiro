@@ -3058,6 +3058,21 @@
     border-color: rgba(104, 211, 145, 0.55);
   }
 
+  /* v4.0: Modo Embutido (?embed=1) para a Bancada Multiversal */
+  [data-embed="1"] .hero-mark,
+  [data-embed="1"] #hero-title,
+  [data-embed="1"] #hero-sub,
+  [data-embed="1"] .foot {
+    display: none !important;
+  }
+  [data-embed="1"] .page {
+    padding-top: 10px;
+  }
+  [data-embed="1"] .hero {
+    padding: 6px 0 10px;
+    margin-bottom: 8px;
+  }
+
 </style>
 </head>
 <body>
@@ -3087,7 +3102,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.9</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.0</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -4408,6 +4423,14 @@
           <button type="button" class="btn-ghost btn-strong" id="pers-novo-add-btn">+ Criar</button>
         </div>
         <div class="coz-sel-list" id="pers-list"></div>
+        <div class="diag-box" id="pers-transf-box" style="margin-top:10px" hidden>
+          <h3>Transferir para outro personagem</h3>
+          <div class="coz-inline-form">
+            <select id="pers-transf-dest" aria-label="Personagem de destino"></select>
+            <input id="pers-transf-ouro" type="number" min="0" step="0.01" placeholder="Ouro (PO)" style="max-width:110px" aria-label="Valor em PO para transferir" />
+            <button type="button" class="btn-ghost btn-strong" id="pers-transf-btn">Enviar PO</button>
+          </div>
+        </div>
       </div>
       <div id="pers-view-mesas" hidden>
         <p class="magicos-note">Cada Mesa guarda Criaturas Homebrew e Regras da Casa compartilhadas pelos personagens ligados a ela.</p>
@@ -5026,9 +5049,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.9';
+  var NOVIDADES_VERSAO = 'v4.0';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.0',
+      titulo: 'Motor Portável, Bancada Multiversal e Transferência entre Personagens',
+      novo: [
+        'Modo Embutido (?embed=1) e protocolo postMessage (bancada:pronto, bancada:tema, bancada:abrir-aba e bancada:pedir-resumo) para rodar a Cozinha do Cozinheiro integrada dentro do site unificado do Segredos do Multiverso / Bancada Multiversal.',
+        'Transferência de ouro (PO) entre Personagens locais dentro da janela Personagens & Mesas, registrando a movimentação no histórico da Carteira dos dois lados com Desfazer.'
+      ],
+      alterado: [
+        'Fecha o ciclo v3.1–v4.0 consolidando a arquitetura modular, cobertura de testes unitários e E2E, acessibilidade/mobile, armazenamento schema v4 e ponte com a Calculadora do Forjador.'
+      ]
+    },
     {
       versao: 'v3.9',
       titulo: 'Estabilização geral, auditoria de armazenamento e ponte para a v4.0',
@@ -6794,6 +6828,73 @@ function aplicarPacoteBancada(atual, pacote, modo) {
     carteira: novaCart,
     estoqueRamos: novoEst,
     regrasCasa: novoRc
+  };
+}
+
+// v4.0: Transferência de ouro, pratos ou frascos entre Personagens locais
+function transferirEntrePersonagens(origem, destino, opts) {
+  var o = opts || {};
+  if (!origem || !destino || origem.id === destino.id) {
+    return { ok: false, erro: 'Escolha um personagem de destino diferente do atual.' };
+  }
+  var origClone = JSON.parse(JSON.stringify(origem));
+  var destClone = JSON.parse(JSON.stringify(destino));
+  origClone.dados = origClone.dados || {};
+  destClone.dados = destClone.dados || {};
+  var acoes = [];
+
+  var valorPo = num(o.ouroPo, 0);
+  if (valorPo > 0) {
+    var rDeb = ajustarCarteira(origClone.dados.carteira, -valorPo, 'Enviado para ' + destClone.nome, 'gasto');
+    if (!rDeb.ok) {
+      return { ok: false, erro: 'Saldo insuficiente na Carteira (faltam ' + fmtMoeda(rDeb.faltaPo) + ').' };
+    }
+    var rCred = ajustarCarteira(destClone.dados.carteira, valorPo, 'Recebido de ' + origClone.nome, 'ganho');
+    origClone.dados.carteira = rDeb.carteira;
+    destClone.dados.carteira = rCred.carteira;
+    acoes.push(fmtMoeda(valorPo));
+  }
+
+  if (o.frascoId) {
+    var frOrig = sanitizarFrascos(origClone.dados.frascos);
+    var alvoFr = null;
+    for (var i = 0; i < frOrig.length; i++) {
+      if (frOrig[i].id === o.frascoId) { alvoFr = frOrig[i]; break; }
+    }
+    if (alvoFr) {
+      origClone.dados.frascos = usarFrascoLista(frOrig, alvoFr.id);
+      destClone.dados.frascos = adicionarFrascoLista(destClone.dados.frascos, alvoFr.nome, 1, 'Recebido de ' + origClone.nome, alvoFr.pesoUnitKg);
+      acoes.push('1× ' + alvoFr.nome);
+    }
+  }
+
+  if (typeof o.pratoIdx === 'number' && Array.isArray(origClone.dados.cardapio) && origClone.dados.cardapio[o.pratoIdx]) {
+    var prato = origClone.dados.cardapio.splice(o.pratoIdx, 1)[0];
+    if (!Array.isArray(destClone.dados.cardapio)) destClone.dados.cardapio = [];
+    destClone.dados.cardapio.push(prato);
+    acoes.push(prato.nome);
+  }
+
+  if (!acoes.length) {
+    return { ok: false, erro: 'Informe um valor em PO, um prato ou um frasco para transferir.' };
+  }
+  return {
+    ok: true,
+    origem: origClone,
+    destino: destClone,
+    resumo: 'Transferido para ' + destClone.nome + ': ' + acoes.join(' · ') + '.'
+  };
+}
+
+// v4.0: Envelope padrão de eventos postMessage para o Modo Embutido (?embed=1)
+function montarEventoBancada(tipo, dados) {
+  return {
+    fonte: 'bancada-cozinheiro',
+    app: APP_ID,
+    schemaV: typeof COZINHEIRO_SCHEMA_V !== 'undefined' ? COZINHEIRO_SCHEMA_V : 4,
+    tipo: String(tipo || 'info'),
+    dados: dados || {},
+    ts: new Date().toISOString()
   };
 }
   // Regras que valem para mais de uma classe. Talento Artesão: 20% de desconto
@@ -15017,6 +15118,10 @@ function aplicarPacoteBancada(atual, pacote, modo) {
   var persNovoCorBtns = Array.prototype.slice.call(document.querySelectorAll('#pers-novo-cores [data-pers-cor]'));
   var persNovoAddBtn = document.getElementById('pers-novo-add-btn');
   var persListEl = document.getElementById('pers-list');
+  var persTransfBox = document.getElementById('pers-transf-box');
+  var persTransfDest = document.getElementById('pers-transf-dest');
+  var persTransfOuro = document.getElementById('pers-transf-ouro');
+  var persTransfBtn = document.getElementById('pers-transf-btn');
 
   var mesaNovaNomeIn = document.getElementById('mesa-nova-nome');
   var mesaNovaAddBtn = document.getElementById('mesa-nova-add-btn');
@@ -15568,6 +15673,17 @@ function aplicarPacoteBancada(atual, pacote, modo) {
       card.appendChild(head);
       persListEl.appendChild(card);
     });
+    if (persTransfBox && persTransfDest) {
+      var outros = personagens.filter(function (x) { return x.id !== personagemAtivoId; });
+      persTransfBox.hidden = !outros.length;
+      persTransfDest.innerHTML = '';
+      outros.forEach(function (o) {
+        var op = document.createElement('option');
+        op.value = o.id;
+        op.textContent = o.nome;
+        persTransfDest.appendChild(op);
+      });
+    }
   }
 
   function renderMesasLista() {
@@ -15786,6 +15902,36 @@ function aplicarPacoteBancada(atual, pacote, modo) {
         ? 'Link copiado (longo: ' + url.length + ' caracteres; prefira backup .json).'
         : 'Link do personagem (?p=) copiado!';
       copyText(url, persShareBtn, msg);
+    });
+  }
+
+  if (persTransfBtn) {
+    persTransfBtn.addEventListener('click', function () {
+      var destId = persTransfDest ? persTransfDest.value : '';
+      var valorPo = num(persTransfOuro ? persTransfOuro.value : 0, 0);
+      if (valorPo <= 0) { showToast('Informe um valor em PO maior que zero.'); return; }
+      persistirCampanha();
+      var origIdx = -1, destIdx = -1;
+      personagens.forEach(function (p, i) {
+        if (p.id === personagemAtivoId) origIdx = i;
+        if (p.id === destId) destIdx = i;
+      });
+      if (origIdx < 0 || destIdx < 0) return;
+      var prevPers = JSON.parse(JSON.stringify(personagens));
+      var res = transferirEntrePersonagens(personagens[origIdx], personagens[destIdx], { ouroPo: valorPo });
+      if (!res.ok) { showToast(res.erro); return; }
+      personagens[origIdx] = res.origem;
+      personagens[destIdx] = res.destino;
+      carteira = sanitizarCarteira(res.origem.dados.carteira);
+      saveCarteira();
+      renderCarteira();
+      persistirCampanha();
+      if (persTransfOuro) persTransfOuro.value = '';
+      showToast(res.resumo, 'Desfazer', function () {
+        personagens = prevPers;
+        aplicarPersonagemNaTela(personagemAtivo());
+        persistirCampanha();
+      }, 8000);
     });
   }
 
@@ -16562,6 +16708,52 @@ function aplicarPacoteBancada(atual, pacote, modo) {
     else if (ev.key === '3') { ev.preventDefault(); setOficina('especialidades'); }
     else if (ev.key === '?') { ev.preventDefault(); abrirAtalhos(); }
   });
+  // v4.0: Modo Embutido (?embed=1) e protocolo postMessage para a Bancada Multiversal
+  var isEmbedMode = /[?&]embed=1(?:&|$)/.test(window.location.search || '');
+  if (isEmbedMode) {
+    document.documentElement.setAttribute('data-embed', '1');
+  }
+
+  function emitirEventoBancada(tipo, dados) {
+    if (!isEmbedMode || !window.parent || window.parent === window) return;
+    try {
+      window.parent.postMessage(montarEventoBancada(tipo, dados), '*');
+    } catch (e) {}
+  }
+
+  function coletarResumoEmbed() {
+    var p = typeof personagemAtivo === 'function' ? personagemAtivo() : null;
+    return {
+      personagem: p ? p.nome : 'Cozinheiro',
+      nivel: clampNivel(state.nivel),
+      arquetipo: state.arquetipo || '',
+      cd: calcCozinha(state).cd,
+      ouroPo: carteiraTotalPo(carteira),
+      resumoMestre: gerarResumoMestre({
+        state: state,
+        carteira: carteira,
+        caderno: caderno,
+        cardapio: cardapio,
+        grupo: grupo,
+        frascos: typeof frascos !== 'undefined' ? frascos : []
+      })
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('message', function (ev) {
+      var msg = ev && ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.tipo === 'bancada:tema' && (msg.tema === 'light' || msg.tema === 'dark')) {
+        document.documentElement.setAttribute('data-theme', msg.tema);
+        try { localStorage.setItem('cozinheiro-tema', msg.tema); } catch (e) {}
+      } else if (msg.tipo === 'bancada:abrir-aba' && (msg.aba === 'cozinha' || msg.aba === 'despensa' || msg.aba === 'especialidades')) {
+        if (typeof setOficina === 'function') setOficina(msg.aba);
+      } else if (msg.tipo === 'bancada:pedir-resumo') {
+        emitirEventoBancada('bancada:resumo', coletarResumoEmbed());
+      }
+    });
+  }
   function hydrateForm() {
     nivelInput.value = clampNivel(state.nivel);
     conInput.value = Math.floor(num(state.modCon, 2));
@@ -16632,6 +16824,9 @@ function aplicarPacoteBancada(atual, pacote, modo) {
   if (typeof loadCampanha === 'function') loadCampanha();
   checkSharedCardapio();
   if (typeof checkSharedPersonagem === 'function') checkSharedPersonagem();
+  if (typeof emitirEventoBancada === 'function' && typeof coletarResumoEmbed === 'function') {
+    emitirEventoBancada('bancada:pronto', coletarResumoEmbed());
+  }
 
   window._onStorageError = function () {
     showToast('Não foi possível salvar no navegador (armazenamento cheio ou bloqueado). Faça um backup .json.');
