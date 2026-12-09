@@ -10,7 +10,7 @@
     if (ofi === 'cozinha' || ofi === 'despensa' || ofi === 'especialidades') document.documentElement.setAttribute('data-oficina', ofi);
   } catch (e) {}
 </script>
-<title>Cozinha do Cozinheiro</title>
+<title>Cozinha do Cozinheiro · Segredos do Multiverso</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d5488">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3148,6 +3148,31 @@
     color: #975a16;
     border-color: rgba(151, 90, 22, 0.45);
   }
+
+  /* Selo Segredos do Multiverso e crédito no rodapé */
+  .hero-kicker {
+    margin: 0 0 -2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  [data-embed="1"] .hero-kicker { display: none !important; }
+  .foot-credit {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--text-dim);
+    opacity: .85;
+  }
+  .foot-credit a {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px dotted var(--border-strong);
+  }
+  .foot-credit a:hover { color: var(--accent); border-bottom-color: var(--accent); }
   [data-theme="light"] #sessao-btn.is-active {
     color: #22543d;
     border-color: rgba(34, 84, 61, 0.5);
@@ -3202,6 +3227,7 @@
 <div class="page">
   <header class="hero">
     <div class="hero-text">
+      <p class="hero-kicker">Segredos do Multiverso</p>
       <div class="hero-title-row">
         <span class="hero-mark" aria-hidden="true">
           <svg class="mark-ico mark-cozinha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -4063,6 +4089,7 @@
     <div>
       <p id="formula-note">CD = 8 + BP + mod. CON (+1 Néctar do Desejo) · Guia de Xyleff Sualky (p. 28–42)</p>
       <p class="backup-meta-line" id="backup-last-meta"></p>
+      <p class="foot-credit">Criado por <a href="https://github.com/Gabriel-SBS" target="_blank" rel="noopener">Gabriel Sena</a> · Segredos do Multiverso</p>
     </div>
     <div class="foot-actions">
       <button type="button" class="btn-reset" id="novidades-foot-btn">o que tem de novo</button>
