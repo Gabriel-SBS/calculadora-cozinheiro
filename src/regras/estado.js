@@ -62,6 +62,7 @@
     condensadoDias: 0,
     miniChefMutacoes: [],
     miniChefPrato: null,
+    miniChefPvAtual: null,
     usosArquetipo: {
       esquentarMetal: 0,
       demonologia: false,
