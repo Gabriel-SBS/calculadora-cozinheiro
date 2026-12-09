@@ -62,7 +62,7 @@
 
   function syncQuickPerfil() {
     if (!qpBar || !state) return;
-    qpBar.hidden = (state.oficina || 'cozinha') === 'cozinha';
+    qpBar.hidden = false;
     var nv = clampNivel(state.nivel);
     var isProg = state.modoProgressao !== false;
     if (qpNivel && document.activeElement !== qpNivel) qpNivel.value = nv;

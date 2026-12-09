@@ -1,9 +1,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.0';
+  var NOVIDADES_VERSAO = 'v4.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.1',
+      titulo: 'Topo e barra do personagem alinhados com o Forjador',
+      novo: [
+        'Botão de lupa (Ctrl+K) no canto superior direito, ao lado do tema, igual à Calculadora do Forjador.',
+        'Botão Ficha em destaque na barra do personagem já exibindo o saldo atual da Carteira (PO/PP/PC).'
+      ],
+      alterado: [
+        'Linha do título limpa (apenas ícone, título e Novidades) e barra do personagem sempre visível abaixo das abas, reunindo Personagem, Nível, Arquétipo, BP, Descansos, Ficha, Resumo p/ Mestre, Sessão, Combate e Enciclopédia na mesma ordem do Forjador, mantendo as cores originais do Cozinheiro.'
+      ]
+    },
     {
       versao: 'v4.0',
       titulo: 'Motor Portável, Bancada Multiversal e Transferência entre Personagens',
