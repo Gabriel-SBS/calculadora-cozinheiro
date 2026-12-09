@@ -32,7 +32,7 @@
     { id: 'imenso', nome: 'Imenso', exemplos: 'Kraken, Tarrasque', porcoes: null, texto: 'Incontável' }
   ];
 
-  // Tipos de criatura válidos para Gastronomia Monstruosa (Constructos e Mortos-Vivos excluídos, p. 30)
+  // Tipos de criatura válidos para Gastronomia Monstruosa (Constructos e Mortos-Vivos excluídos, p. 31)
   var TIPOS_CRIATURA = [
     'Aberração', 'Besta', 'Celestial', 'Corruptor', 'Dragão',
     'Elemental', 'Fada', 'Gigante', 'Humanoide', 'Limo', 'Monstruosidade', 'Planta'
@@ -59,7 +59,7 @@
       resumo: 'Mistura tipos diferentes de criaturas, cria o Mini Chef e domina a Cozinha do Caos.',
       niveis: [
         { nivel: 3, nome: 'Qualquer Um Pode Cozinhar e Mini Chef', desc: 'Invocações podem cozinhar usando sua CD e limite compartilhado. Cria 1 Mini Chef (25 PO, 4h e 1 refeição mágica, liberando o espaço de refeição).' },
-        { nivel: 6, nome: 'Mestre das Combinações', desc: 'Pratos com 2 ou 3 tipos diferentes de criaturas escolhem efeitos de ambos e ganham +1 mutação Fraca ou Média extra.' },
+        { nivel: 6, nome: 'Mestre das Combinações', desc: 'Pratos com 2 tipos diferentes de criaturas escolhem efeitos de ambos e ganham +1 mutação Fraca ou Média extra.' },
         { nivel: 10, nome: 'Cozinha do Caos', desc: 'Em refeição com 2 criaturas, pode torná-la caótica e rolar 1d12 no Menu do Caos para aplicar 1 tempero grátis.' },
         { nivel: 14, nome: 'Gororoba', desc: 'Pratos com vários tipos de criaturas recebem mutações Fracas ou Médias extras: 2–3 tipos (+1), 4–5 tipos (+2), 6+ tipos (+3, máximo).' }
       ]
@@ -90,7 +90,7 @@
     }
   ];
 
-  // Condensado Arcano (Mixologista nv. 6, p. 38)
+  // Condensado Arcano (Mixologista nv. 6, p. 37)
   var CONDENSADO_TABELA = [
     { id: 'comum', nome: 'Comum', dias: 3, texto: '3 dias' },
     { id: 'incomum', nome: 'Incomum', dias: 7, texto: '1 semana (7 dias)' },

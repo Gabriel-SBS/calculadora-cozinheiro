@@ -44,7 +44,7 @@
           if (c.barato && litrosPorDia > limLitBarato) {
             litrosPorDia = limLitBarato;
           }
-        } else if (c.barato && poDiaPo > 0) {
+        } else if (c.barato && (poDiaPo > 0 || precoPo === 0)) {
           litrosPorDia = limLitBarato;
         }
       }
@@ -109,7 +109,7 @@
           c.diasBebida = Math.min(1, d.diasBebida + nDias);
           if (c.diasBebida >= 1) cheiosNovos.push((c.nome || ('Comp. ' + (i + 1))) + ' (Bebida Mágica pronta)');
         }
-      } else if (!d.cheio && d.poDiaPo > 0) {
+      } else if (!d.cheio && (d.poDiaPo > 0 || (d.barato && d.precoPo === 0))) {
         var ganhoPo = d.poDiaPo * nDias;
         poProduzido += ganhoPo;
         c.poAcumulado = Math.round((d.poAcumulado + ganhoPo) * 100) / 100;
@@ -326,27 +326,43 @@
     return alertas;
   }
 
-  // v3.3: Resumos táticos vivos para Açougueiro e Hell's Kitchen
+  // v3.3 / v4.1.5: Resumos táticos fiéis ao livro (p. 35 e 38–39), respeitando Arquétipo Extra/Versátil/Duplo
   function resumoTaticoArquetipo(arqId, st) {
     var s = st || estadoPadrao();
     var nv = clampNivel(s.nivel);
     var cd = calcCozinha(s).cd;
     var prog = progressoNivel(nv, s.iniciado);
+    var hab = habilidadesArquetipoAtivas(s);
     if (arqId === 'acougueiro') {
-      var itensA = [
-        { titulo: 'Crítico Ampliado (nv. 3)', texto: 'Margem de crítico 19–20 com armas de corte/perfuração e leitura de carne (p. 35).' }
-      ];
-      if (nv >= 10) itensA.push({ titulo: 'Esquentar Metal (nv. 10)', texto: '3×/descanso longo · CD ' + cd + ' (CON) · 2d8 fogo + desvantagem em ataques/testes.' });
-      if (nv >= 14) itensA.push({ titulo: 'Arranca Pedaço (nv. 14)', texto: 'No crítico ou golpe certeiro, retira carne fresca na hora para cozinhar (BP +' + prog.bp + ').' });
+      var itensA = [];
+      if (hab.tem('acougueiro', 3) || nv >= 3) {
+        itensA.push({ titulo: 'Afiado (nv. 3)', texto: 'Proficiência com armas marciais; crítico em 19–20 com qualquer arma proficiente e pode arremessar 1 Petisco Mágico como parte do crítico corpo a corpo (p. 35).' });
+      }
+      if (hab.tem('acougueiro', 6)) {
+        itensA.push({ titulo: 'Conhecimento da Carne (nv. 6)', texto: 'Ao acertar um crítico, o Mestre revela uma resistência, imunidade ou vulnerabilidade da criatura (p. 35).' });
+      }
+      if (hab.tem('acougueiro', 10)) {
+        itensA.push({ titulo: 'Chapa Quente (nv. 10)', texto: 'Crítico em 18–20; Esquentar Metal 3×/descanso longo sem espaço e Luvinhas (resistência a fogo e sem teste para segurar itens aquecidos · p. 35).' });
+      }
+      if (hab.tem('acougueiro', 14)) {
+        itensA.push({ titulo: 'Arranca Pedaço (nv. 14)', texto: 'Em crítico com arma: Pequena/Média/Grande inutiliza um membro até cura mágica equivalente ao dano (com Esquentar Metal gera 1 petisco); Enorme/Imensa com Esquentar Metal gera 1 Refeição Mágica (p. 35).' });
+      }
       return itensA;
     }
     if (arqId === 'hells_kitchen') {
-      var itensH = [
-        { titulo: 'Tempero Infernal (nv. 3)', texto: 'Resistência a dano de fogo e controle térmico na cozinha (p. 38).' }
-      ];
-      if (nv >= 6) itensH.push({ titulo: 'Demonologia (nv. 6)', texto: '1×/dia · CD ' + cd + ' · vantagem contra efeitos de Corruptores.' });
-      if (nv >= 10) itensH.push({ titulo: 'Defumador (nv. 10)', texto: '1×/descanso longo · área de fumaça de 6 m por 8h ao preparar refeição com Corruptor.' });
-      if (nv >= 14) itensH.push({ titulo: 'Cozinha de Mefistófeles (nv. 14)', texto: '1×/descanso curto · CD ' + cd + ' · explosão culinária em área.' });
+      var itensH = [];
+      if (hab.tem('hells_kitchen', 3) || nv >= 3) {
+        itensH.push({ titulo: 'Demonologia (nv. 3)', texto: 'Ritual de 1h trocando carne comum por carne de corruptor na mesma proporção (1×/7 dias; passa a 1×/dia no nv. 6 · p. 38).' });
+      }
+      if (hab.tem('hells_kitchen', 6)) {
+        itensH.push({ titulo: 'Churrasco (nv. 6)', texto: 'Resistência a fogo, +' + prog.bp + ' (BP) de dano de fogo em ataques com arma ou desarmados e Demonologia 1×/dia (p. 38).' });
+      }
+      if (hab.tem('hells_kitchen', 10)) {
+        itensH.push({ titulo: 'Defumador (nv. 10)', texto: '1×/descanso longo (1h) · fumaça de 6 m por 8h em refeição de corruptor (maléficos pedem TR vs CD ' + cd + ' · p. 38).' });
+      }
+      if (hab.tem('hells_kitchen', 14)) {
+        itensH.push({ titulo: 'Cozinha de Mefistófeles (nv. 14)', texto: '1×/descanso curto ao acertar um ataque em 1 criatura: envia ao inferno até o fim do próximo turno; não-corruptores sofrem 10d10 psíquico e, se morrerem, voltam como Refeição Mágica (p. 39).' });
+      }
       return itensH;
     }
     return [];

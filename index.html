@@ -4717,7 +4717,7 @@
     { id: 'imenso', nome: 'Imenso', exemplos: 'Kraken, Tarrasque', porcoes: null, texto: 'Incontável' }
   ];
 
-  // Tipos de criatura válidos para Gastronomia Monstruosa (Constructos e Mortos-Vivos excluídos, p. 30)
+  // Tipos de criatura válidos para Gastronomia Monstruosa (Constructos e Mortos-Vivos excluídos, p. 31)
   var TIPOS_CRIATURA = [
     'Aberração', 'Besta', 'Celestial', 'Corruptor', 'Dragão',
     'Elemental', 'Fada', 'Gigante', 'Humanoide', 'Limo', 'Monstruosidade', 'Planta'
@@ -4744,7 +4744,7 @@
       resumo: 'Mistura tipos diferentes de criaturas, cria o Mini Chef e domina a Cozinha do Caos.',
       niveis: [
         { nivel: 3, nome: 'Qualquer Um Pode Cozinhar e Mini Chef', desc: 'Invocações podem cozinhar usando sua CD e limite compartilhado. Cria 1 Mini Chef (25 PO, 4h e 1 refeição mágica, liberando o espaço de refeição).' },
-        { nivel: 6, nome: 'Mestre das Combinações', desc: 'Pratos com 2 ou 3 tipos diferentes de criaturas escolhem efeitos de ambos e ganham +1 mutação Fraca ou Média extra.' },
+        { nivel: 6, nome: 'Mestre das Combinações', desc: 'Pratos com 2 tipos diferentes de criaturas escolhem efeitos de ambos e ganham +1 mutação Fraca ou Média extra.' },
         { nivel: 10, nome: 'Cozinha do Caos', desc: 'Em refeição com 2 criaturas, pode torná-la caótica e rolar 1d12 no Menu do Caos para aplicar 1 tempero grátis.' },
         { nivel: 14, nome: 'Gororoba', desc: 'Pratos com vários tipos de criaturas recebem mutações Fracas ou Médias extras: 2–3 tipos (+1), 4–5 tipos (+2), 6+ tipos (+3, máximo).' }
       ]
@@ -4775,7 +4775,7 @@
     }
   ];
 
-  // Condensado Arcano (Mixologista nv. 6, p. 38)
+  // Condensado Arcano (Mixologista nv. 6, p. 37)
   var CONDENSADO_TABELA = [
     { id: 'comum', nome: 'Comum', dias: 3, texto: '3 dias' },
     { id: 'incomum', nome: 'Incomum', dias: 7, texto: '1 semana (7 dias)' },
@@ -5072,7 +5072,7 @@
       repetivel: true,
       duracao: '1 hora',
       prerequisito: 'A criatura-fonte deve respirar de modo distinto (aquática, anfíbia, meio exótico ou sem respiração).',
-      efeito: 'Adquire respiração Aquática, Anfíbia, em meios não usuais não mágicos (cinzas, enxofre, fumaça, poeira) ou Sem respiração pela duração.'
+      efeito: 'Adquire respiração Aquática (só respira embaixo d\'água, perdendo respiração aérea), Anfíbia, em meios não usuais não mágicos (cinzas, enxofre, fumaça, poeira) ou Sem respiração pela duração.'
     },
     {
       id: 'forca_superior',
@@ -7201,7 +7201,9 @@ function montarEventoBancada(tipo, dados) {
   function defumadorElegivel(s) {
     var hab = habilidadesArquetipoAtivas(s);
     if (!hab.tem('hells_kitchen', 10)) return false;
-    return (s.formato || 'refeicao') === 'refeicao';
+    if ((s.formato || 'refeicao') !== 'refeicao') return false;
+    var tipos = Array.isArray(s.criaturaTipos) ? s.criaturaTipos : [];
+    return tipos.some(function (t) { return normalizeSearch(t) === 'corruptor'; });
   }
 
   // Cozinha do Caos (Exótico nv. 10+, Refeição Mágica com 2+ criaturas, p. 36)
@@ -7223,12 +7225,13 @@ function montarEventoBancada(tipo, dados) {
     return lista;
   }
 
-  // CD de Degustação = 8 + BP + mod. CON (+1 com Néctar do Desejo, p. 30 e 32)
+  // CD de Degustação = 8 + BP + mod. CON (+1 com Néctar do Desejo em Refeição/Petisco Mágico, p. 30 e 32)
   function cdDegustacao(s) {
     var prog = progressoNivel(s.nivel, s.iniciado);
     var con = Math.floor(num(s.modCon, 0));
     var temps = temperosEfetivos(s);
-    var bonusNectar = temps.indexOf('nectar_desejo') !== -1 ? 1 : 0;
+    var formato = s.formato || 'refeicao';
+    var bonusNectar = (formato !== 'comum' && temps.indexOf('nectar_desejo') !== -1) ? 1 : 0;
     return 8 + prog.bp + con + bonusNectar;
   }
 
@@ -7369,7 +7372,7 @@ function montarEventoBancada(tipo, dados) {
         avisos.push(t.nome + ' exige Refeição ou Petisco Mágico; em alimento comum/poção valem apenas os 5 temperos gerais (p. 32–33).');
       } else if (t.escopo === 'petisco' && formato !== 'petisco') {
         avisos.push(t.nome + ' só funciona em Petiscos Mágicos (p. 33).');
-      } else if (t.escopo === 'refeicao' && formato !== 'refeicao') {
+      } else if (t.escopo === 'refeicao' && formato !== 'refeicao' && formato !== 'petisco') {
         avisos.push(t.nome + ' só ativa ao fracionar uma Refeição Mágica em petiscos (p. 33).');
       }
     });
@@ -7774,7 +7777,7 @@ function montarEventoBancada(tipo, dados) {
           if (c.barato && litrosPorDia > limLitBarato) {
             litrosPorDia = limLitBarato;
           }
-        } else if (c.barato && poDiaPo > 0) {
+        } else if (c.barato && (poDiaPo > 0 || precoPo === 0)) {
           litrosPorDia = limLitBarato;
         }
       }
@@ -7839,7 +7842,7 @@ function montarEventoBancada(tipo, dados) {
           c.diasBebida = Math.min(1, d.diasBebida + nDias);
           if (c.diasBebida >= 1) cheiosNovos.push((c.nome || ('Comp. ' + (i + 1))) + ' (Bebida Mágica pronta)');
         }
-      } else if (!d.cheio && d.poDiaPo > 0) {
+      } else if (!d.cheio && (d.poDiaPo > 0 || (d.barato && d.precoPo === 0))) {
         var ganhoPo = d.poDiaPo * nDias;
         poProduzido += ganhoPo;
         c.poAcumulado = Math.round((d.poAcumulado + ganhoPo) * 100) / 100;
@@ -8056,27 +8059,43 @@ function montarEventoBancada(tipo, dados) {
     return alertas;
   }
 
-  // v3.3: Resumos táticos vivos para Açougueiro e Hell's Kitchen
+  // v3.3 / v4.1.5: Resumos táticos fiéis ao livro (p. 35 e 38–39), respeitando Arquétipo Extra/Versátil/Duplo
   function resumoTaticoArquetipo(arqId, st) {
     var s = st || estadoPadrao();
     var nv = clampNivel(s.nivel);
     var cd = calcCozinha(s).cd;
     var prog = progressoNivel(nv, s.iniciado);
+    var hab = habilidadesArquetipoAtivas(s);
     if (arqId === 'acougueiro') {
-      var itensA = [
-        { titulo: 'Crítico Ampliado (nv. 3)', texto: 'Margem de crítico 19–20 com armas de corte/perfuração e leitura de carne (p. 35).' }
-      ];
-      if (nv >= 10) itensA.push({ titulo: 'Esquentar Metal (nv. 10)', texto: '3×/descanso longo · CD ' + cd + ' (CON) · 2d8 fogo + desvantagem em ataques/testes.' });
-      if (nv >= 14) itensA.push({ titulo: 'Arranca Pedaço (nv. 14)', texto: 'No crítico ou golpe certeiro, retira carne fresca na hora para cozinhar (BP +' + prog.bp + ').' });
+      var itensA = [];
+      if (hab.tem('acougueiro', 3) || nv >= 3) {
+        itensA.push({ titulo: 'Afiado (nv. 3)', texto: 'Proficiência com armas marciais; crítico em 19–20 com qualquer arma proficiente e pode arremessar 1 Petisco Mágico como parte do crítico corpo a corpo (p. 35).' });
+      }
+      if (hab.tem('acougueiro', 6)) {
+        itensA.push({ titulo: 'Conhecimento da Carne (nv. 6)', texto: 'Ao acertar um crítico, o Mestre revela uma resistência, imunidade ou vulnerabilidade da criatura (p. 35).' });
+      }
+      if (hab.tem('acougueiro', 10)) {
+        itensA.push({ titulo: 'Chapa Quente (nv. 10)', texto: 'Crítico em 18–20; Esquentar Metal 3×/descanso longo sem espaço e Luvinhas (resistência a fogo e sem teste para segurar itens aquecidos · p. 35).' });
+      }
+      if (hab.tem('acougueiro', 14)) {
+        itensA.push({ titulo: 'Arranca Pedaço (nv. 14)', texto: 'Em crítico com arma: Pequena/Média/Grande inutiliza um membro até cura mágica equivalente ao dano (com Esquentar Metal gera 1 petisco); Enorme/Imensa com Esquentar Metal gera 1 Refeição Mágica (p. 35).' });
+      }
       return itensA;
     }
     if (arqId === 'hells_kitchen') {
-      var itensH = [
-        { titulo: 'Tempero Infernal (nv. 3)', texto: 'Resistência a dano de fogo e controle térmico na cozinha (p. 38).' }
-      ];
-      if (nv >= 6) itensH.push({ titulo: 'Demonologia (nv. 6)', texto: '1×/dia · CD ' + cd + ' · vantagem contra efeitos de Corruptores.' });
-      if (nv >= 10) itensH.push({ titulo: 'Defumador (nv. 10)', texto: '1×/descanso longo · área de fumaça de 6 m por 8h ao preparar refeição com Corruptor.' });
-      if (nv >= 14) itensH.push({ titulo: 'Cozinha de Mefistófeles (nv. 14)', texto: '1×/descanso curto · CD ' + cd + ' · explosão culinária em área.' });
+      var itensH = [];
+      if (hab.tem('hells_kitchen', 3) || nv >= 3) {
+        itensH.push({ titulo: 'Demonologia (nv. 3)', texto: 'Ritual de 1h trocando carne comum por carne de corruptor na mesma proporção (1×/7 dias; passa a 1×/dia no nv. 6 · p. 38).' });
+      }
+      if (hab.tem('hells_kitchen', 6)) {
+        itensH.push({ titulo: 'Churrasco (nv. 6)', texto: 'Resistência a fogo, +' + prog.bp + ' (BP) de dano de fogo em ataques com arma ou desarmados e Demonologia 1×/dia (p. 38).' });
+      }
+      if (hab.tem('hells_kitchen', 10)) {
+        itensH.push({ titulo: 'Defumador (nv. 10)', texto: '1×/descanso longo (1h) · fumaça de 6 m por 8h em refeição de corruptor (maléficos pedem TR vs CD ' + cd + ' · p. 38).' });
+      }
+      if (hab.tem('hells_kitchen', 14)) {
+        itensH.push({ titulo: 'Cozinha de Mefistófeles (nv. 14)', texto: '1×/descanso curto ao acertar um ataque em 1 criatura: envia ao inferno até o fim do próximo turno; não-corruptores sofrem 10d10 psíquico e, se morrerem, voltam como Refeição Mágica (p. 39).' });
+      }
       return itensH;
     }
     return [];

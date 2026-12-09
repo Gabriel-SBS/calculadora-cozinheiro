@@ -147,7 +147,9 @@
   function defumadorElegivel(s) {
     var hab = habilidadesArquetipoAtivas(s);
     if (!hab.tem('hells_kitchen', 10)) return false;
-    return (s.formato || 'refeicao') === 'refeicao';
+    if ((s.formato || 'refeicao') !== 'refeicao') return false;
+    var tipos = Array.isArray(s.criaturaTipos) ? s.criaturaTipos : [];
+    return tipos.some(function (t) { return normalizeSearch(t) === 'corruptor'; });
   }
 
   // Cozinha do Caos (Exótico nv. 10+, Refeição Mágica com 2+ criaturas, p. 36)
@@ -169,12 +171,13 @@
     return lista;
   }
 
-  // CD de Degustação = 8 + BP + mod. CON (+1 com Néctar do Desejo, p. 30 e 32)
+  // CD de Degustação = 8 + BP + mod. CON (+1 com Néctar do Desejo em Refeição/Petisco Mágico, p. 30 e 32)
   function cdDegustacao(s) {
     var prog = progressoNivel(s.nivel, s.iniciado);
     var con = Math.floor(num(s.modCon, 0));
     var temps = temperosEfetivos(s);
-    var bonusNectar = temps.indexOf('nectar_desejo') !== -1 ? 1 : 0;
+    var formato = s.formato || 'refeicao';
+    var bonusNectar = (formato !== 'comum' && temps.indexOf('nectar_desejo') !== -1) ? 1 : 0;
     return 8 + prog.bp + con + bonusNectar;
   }
 
@@ -315,7 +318,7 @@
         avisos.push(t.nome + ' exige Refeição ou Petisco Mágico; em alimento comum/poção valem apenas os 5 temperos gerais (p. 32–33).');
       } else if (t.escopo === 'petisco' && formato !== 'petisco') {
         avisos.push(t.nome + ' só funciona em Petiscos Mágicos (p. 33).');
-      } else if (t.escopo === 'refeicao' && formato !== 'refeicao') {
+      } else if (t.escopo === 'refeicao' && formato !== 'refeicao' && formato !== 'petisco') {
         avisos.push(t.nome + ' só ativa ao fracionar uma Refeição Mágica em petiscos (p. 33).');
       }
     });
