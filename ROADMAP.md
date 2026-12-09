@@ -47,7 +47,7 @@ Este documento organiza como a **Cozinha do Cozinheiro** evolui daqui para frent
 - [x] **v3.3 — Painéis vivos dos 4 Arquétipos**
   Sugestor de combinações do **Exótico** usando a Despensa + histórico do Menu do Caos, resumos táticos de **Açougueiro** e **Hell's Kitchen**, e alertas de compartimento prestes a encher (5 L) no **Barril Arcano**.
 
-- [ ] **v3.4 — Modo Combate (Turno do Cozinheiro)**
+- [x] **v3.4 — Modo Combate (Turno do Cozinheiro)**
   Painel enxuto para o turno em luta (`Alt+B`): PV atual/máximo do **Mini Chef**, petiscos e frascos com `−1` rápido, usos de arquétipo e buffs ativos do grupo com remoção rápida.
 
 ### Bloco 3: Campanha completa e Bancada Multiversal

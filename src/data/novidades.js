@@ -1,9 +1,17 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.3';
+  var NOVIDADES_VERSAO = 'v3.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.4',
+      titulo: 'Modo Combate — Turno do Cozinheiro (Alt+B)',
+      novo: [
+        'Janela Modo Combate no topo (atalho Alt+B e paleta Ctrl+K) reunindo o que muda rodada a rodada: PV atual/máximo do Mini Chef (com −1, −5, +5 e Curar total), Petiscos e Frascos Prontos com −1 rápido e Efeitos Ativos no Grupo com limpeza em 1 clique, tudo com Desfazer.'
+      ],
+      alterado: []
+    },
     {
       versao: 'v3.3',
       titulo: 'Painéis vivos dos 4 Arquétipos',

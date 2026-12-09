@@ -241,6 +241,14 @@ const path = require('path');
   await page.click('#prog-switch'); // religar Progressão
   await page.click('#tab-cozinha');
 
+  // 13) v3.4: Modo Combate (Alt+B): usar -1 frasco com Desfazer
+  await page.click('#combate-btn');
+  await page.waitForFunction(() => document.getElementById('combate-dialog').open);
+  await page.locator('#combate-body button', { hasText: '−1 usado' }).first().click();
+  await page.click('#toast-undo');
+  await page.click('#combate-close');
+  await page.waitForFunction(() => !document.getElementById('combate-dialog').open);
+
   // Testar + Cardápio direto no Livro de Receitas
   await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();
   const cardPlusCount = await page.locator('#lista-items li').count();
@@ -368,7 +376,7 @@ const path = require('path');
     console.error('Erros no console/página:', errors);
     process.exit(1);
   }
-  console.log('E2E Cozinheiro OK: 15 fluxos sem erros.');
+  console.log('E2E Cozinheiro OK: 16 fluxos sem erros.');
 })().catch((err) => {
   console.error(err);
   process.exit(1);

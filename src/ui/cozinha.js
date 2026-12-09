@@ -96,18 +96,24 @@
     toastTimer = setTimeout(function () {
       try { if (toastEl.hidePopover) toastEl.hidePopover(); } catch (e) {}
       toastEl.hidden = true;
+      if (toastEl.parentNode !== document.body) document.body.appendChild(toastEl);
     }, 220);
     toastFn = null;
   }
 
   function showToast(msg, actionLabel, actionFn, ms) {
     clearTimeout(toastTimer);
+    var host = document.querySelector('dialog[open]') || document.body;
+    if (toastEl.parentNode !== host) host.appendChild(toastEl);
     toastMsg.textContent = msg;
     toastFn = actionFn || null;
     toastAction.hidden = !actionFn;
     toastAction.textContent = actionLabel || '';
     toastEl.hidden = false;
-    try { if (toastEl.showPopover) toastEl.showPopover(); } catch (e) {}
+    try {
+      if (toastEl.hidePopover) toastEl.hidePopover();
+      if (toastEl.showPopover) toastEl.showPopover();
+    } catch (e) {}
     void toastEl.offsetWidth;
     toastEl.classList.add('show');
     toastTimer = setTimeout(hideToast, ms || (actionFn ? 7000 : 3000));
