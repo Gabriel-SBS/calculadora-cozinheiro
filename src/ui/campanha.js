@@ -720,12 +720,19 @@
     b.addEventListener('click', function () { setPersTab(b.dataset.persTab); });
   });
 
-  function abrirPersonagens(tab) {
+  function abrirPersonagens(tab, secaoId) {
     if (!persDlg) return;
     persistirCampanha();
     ultimoFocoPers = document.activeElement;
     setPersTab(tab || 'personagens');
-    persDlg.showModal();
+    if (!persDlg.open) persDlg.showModal();
+    if (secaoId) {
+      var det = document.getElementById(secaoId);
+      if (det) {
+        det.open = true;
+        det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
   }
   function fecharPersonagens() {
     if (persDlg && persDlg.open) persDlg.close();

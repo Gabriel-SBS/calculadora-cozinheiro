@@ -3492,52 +3492,6 @@
         </div>
         <div class="coz-tipos-chips" id="coz-criatura-sug-chips"></div>
       </div>
-
-      <details class="mods" id="coz-homebrew-details">
-        <summary class="mods-summary">Criaturas Homebrew <span class="mods-total" id="coz-hb-count">0 salvas</span></summary>
-        <div class="mods-body">
-          <p class="magicos-note">Cadastre monstros próprios da sua mesa para aparecerem na busca acima com mutações sugeridas, ou exporte/importe em JSON.</p>
-          <div class="coz-grid-2">
-            <div class="field-group">
-              <label for="coz-hb-nome">Nome da criatura</label>
-              <input id="coz-hb-nome" type="text" placeholder="Ex.: Salamandra Abissal" autocomplete="off" />
-            </div>
-            <div class="field-group">
-              <label for="coz-hb-tam">Tamanho</label>
-              <select id="coz-hb-tam">
-                <option value="miudo">Miúdo (1 porção)</option>
-                <option value="pequeno">Pequeno (3 porções)</option>
-                <option value="medio" selected>Médio (8 porções)</option>
-                <option value="grande">Grande (20 porções)</option>
-                <option value="enorme">Enorme (100 porções)</option>
-                <option value="imenso">Imenso (Incontável)</option>
-              </select>
-            </div>
-          </div>
-          <div class="coz-grid-2">
-            <div class="field-group">
-              <label for="coz-hb-tipo">Tipo</label>
-              <select id="coz-hb-tipo"></select>
-            </div>
-            <div class="field-group">
-              <label for="coz-hb-mut-sel">Adicionar mutação sugerida</label>
-              <select id="coz-hb-mut-sel"></select>
-            </div>
-          </div>
-          <div class="coz-inline-form">
-            <input id="coz-hb-mut-det" type="text" placeholder="Detalhe da mutação (ex.: Fogo, Voo 18 m)" autocomplete="off" />
-            <button type="button" class="btn-ghost" id="coz-hb-mut-add">+ Mutação</button>
-          </div>
-          <div class="coz-tipos-chips" id="coz-hb-mut-chips"></div>
-          <div class="coz-inline-actions">
-            <button type="button" class="btn-ghost" id="coz-hb-save-btn">Salvar criatura homebrew</button>
-            <button type="button" class="btn-reset" id="coz-hb-export-btn">exportar (.json)</button>
-            <button type="button" class="btn-reset" id="coz-hb-import-btn">importar (.json)</button>
-            <input type="file" id="coz-hb-file-input" accept=".json,application/json" hidden />
-          </div>
-          <div class="coz-sel-list" id="coz-hb-list"></div>
-        </div>
-      </details>
       </div>
 
       <div class="field-group" id="coz-tipos-wrap" hidden>
@@ -4324,48 +4278,6 @@
         <div class="mods-body" id="coz-economia-body"></div>
       </details>
 
-      <details class="mods" id="coz-regras-casa-details">
-        <summary class="mods-summary">Regras da Casa <span class="mods-total" id="coz-rc-status">Padrão do Guia</span></summary>
-        <div class="mods-body">
-          <p class="magicos-note">100% igual ao Guia por padrão. Altere só se a mesa combinar ajustes próprios (um selo discreto aparece no topo).</p>
-          <div class="coz-grid-2">
-            <div class="field-group">
-              <label for="coz-rc-artesao">Desconto Artesão (%)</label>
-              <input id="coz-rc-artesao" type="number" min="0" max="50" step="5" value="20" />
-            </div>
-            <div class="field-group">
-              <label for="coz-rc-economia">Economia da campanha (×)</label>
-              <input id="coz-rc-economia" type="number" min="0.5" max="2" step="0.1" value="1" />
-            </div>
-            <div class="field-group">
-              <label for="coz-rc-frasco">Volume padrão do frasco no Barril (L, 0 = manual)</label>
-              <input id="coz-rc-frasco" type="number" min="0" max="5" step="0.05" value="0" />
-            </div>
-            <div class="field-group">
-              <label for="coz-rc-barril-po">Limite do Barril (PO/dia)</label>
-              <input id="coz-rc-barril-po" type="number" min="5" max="500" step="5" value="50" />
-            </div>
-            <div class="field-group">
-              <label for="coz-rc-barril-lit">Limite líquido barato (L/dia)</label>
-              <input id="coz-rc-barril-lit" type="number" min="0.5" max="10" step="0.5" value="3" />
-            </div>
-            <div class="field-group">
-              <label for="coz-rc-ativas-modo">Limite de refeições ativas</label>
-              <div class="coz-inline-form">
-                <select id="coz-rc-ativas-modo">
-                  <option value="bp">Igual ao BP (padrão)</option>
-                  <option value="custom">Personalizado</option>
-                </select>
-                <input id="coz-rc-ativas-custom" type="number" min="1" max="20" step="1" value="2" style="max-width:72px" aria-label="Limite personalizado de refeições ativas" hidden />
-              </div>
-            </div>
-          </div>
-          <div class="coz-inline-actions">
-            <button type="button" class="btn-reset" id="coz-rc-reset-btn">restaurar padrão do Guia</button>
-          </div>
-        </div>
-      </details>
-
       <details class="mods" id="coz-ref-classe-details">
         <summary class="mods-summary">Referência Rápida da Classe (p. 29) <span class="mods-total">1d8 · CON / INT</span></summary>
         <div class="mods-body">
@@ -4592,6 +4504,95 @@
           <input type="file" id="mesa-import-file" accept=".json,application/json" hidden />
         </div>
         <div class="coz-sel-list" id="mesa-list"></div>
+
+        <p class="magicos-note" style="margin:14px 0 6px;font-weight:700">Regras e Homebrew da mesa em uso</p>
+        <details class="mods" id="coz-regras-casa-details">
+          <summary class="mods-summary">Regras da Casa <span class="mods-total" id="coz-rc-status">Padrão do Guia</span></summary>
+          <div class="mods-body">
+            <p class="magicos-note">100% igual ao Guia por padrão. Altere só se a mesa combinar ajustes próprios (um selo discreto aparece no topo).</p>
+            <div class="coz-grid-2">
+              <div class="field-group">
+                <label for="coz-rc-artesao">Desconto Artesão (%)</label>
+                <input id="coz-rc-artesao" type="number" min="0" max="50" step="5" value="20" />
+              </div>
+              <div class="field-group">
+                <label for="coz-rc-economia">Economia da campanha (×)</label>
+                <input id="coz-rc-economia" type="number" min="0.5" max="2" step="0.1" value="1" />
+              </div>
+              <div class="field-group">
+                <label for="coz-rc-frasco">Volume padrão do frasco no Barril (L, 0 = manual)</label>
+                <input id="coz-rc-frasco" type="number" min="0" max="5" step="0.05" value="0" />
+              </div>
+              <div class="field-group">
+                <label for="coz-rc-barril-po">Limite do Barril (PO/dia)</label>
+                <input id="coz-rc-barril-po" type="number" min="5" max="500" step="5" value="50" />
+              </div>
+              <div class="field-group">
+                <label for="coz-rc-barril-lit">Limite líquido barato (L/dia)</label>
+                <input id="coz-rc-barril-lit" type="number" min="0.5" max="10" step="0.5" value="3" />
+              </div>
+              <div class="field-group">
+                <label for="coz-rc-ativas-modo">Limite de refeições ativas</label>
+                <div class="coz-inline-form">
+                  <select id="coz-rc-ativas-modo">
+                    <option value="bp">Igual ao BP (padrão)</option>
+                    <option value="custom">Personalizado</option>
+                  </select>
+                  <input id="coz-rc-ativas-custom" type="number" min="1" max="20" step="1" value="2" style="max-width:72px" aria-label="Limite personalizado de refeições ativas" hidden />
+                </div>
+              </div>
+            </div>
+            <div class="coz-inline-actions">
+              <button type="button" class="btn-reset" id="coz-rc-reset-btn">restaurar padrão do Guia</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="mods" id="coz-homebrew-details">
+          <summary class="mods-summary">Criaturas Homebrew <span class="mods-total" id="coz-hb-count">0 salvas</span></summary>
+          <div class="mods-body">
+            <p class="magicos-note">Cadastre monstros próprios da sua mesa para aparecerem na busca de criaturas com mutações sugeridas, ou exporte/importe em JSON.</p>
+            <div class="coz-grid-2">
+              <div class="field-group">
+                <label for="coz-hb-nome">Nome da criatura</label>
+                <input id="coz-hb-nome" type="text" placeholder="Ex.: Salamandra Abissal" autocomplete="off" />
+              </div>
+              <div class="field-group">
+                <label for="coz-hb-tam">Tamanho</label>
+                <select id="coz-hb-tam">
+                  <option value="miudo">Miúdo (1 porção)</option>
+                  <option value="pequeno">Pequeno (3 porções)</option>
+                  <option value="medio" selected>Médio (8 porções)</option>
+                  <option value="grande">Grande (20 porções)</option>
+                  <option value="enorme">Enorme (100 porções)</option>
+                  <option value="imenso">Imenso (Incontável)</option>
+                </select>
+              </div>
+            </div>
+            <div class="coz-grid-2">
+              <div class="field-group">
+                <label for="coz-hb-tipo">Tipo</label>
+                <select id="coz-hb-tipo"></select>
+              </div>
+              <div class="field-group">
+                <label for="coz-hb-mut-sel">Adicionar mutação sugerida</label>
+                <select id="coz-hb-mut-sel"></select>
+              </div>
+            </div>
+            <div class="coz-inline-form">
+              <input id="coz-hb-mut-det" type="text" placeholder="Detalhe da mutação (ex.: Fogo, Voo 18 m)" autocomplete="off" />
+              <button type="button" class="btn-ghost" id="coz-hb-mut-add">+ Mutação</button>
+            </div>
+            <div class="coz-tipos-chips" id="coz-hb-mut-chips"></div>
+            <div class="coz-inline-actions">
+              <button type="button" class="btn-ghost" id="coz-hb-save-btn">Salvar criatura homebrew</button>
+              <button type="button" class="btn-reset" id="coz-hb-export-btn">exportar (.json)</button>
+              <button type="button" class="btn-reset" id="coz-hb-import-btn">importar (.json)</button>
+              <input type="file" id="coz-hb-file-input" accept=".json,application/json" hidden />
+            </div>
+            <div class="coz-sel-list" id="coz-hb-list"></div>
+          </div>
+        </details>
       </div>
       <div class="bkp-foot" style="margin-top:10px">
         <button type="button" class="btn-ghost" id="campanha-export-btn">Exportar Campanha completa (.json)</button>
@@ -14458,7 +14459,8 @@ function montarEventoBancada(tipo, dados) {
 
   if (rcBadgeTop) {
     rcBadgeTop.addEventListener('click', function () {
-      if (typeof abrirFicha === 'function') abrirFicha('coz-regras-casa-details');
+      if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas', 'coz-regras-casa-details');
+      else if (typeof abrirFicha === 'function') abrirFicha('coz-regras-casa-details');
     });
   }
   if (rcResetBtn) {
@@ -15983,12 +15985,19 @@ function montarEventoBancada(tipo, dados) {
     b.addEventListener('click', function () { setPersTab(b.dataset.persTab); });
   });
 
-  function abrirPersonagens(tab) {
+  function abrirPersonagens(tab, secaoId) {
     if (!persDlg) return;
     persistirCampanha();
     ultimoFocoPers = document.activeElement;
     setPersTab(tab || 'personagens');
-    persDlg.showModal();
+    if (!persDlg.open) persDlg.showModal();
+    if (secaoId) {
+      var det = document.getElementById(secaoId);
+      if (det) {
+        det.open = true;
+        det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
   }
   function fecharPersonagens() {
     if (persDlg && persDlg.open) persDlg.close();
@@ -16771,7 +16780,8 @@ function montarEventoBancada(tipo, dados) {
     { nome: 'Limpar prato atual', atalho: '', run: function () { var b = document.getElementById('coz-limpar-prato-btn'); if (b) b.click(); } },
     { nome: 'Gerar Cartão PNG do Personagem', atalho: '', run: function () { if (typeof abrirCartaoPersonagem === 'function') abrirCartaoPersonagem(); } },
     { nome: 'Abrir Carteira (PO, PP e PC)', atalho: 'Alt+C', run: function () { abrirFicha('coz-carteira-details'); } },
-    { nome: 'Abrir Regras da Casa', atalho: '', run: function () { abrirFicha('coz-regras-casa-details'); } },
+    { nome: 'Abrir Regras da Casa da mesa', atalho: '', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas', 'coz-regras-casa-details'); } },
+    { nome: 'Abrir Criaturas Homebrew da mesa', atalho: '', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas', 'coz-homebrew-details'); } },
     { nome: 'Abrir Enciclopédia de Criaturas e Mutações', atalho: '', run: function () { if (typeof abrirEnciclopedia === 'function') abrirEnciclopedia('criaturas'); } },
     { nome: 'Gerar Cartão PNG 2× HD do Prato', atalho: '', run: function () { if (typeof abrirCartaoPrato === 'function') abrirCartaoPrato(); } },
     { nome: 'Abrir Planejador de Banquete', atalho: '', run: function () { if (typeof abrirBanquete === 'function') abrirBanquete(); } },

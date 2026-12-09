@@ -154,9 +154,10 @@ async function runStage(nome, fn) {
   await page.click('#enciclopedia-close');
   await page.waitForFunction(() => !document.getElementById('enciclopedia-dialog').open);
 
-  // Regras da Casa ativa selo discreto no topo e restaura ao padrão
-  await page.click('#ficha-btn');
-  await page.waitForFunction(() => document.getElementById('ficha-dialog').open);
+  // Regras da Casa (na aba Mesas) ativa selo discreto no topo e restaura ao padrão
+  await page.click('#pers-btn');
+  await page.waitForFunction(() => document.getElementById('personagens-dialog').open);
+  await page.locator('#pers-tabs [data-pers-tab="mesas"]').click();
   await page.locator('#coz-regras-casa-details > summary').click();
   await page.fill('#coz-rc-artesao', '30');
   await page.dispatchEvent('#coz-rc-artesao', 'input');
@@ -165,8 +166,8 @@ async function runStage(nome, fn) {
   await page.click('#coz-rc-reset-btn');
   const badgeRestored = await page.evaluate(() => document.getElementById('regras-casa-badge').hidden);
   if (!badgeRestored) throw new Error('Selo Regras da Casa não sumiu após restaurar padrão');
-  await page.click('#ficha-close');
-  await page.waitForFunction(() => !document.getElementById('ficha-dialog').open);
+  await page.click('#personagens-close');
+  await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
 
   // 9) Personagens & Mesas (Alt+P), Modo Sessão + Diário, Cartão PNG do Personagem e link ?p= (v3.0)
   await page.click('#sessao-btn');
