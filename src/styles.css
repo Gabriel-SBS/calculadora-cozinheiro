@@ -3122,6 +3122,31 @@
     color: #975a16;
     border-color: rgba(151, 90, 22, 0.45);
   }
+
+  /* Selo Segredos do Multiverso e crédito no rodapé */
+  .hero-kicker {
+    margin: 0 0 -2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  [data-embed="1"] .hero-kicker { display: none !important; }
+  .foot-credit {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--text-dim);
+    opacity: .85;
+  }
+  .foot-credit a {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px dotted var(--border-strong);
+  }
+  .foot-credit a:hover { color: var(--accent); border-bottom-color: var(--accent); }
   [data-theme="light"] #sessao-btn.is-active {
     color: #22543d;
     border-color: rgba(34, 84, 61, 0.5);
