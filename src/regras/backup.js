@@ -1,5 +1,6 @@
-// Regras puras do Backup v2: checksum, validação/sanitização e mesclagem por bloco.
+// Regras puras do Backup v2 + contrato cozinheiro-schema-v4: checksum, validação/sanitização, mesclagem e cota.
 var BACKUP_V = 2;
+var COZINHEIRO_SCHEMA_V = 4;
 
 var BACKUP_BLOCOS = [
   { key: 'state', label: 'Perfil e prato atual', colecao: false },
@@ -39,6 +40,7 @@ function montarPayloadBackup(dados, versaoApp) {
     app: APP_ID,
     v: APP_LINK_V,
     backupV: BACKUP_V,
+    schemaV: COZINHEIRO_SCHEMA_V,
     versaoApp: versaoApp || '',
     exportadoEm: new Date().toISOString(),
     checksum: calcBackupChecksum(corpo)
@@ -285,4 +287,27 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
   });
 
   return out;
+}
+
+function avaliarUsoStorage(mapaBytes, limiteBytes) {
+  var lim = Math.max(1024, num(limiteBytes, 5 * 1024 * 1024));
+  var total = 0;
+  var maiorKey = '';
+  var maiorBytes = 0;
+  Object.keys(mapaBytes || {}).forEach(function (k) {
+    var b = Math.max(0, num(mapaBytes[k], 0));
+    total += b;
+    if (b > maiorBytes) { maiorBytes = b; maiorKey = k; }
+  });
+  var pct = Math.round((total / lim) * 1000) / 10;
+  var nivel = pct >= 85 ? 'critico' : (pct >= 60 ? 'atencao' : 'ok');
+  return {
+    totalBytes: total,
+    totalKb: Math.round((total / 1024) * 10) / 10,
+    limiteMb: Math.round((lim / (1024 * 1024)) * 10) / 10,
+    pct: pct,
+    nivel: nivel,
+    maiorKey: maiorKey,
+    maiorKb: Math.round((maiorBytes / 1024) * 10) / 10
+  };
 }

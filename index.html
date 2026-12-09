@@ -3087,7 +3087,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.8</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.9</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -5026,9 +5026,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.8';
+  var NOVIDADES_VERSAO = 'v3.9';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.9',
+      titulo: 'Estabilização geral, auditoria de armazenamento e ponte para a v4.0',
+      novo: [
+        'Contrato de dados cozinheiro-schema-v4 carimbado no Backup v2 (mantendo 100% de compatibilidade com backups antigos v1/v2/v3).',
+        'Medidor de cota do localStorage no Diagnóstico mostrando percentual usado sobre 5 MB e versão do schema ativo.'
+      ],
+      alterado: [
+        'Teste de carga com 12 personagens completos e 3 mesas garantindo integridade de checksum, tamanho enxuto e round-trip de links ?p=.'
+      ]
+    },
     {
       versao: 'v3.8',
       titulo: 'Ícones culinários no Cartão PNG, barra compacta no celular e contraste',
@@ -6013,8 +6024,9 @@ function gerarCsvDespensa(lista) {
   });
   return '\uFEFF' + rows.join('\r\n') + '\r\n';
 }
-// Regras puras do Backup v2: checksum, validação/sanitização e mesclagem por bloco.
+// Regras puras do Backup v2 + contrato cozinheiro-schema-v4: checksum, validação/sanitização, mesclagem e cota.
 var BACKUP_V = 2;
+var COZINHEIRO_SCHEMA_V = 4;
 
 var BACKUP_BLOCOS = [
   { key: 'state', label: 'Perfil e prato atual', colecao: false },
@@ -6054,6 +6066,7 @@ function montarPayloadBackup(dados, versaoApp) {
     app: APP_ID,
     v: APP_LINK_V,
     backupV: BACKUP_V,
+    schemaV: COZINHEIRO_SCHEMA_V,
     versaoApp: versaoApp || '',
     exportadoEm: new Date().toISOString(),
     checksum: calcBackupChecksum(corpo)
@@ -6300,6 +6313,29 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
   });
 
   return out;
+}
+
+function avaliarUsoStorage(mapaBytes, limiteBytes) {
+  var lim = Math.max(1024, num(limiteBytes, 5 * 1024 * 1024));
+  var total = 0;
+  var maiorKey = '';
+  var maiorBytes = 0;
+  Object.keys(mapaBytes || {}).forEach(function (k) {
+    var b = Math.max(0, num(mapaBytes[k], 0));
+    total += b;
+    if (b > maiorBytes) { maiorBytes = b; maiorKey = k; }
+  });
+  var pct = Math.round((total / lim) * 1000) / 10;
+  var nivel = pct >= 85 ? 'critico' : (pct >= 60 ? 'atencao' : 'ok');
+  return {
+    totalBytes: total,
+    totalKb: Math.round((total / 1024) * 10) / 10,
+    limiteMb: Math.round((lim / (1024 * 1024)) * 10) / 10,
+    pct: pct,
+    nivel: nivel,
+    maiorKey: maiorKey,
+    maiorKb: Math.round((maiorBytes / 1024) * 10) / 10
+  };
 }
 // Regras puras da v3.0: Múltiplos Personagens, Mesas locais, Pacote da Mesa, link ?p=, Modo Sessão e Diário.
 
@@ -13900,22 +13936,23 @@ function aplicarPacoteBancada(atual, pacote, modo) {
   function renderDiagnostico() {
     if (!diagStorageEl || !diagSnapEl || !diagErrorsEl) return;
     diagStorageEl.innerHTML = '<h3>Uso do armazenamento local</h3>';
-    var totalBytes = 0;
+    var mapaB = {};
     DIAG_KEYS.forEach(function (item) {
       var val = '';
       try { val = localStorage.getItem(item.key) || ''; } catch (e) {}
       var bytes = val.length * 2;
-      totalBytes += bytes;
+      mapaB[item.label] = bytes;
       var row = document.createElement('div');
       row.className = 'diag-row';
       row.innerHTML = '<span>' + item.label + '</span><strong>' + (bytes / 1024).toFixed(1) + ' KB</strong>';
       diagStorageEl.appendChild(row);
     });
+    var usoSt = avaliarUsoStorage(mapaB);
     var totRow = document.createElement('div');
     totRow.className = 'diag-row';
     totRow.style.borderTop = '1px solid var(--border)';
     totRow.style.paddingTop = '6px';
-    totRow.innerHTML = '<span>Total usado</span><strong>' + (totalBytes / 1024).toFixed(1) + ' KB</strong>';
+    totRow.innerHTML = '<span>Total usado (schema v' + COZINHEIRO_SCHEMA_V + ')</span><strong>' + usoSt.totalKb.toFixed(1) + ' KB (' + usoSt.pct + '% de ' + usoSt.limiteMb + ' MB)</strong>';
     diagStorageEl.appendChild(totRow);
 
     var snap = lerPontoRecuperacao();

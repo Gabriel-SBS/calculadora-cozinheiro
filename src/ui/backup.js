@@ -306,22 +306,23 @@
   function renderDiagnostico() {
     if (!diagStorageEl || !diagSnapEl || !diagErrorsEl) return;
     diagStorageEl.innerHTML = '<h3>Uso do armazenamento local</h3>';
-    var totalBytes = 0;
+    var mapaB = {};
     DIAG_KEYS.forEach(function (item) {
       var val = '';
       try { val = localStorage.getItem(item.key) || ''; } catch (e) {}
       var bytes = val.length * 2;
-      totalBytes += bytes;
+      mapaB[item.label] = bytes;
       var row = document.createElement('div');
       row.className = 'diag-row';
       row.innerHTML = '<span>' + item.label + '</span><strong>' + (bytes / 1024).toFixed(1) + ' KB</strong>';
       diagStorageEl.appendChild(row);
     });
+    var usoSt = avaliarUsoStorage(mapaB);
     var totRow = document.createElement('div');
     totRow.className = 'diag-row';
     totRow.style.borderTop = '1px solid var(--border)';
     totRow.style.paddingTop = '6px';
-    totRow.innerHTML = '<span>Total usado</span><strong>' + (totalBytes / 1024).toFixed(1) + ' KB</strong>';
+    totRow.innerHTML = '<span>Total usado (schema v' + COZINHEIRO_SCHEMA_V + ')</span><strong>' + usoSt.totalKb.toFixed(1) + ' KB (' + usoSt.pct + '% de ' + usoSt.limiteMb + ' MB)</strong>';
     diagStorageEl.appendChild(totRow);
 
     var snap = lerPontoRecuperacao();
