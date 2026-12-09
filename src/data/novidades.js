@@ -9,7 +9,8 @@
       titulo: 'Modo Editor do Catálogo por mesa',
       novo: [
         'Modo Editor dentro de Personagens & Mesas (aba Mesas) e na paleta Ctrl+K: ajuste grau, duração, tamanho, tipo, preço de tempero ou acrescente vantagens, desvantagens e efeitos extras em qualquer criatura, mutação ou tempero do livro, sem mudar o nome.',
-        'Restaurar padrão do livro em um clique (por item ou tudo da mesa), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.'
+        'Restaurar padrão do livro em um clique (por item ou tudo da mesa), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.',
+        'Caderno da Cozinha com barra de formatação (negrito, itálico, tachado, código, títulos, listas com tópicos/numeradas, citações, divisor e quebra de linha), Enter inteligente em listas, atalhos Ctrl+B/Ctrl+I, botão Visualizar e Copiar notas.'
       ],
       alterado: [
         'Cache offline atualizado para cozinheiro-v4-2.'

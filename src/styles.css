@@ -2691,6 +2691,88 @@
     font-size: 13.5px;
     resize: vertical;
   }
+  .notas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .notas-fmt-btn {
+    padding: 4px 8px;
+    min-height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .notas-fmt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .notas-fmt-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .notas-toolbar-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+    margin: 0 2px;
+  }
+  .notas-preview-toggle {
+    margin-left: auto;
+  }
+  .notas-preview {
+    min-height: 120px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+  .notas-preview h3, .notas-preview h4, .notas-preview h5 {
+    margin: 8px 0 4px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .notas-preview h3 { font-size: 15px; }
+  .notas-preview h4 { font-size: 14px; }
+  .notas-preview h5 { font-size: 13px; }
+  .notas-preview p { margin: 0 0 8px; }
+  .notas-preview p:last-child { margin-bottom: 0; }
+  .notas-preview ul, .notas-preview ol { margin: 4px 0 8px 18px; padding: 0; }
+  .notas-preview li { margin-bottom: 3px; }
+  .notas-preview blockquote {
+    margin: 6px 0;
+    padding: 4px 10px;
+    border-left: 3px solid var(--accent);
+    color: var(--ink-muted, var(--ink));
+    opacity: 0.9;
+  }
+  .notas-preview hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 8px 0;
+  }
+  .notas-preview code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface, rgba(127, 127, 127, 0.14));
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .notas-preview-empty {
+    opacity: 0.7;
+    font-style: italic;
+  }
   .cad-ck-list {
     list-style: none;
     margin: 0;

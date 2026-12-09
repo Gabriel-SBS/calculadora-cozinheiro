@@ -23,7 +23,18 @@
   var cartHistList = document.getElementById('coz-cart-hist-list');
 
   var cadernoCountEl = document.getElementById('coz-caderno-count');
+  var cadernoCharsEl = document.getElementById('coz-caderno-chars');
+  var cadernoCopyBtn = document.getElementById('coz-caderno-copy-btn');
+  var cadernoToolbarEl = document.getElementById('coz-caderno-toolbar');
+  var cadernoPreviewEl = document.getElementById('coz-caderno-preview');
+  var cadernoPreviewBtn = document.getElementById('coz-caderno-preview-btn');
   var cadernoNotasEl = document.getElementById('coz-caderno-notas');
+  var cadernoEditorCtrl = typeof ligarEditorNotas === 'function' ? ligarEditorNotas({
+    textarea: cadernoNotasEl,
+    toolbar: cadernoToolbarEl,
+    preview: cadernoPreviewEl,
+    toggleBtn: cadernoPreviewBtn
+  }) : null;
   var cadernoCkIn = document.getElementById('coz-caderno-ck-input');
   var cadernoCkAdd = document.getElementById('coz-caderno-ck-add');
   var cadernoCkList = document.getElementById('coz-caderno-ck-list');
@@ -188,6 +199,8 @@
   function renderCaderno() {
     caderno = sanitizarCaderno(caderno);
     if (cadernoNotasEl && document.activeElement !== cadernoNotasEl) cadernoNotasEl.value = caderno.notas;
+    if (cadernoCharsEl) cadernoCharsEl.textContent = caderno.notas.length + (caderno.notas.length === 1 ? ' caractere' : ' caracteres');
+    if (cadernoEditorCtrl) cadernoEditorCtrl.syncPreview();
     var pend = caderno.checklist.filter(function (it) { return !it.feito; }).length;
     if (cadernoCountEl) cadernoCountEl.textContent = caderno.checklist.length + (caderno.checklist.length === 1 ? ' item' : ' itens') + (pend ? ' (' + pend + ' pendentes)' : '');
     if (!cadernoCkList) return;
@@ -244,7 +257,19 @@
   if (cadernoNotasEl) {
     cadernoNotasEl.addEventListener('input', function () {
       caderno.notas = cadernoNotasEl.value;
+      if (cadernoCharsEl) cadernoCharsEl.textContent = caderno.notas.length + (caderno.notas.length === 1 ? ' caractere' : ' caracteres');
       saveCaderno();
+    });
+  }
+  if (cadernoCopyBtn) {
+    cadernoCopyBtn.addEventListener('click', function () {
+      var partes = [];
+      if (caderno.notas && caderno.notas.trim()) partes.push(caderno.notas.trim());
+      if (caderno.checklist && caderno.checklist.length) {
+        partes.push('Checklist:\n' + caderno.checklist.map(function (it) { return (it.feito ? '[✓] ' : '[ ] ') + it.texto; }).join('\n'));
+      }
+      if (!partes.length) { showToast('O caderno está vazio.'); return; }
+      copyText(partes.join('\n\n'), cadernoCopyBtn, 'Anotações copiadas.');
     });
   }
   function addChecklistItem() {

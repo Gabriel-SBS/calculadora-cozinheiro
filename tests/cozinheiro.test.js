@@ -14,6 +14,7 @@ const ARQUIVOS = [
   'data/temperos.js',
   'data/mutacoes.js',
   'core/util.js',
+  'core/notas-md.js',
   'regras/estado.js',
   'regras/regras-casa.js',
   'regras/editor.js',
@@ -1114,6 +1115,33 @@ test('Modo Editor v4.2: edita mutação, tempero e criatura sem mudar nome e res
   assert.equal(mutRest.grau, 'fraco');
   assert.equal(mutRest.editado, undefined);
   assert.equal(app.calcTempero('essencia_mutagenica', { artesao: false }).final, custoOrig);
+});
+
+test('Anotações formatadas (renderMarkdownNotas): títulos, listas, estilos, quebras e escape XSS', () => {
+  const md = [
+    '## Caçadas da Mesa',
+    'Linha 1',
+    'Linha 2 com **negrito**, *itálico*, ~~tachado~~ e `código`',
+    '',
+    '- Dragão **Vermelho**',
+    '- Coletar *Ramos Roxos*',
+    '',
+    '1. Preparar banquete',
+    '2. Servir antes do chefe',
+    '',
+    '> Lembrar do Defumador',
+    '---',
+    '<img src=x onerror=alert(1)>'
+  ].join('\n');
+  const html = app.renderMarkdownNotas(md);
+  assert.match(html, /<h4>Caçadas da Mesa<\/h4>/);
+  assert.match(html, /Linha 1<br>Linha 2 com <strong>negrito<\/strong>, <em>itálico<\/em>, <del>tachado<\/del> e <code>código<\/code>/);
+  assert.match(html, /<ul><li>Dragão <strong>Vermelho<\/strong><\/li><li>Coletar <em>Ramos Roxos<\/em><\/li><\/ul>/);
+  assert.match(html, /<ol><li>Preparar banquete<\/li><li>Servir antes do chefe<\/li><\/ol>/);
+  assert.match(html, /<blockquote>Lembrar do Defumador<\/blockquote>/);
+  assert.match(html, /<hr>/);
+  assert.doesNotMatch(html, /<img/);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
 });
 
 test('index.html compilado não contém placeholders pendentes', () => {

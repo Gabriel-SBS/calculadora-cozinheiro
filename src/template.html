@@ -1045,8 +1045,29 @@
         <summary class="mods-summary">Caderno da Cozinha e Campanha <span class="mods-total" id="coz-caderno-count">0 itens</span></summary>
         <div class="mods-body">
           <div class="field-group">
-            <label for="coz-caderno-notas">Anotações livres</label>
-            <textarea id="coz-caderno-notas" rows="3" placeholder="Monstros que quer caçar, encomendas do grupo, ingredientes raros..."></textarea>
+            <div class="coz-sel-head" style="margin-bottom:4px">
+              <label for="coz-caderno-notas" style="margin:0">Anotações livres</label>
+              <div class="coz-inline-actions" style="margin:0">
+                <span class="mao-obra-note" id="coz-caderno-chars" style="margin:0">0 caracteres</span>
+                <button type="button" class="btn-ghost li-open-btn" id="coz-caderno-copy-btn">Copiar notas</button>
+              </div>
+            </div>
+            <div class="notas-toolbar" id="coz-caderno-toolbar" role="toolbar" aria-label="Formatação das anotações">
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="bold" title="Negrito (Ctrl+B)"><strong>B</strong></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="italic" title="Itálico (Ctrl+I)"><em>I</em></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="strike" title="Tachado"><s>S</s></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="code" title="Código / destaque">&lt;/&gt;</button>
+              <span class="notas-toolbar-sep" aria-hidden="true"></span>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="heading" title="Subtítulo (##)">H</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="ul" title="Lista com tópicos (-)">• Lista</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="ol" title="Lista numerada (1.)">1. Lista</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="quote" title="Citação (&gt;)">❝</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="hr" title="Linha divisória (---)">—</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="br" title="Quebra de linha">↵</button>
+              <button type="button" class="btn-ghost li-open-btn notas-preview-toggle" id="coz-caderno-preview-btn" aria-pressed="false" title="Alternar entre edição e visualização formatada">Visualizar</button>
+            </div>
+            <textarea id="coz-caderno-notas" rows="6" placeholder="Monstros que quer caçar, encomendas do grupo, ingredientes raros...&#10;Dica: use **negrito**, *itálico*, - tópicos e Enter para quebrar linha."></textarea>
+            <div id="coz-caderno-preview" class="notas-preview" hidden></div>
           </div>
           <div class="coz-inline-form">
             <input id="coz-caderno-ck-input" type="text" placeholder="Novo item no checklist..." autocomplete="off" />
