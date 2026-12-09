@@ -299,6 +299,47 @@
 
       var acts = document.createElement('div');
       acts.className = 'coz-inline-actions';
+      var edBtn = document.createElement('button');
+      edBtn.type = 'button';
+      edBtn.className = 'btn-ghost li-open-btn';
+      edBtn.textContent = 'Editar';
+      edBtn.addEventListener('click', function () {
+        var existing = card.querySelector('.diario-edit-form');
+        if (existing) { existing.remove(); return; }
+        var form = document.createElement('div');
+        form.className = 'coz-inline-form diario-edit-form';
+        form.style.marginTop = '6px';
+        var inTit = document.createElement('input');
+        inTit.type = 'text';
+        inTit.value = entry.titulo || '';
+        inTit.setAttribute('aria-label', 'Editar título da sessão');
+        var inNot = document.createElement('input');
+        inNot.type = 'text';
+        inNot.value = entry.notas || '';
+        inNot.placeholder = 'Notas da sessão...';
+        inNot.setAttribute('aria-label', 'Editar notas da sessão');
+        var svBtn = document.createElement('button');
+        svBtn.type = 'button';
+        svBtn.className = 'btn-ghost btn-strong li-open-btn';
+        svBtn.textContent = 'Salvar';
+        svBtn.addEventListener('click', function () {
+          var prev = JSON.parse(JSON.stringify(diario[idx]));
+          diario[idx].titulo = inTit.value.trim() || prev.titulo;
+          diario[idx].notas = inNot.value.trim();
+          persistirCampanha();
+          renderDiario();
+          showToast('Sessão atualizada no Diário.', 'Desfazer', function () {
+            diario[idx] = prev;
+            persistirCampanha();
+            renderDiario();
+          });
+        });
+        form.appendChild(inTit);
+        form.appendChild(inNot);
+        form.appendChild(svBtn);
+        card.appendChild(form);
+        inTit.focus();
+      });
       var cpBtn = document.createElement('button');
       cpBtn.type = 'button';
       cpBtn.className = 'btn-ghost li-open-btn';
@@ -325,6 +366,7 @@
           renderDiario();
         });
       });
+      acts.appendChild(edBtn);
       acts.appendChild(cpBtn);
       acts.appendChild(rmBtn);
       head.appendChild(title);
@@ -446,6 +488,68 @@
         });
         acts.appendChild(useBtn);
       }
+      var renBtn = document.createElement('button');
+      renBtn.type = 'button';
+      renBtn.className = 'btn-ghost li-open-btn';
+      renBtn.textContent = 'Editar';
+      renBtn.addEventListener('click', function () {
+        var existing = card.querySelector('.pers-edit-form');
+        if (existing) { existing.remove(); return; }
+        var form = document.createElement('div');
+        form.className = 'coz-inline-form pers-edit-form';
+        form.style.marginTop = '6px';
+        var inNm = document.createElement('input');
+        inNm.type = 'text';
+        inNm.value = p.nome;
+        inNm.setAttribute('aria-label', 'Renomear personagem');
+        var corBtn = document.createElement('button');
+        corBtn.type = 'button';
+        corBtn.className = 'btn-ghost li-open-btn';
+        var corIdx = Math.max(0, PERSONAGEM_CORES.indexOf(p.cor));
+        corBtn.textContent = 'Trocar cor';
+        corBtn.addEventListener('click', function () {
+          corIdx = (corIdx + 1) % PERSONAGEM_CORES.length;
+          dot.style.setProperty('--pers-cor', PERSONAGEM_CORES[corIdx]);
+        });
+        var svB = document.createElement('button');
+        svB.type = 'button';
+        svB.className = 'btn-ghost btn-strong li-open-btn';
+        svB.textContent = 'Salvar';
+        svB.addEventListener('click', function () {
+          var prevNm = p.nome;
+          var prevCor = p.cor;
+          p.nome = inNm.value.trim() || prevNm;
+          p.cor = PERSONAGEM_CORES[corIdx];
+          persistirCampanha();
+          renderCampanhaUI();
+          showToast('Personagem atualizado: ' + p.nome, 'Desfazer', function () {
+            p.nome = prevNm;
+            p.cor = prevCor;
+            persistirCampanha();
+            renderCampanhaUI();
+          });
+        });
+        form.appendChild(inNm);
+        form.appendChild(corBtn);
+        form.appendChild(svB);
+        card.appendChild(form);
+        inNm.focus();
+      });
+      acts.appendChild(renBtn);
+      var dupBtn = document.createElement('button');
+      dupBtn.type = 'button';
+      dupBtn.className = 'btn-ghost li-open-btn';
+      dupBtn.textContent = 'Duplicar';
+      dupBtn.addEventListener('click', function () {
+        persistirCampanha();
+        var copiaDados = JSON.parse(JSON.stringify(isAtivo ? coletarDadosPersonagemAtual() : (p.dados || {})));
+        var copia = criarPersonagemObj(p.nome + ' (Cópia)', p.cor, p.mesaId, copiaDados);
+        personagens.push(copia);
+        persistirCampanha();
+        renderPersonagensLista();
+        showToast('Personagem duplicado: ' + copia.nome);
+      });
+      acts.appendChild(dupBtn);
       if (personagens.length > 1) {
         var rmBtn = document.createElement('button');
         rmBtn.type = 'button';
@@ -515,6 +619,41 @@
         });
         acts.appendChild(linkBtn);
       }
+      var renMesaBtn = document.createElement('button');
+      renMesaBtn.type = 'button';
+      renMesaBtn.className = 'btn-ghost li-open-btn';
+      renMesaBtn.textContent = 'Renomear';
+      renMesaBtn.addEventListener('click', function () {
+        var existing = card.querySelector('.mesa-edit-form');
+        if (existing) { existing.remove(); return; }
+        var form = document.createElement('div');
+        form.className = 'coz-inline-form mesa-edit-form';
+        form.style.marginTop = '6px';
+        var inNm = document.createElement('input');
+        inNm.type = 'text';
+        inNm.value = m.nome;
+        inNm.setAttribute('aria-label', 'Renomear mesa');
+        var svB = document.createElement('button');
+        svB.type = 'button';
+        svB.className = 'btn-ghost btn-strong li-open-btn';
+        svB.textContent = 'Salvar';
+        svB.addEventListener('click', function () {
+          var prevNm = m.nome;
+          m.nome = inNm.value.trim() || prevNm;
+          persistirCampanha();
+          renderCampanhaUI();
+          showToast('Mesa renomeada: ' + m.nome, 'Desfazer', function () {
+            m.nome = prevNm;
+            persistirCampanha();
+            renderCampanhaUI();
+          });
+        });
+        form.appendChild(inNm);
+        form.appendChild(svB);
+        card.appendChild(form);
+        inNm.focus();
+      });
+      acts.appendChild(renMesaBtn);
       head.appendChild(title);
       head.appendChild(acts);
       card.appendChild(head);

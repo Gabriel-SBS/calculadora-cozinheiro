@@ -265,6 +265,27 @@ const path = require('path');
   await page.click('#cartao-close');
   await page.waitForFunction(() => !document.getElementById('cartao-dialog').open);
 
+  // 15) v3.6: Editar sessão no Diário + Duplicar personagem
+  await page.click('#ficha-btn');
+  await page.waitForFunction(() => document.getElementById('ficha-dialog').open);
+  await page.locator('#coz-diario-details > summary').click();
+  await page.locator('#coz-diario-list button', { hasText: 'Editar' }).first().click();
+  await page.locator('#coz-diario-list .diario-edit-form input').first().fill('Sessão 1 — Revisada');
+  await page.locator('#coz-diario-list .diario-edit-form button', { hasText: 'Salvar' }).click();
+  const diarioEditTxt = await page.locator('#coz-diario-list').textContent();
+  if (!/Sessão 1 — Revisada/.test(diarioEditTxt)) throw new Error('Edição inline do Diário não salvou: ' + diarioEditTxt);
+  await page.click('#ficha-close');
+  await page.waitForFunction(() => !document.getElementById('ficha-dialog').open);
+
+  await page.click('#pers-btn');
+  await page.waitForFunction(() => document.getElementById('personagens-dialog').open);
+  const persAntes = await page.locator('#pers-list .coz-sel-card').count();
+  await page.locator('#pers-list button', { hasText: 'Duplicar' }).first().click();
+  const persDepois = await page.locator('#pers-list .coz-sel-card').count();
+  if (persDepois !== persAntes + 1) throw new Error('Duplicar personagem não criou cópia');
+  await page.click('#personagens-close');
+  await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
+
   // Testar + Cardápio direto no Livro de Receitas
   await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();
   const cardPlusCount = await page.locator('#lista-items li').count();
@@ -392,7 +413,7 @@ const path = require('path');
     console.error('Erros no console/página:', errors);
     process.exit(1);
   }
-  console.log('E2E Cozinheiro OK: 17 fluxos sem erros.');
+  console.log('E2E Cozinheiro OK: 18 fluxos sem erros.');
 })().catch((err) => {
   console.error(err);
   process.exit(1);
