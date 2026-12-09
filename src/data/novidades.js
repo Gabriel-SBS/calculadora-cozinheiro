@@ -1,9 +1,18 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.6';
+  var NOVIDADES_VERSAO = 'v3.7';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.7',
+      titulo: 'Ponte Cozinheiro ↔ Forjador (bancada-pacote-v1)',
+      novo: [
+        'Bloco Ponte Bancada Multiversal dentro do Diagnóstico (e na paleta Ctrl+K) para exportar e importar Carteira (PO, PP e PC), Estoque dos 8 Ramos e Regras de Economia/Artesão entre a Cozinha do Cozinheiro e a Calculadora do Forjador.',
+        'Suporte a Mesclar (somando moedas e ramos sem apagar o que já está salvo) ou Substituir, com Ponto de Recuperação automático e Desfazer.'
+      ],
+      alterado: []
+    },
     {
       versao: 'v3.6',
       titulo: 'Qualidade de vida e atalhos na mesa',

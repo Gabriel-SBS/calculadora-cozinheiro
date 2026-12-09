@@ -54,7 +54,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.6</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.7</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -988,6 +988,16 @@
     <div class="nov-body">
       <div class="diag-box" id="diag-storage"></div>
       <div class="diag-box" id="diag-snap"></div>
+      <div class="diag-box" id="diag-ponte">
+        <h3>Ponte Bancada Multiversal (Cozinheiro ↔ Forjador)</h3>
+        <p class="mao-obra-note" style="margin:0">Compartilhe Carteira (PO/PP/PC), Estoque dos 8 Ramos e Regras de Economia/Artesão entre calculadoras.</p>
+        <div class="coz-inline-actions">
+          <button type="button" class="btn-ghost" id="ponte-export-btn">Exportar pacote (.json)</button>
+          <button type="button" class="btn-ghost" id="ponte-import-merge-btn">Importar e Mesclar</button>
+          <button type="button" class="btn-ghost" id="ponte-import-replace-btn">Importar e Substituir</button>
+          <input type="file" id="ponte-import-file" accept=".json,application/json" hidden />
+        </div>
+      </div>
       <div class="diag-box" id="diag-errors"></div>
       <div class="bkp-foot">
         <button type="button" class="btn-ghost" id="diag-repair-btn">Verificar e reparar</button>

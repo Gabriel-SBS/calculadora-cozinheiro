@@ -107,6 +107,7 @@
     { nome: 'Exportar Backup (.json)', atalho: '', run: function () { var b = document.getElementById('backup-export-btn'); if (b) b.click(); } },
     { nome: 'Exportar Ficha em Markdown (.md)', atalho: '', run: function () { var b = document.getElementById('export-md-btn'); if (b) b.click(); } },
     { nome: 'Abrir Diagnóstico e Ponto de Recuperação', atalho: '', run: function () { var b = document.getElementById('diag-btn'); if (b) b.click(); } },
+    { nome: 'Ponte Cozinheiro ↔ Forjador (Bancada)', atalho: '', run: function () { var b = document.getElementById('diag-btn'); if (b) b.click(); } },
     { nome: 'Ver Novidades da versão', atalho: '', run: function () { var b = document.getElementById('novidades-btn'); if (b) b.click(); } },
     { nome: 'Ver Atalhos de teclado', atalho: '?', run: function () { abrirAtalhos(); } }
   ];

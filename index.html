@@ -3057,7 +3057,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.6</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.7</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -3991,6 +3991,16 @@
     <div class="nov-body">
       <div class="diag-box" id="diag-storage"></div>
       <div class="diag-box" id="diag-snap"></div>
+      <div class="diag-box" id="diag-ponte">
+        <h3>Ponte Bancada Multiversal (Cozinheiro ↔ Forjador)</h3>
+        <p class="mao-obra-note" style="margin:0">Compartilhe Carteira (PO/PP/PC), Estoque dos 8 Ramos e Regras de Economia/Artesão entre calculadoras.</p>
+        <div class="coz-inline-actions">
+          <button type="button" class="btn-ghost" id="ponte-export-btn">Exportar pacote (.json)</button>
+          <button type="button" class="btn-ghost" id="ponte-import-merge-btn">Importar e Mesclar</button>
+          <button type="button" class="btn-ghost" id="ponte-import-replace-btn">Importar e Substituir</button>
+          <input type="file" id="ponte-import-file" accept=".json,application/json" hidden />
+        </div>
+      </div>
       <div class="diag-box" id="diag-errors"></div>
       <div class="bkp-foot">
         <button type="button" class="btn-ghost" id="diag-repair-btn">Verificar e reparar</button>
@@ -4983,9 +4993,18 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.6';
+  var NOVIDADES_VERSAO = 'v3.7';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.7',
+      titulo: 'Ponte Cozinheiro ↔ Forjador (bancada-pacote-v1)',
+      novo: [
+        'Bloco Ponte Bancada Multiversal dentro do Diagnóstico (e na paleta Ctrl+K) para exportar e importar Carteira (PO, PP e PC), Estoque dos 8 Ramos e Regras de Economia/Artesão entre a Cozinha do Cozinheiro e a Calculadora do Forjador.',
+        'Suporte a Mesclar (somando moedas e ramos sem apagar o que já está salvo) ou Substituir, com Ponto de Recuperação automático e Desfazer.'
+      ],
+      alterado: []
+    },
     {
       versao: 'v3.6',
       titulo: 'Qualidade de vida e atalhos na mesa',
@@ -6576,6 +6595,127 @@ function gerarMacrosVtt(st, calc) {
     (temps.length ? '<p><strong>Temperos:</strong> ' + temps.join(', ').replace(/"/g, '\\"') + '</p>' : '') +
     '" });';
   return { roll20: roll20, foundry: foundry };
+}
+// v3.7: Ponte Cozinheiro <-> Forjador (bancada-pacote-v1)
+// Compartilha Carteira (PO/PP/PC), Estoque dos 8 Ramos (Herbalismo) e Regras de Economia/Artesão.
+
+var BANCADA_PACOTE_TIPO = 'bancada-pacote-v1';
+
+function calcBancadaChecksum(corpo) {
+  var str = JSON.stringify(corpo || {});
+  var h = 2166136261;
+  for (var i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+}
+
+function montarPacoteBancada(ctx) {
+  var cart = sanitizarCarteira(ctx && ctx.carteira);
+  var est = sanitizarRamos(ctx && ctx.estoqueRamos);
+  var rc = typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(ctx && ctx.regrasCasa) : regrasCasaPadrao();
+  var corpo = {
+    carteira: { po: cart.po, pp: cart.pp, pc: cart.pc },
+    estoqueRamos: est,
+    regrasEconomia: {
+      artesaoDescPct: rc.artesaoDescPct,
+      multEconomia: rc.multEconomia
+    }
+  };
+  return {
+    tipo: BANCADA_PACOTE_TIPO,
+    v: 1,
+    origem: APP_ID,
+    exportadoEm: new Date().toISOString(),
+    checksum: calcBancadaChecksum(corpo),
+    carteira: corpo.carteira,
+    estoqueRamos: corpo.estoqueRamos,
+    regrasEconomia: corpo.regrasEconomia
+  };
+}
+
+function validarPacoteBancada(data) {
+  if (!data || typeof data !== 'object') {
+    return { ok: false, erro: 'Arquivo JSON inválido.' };
+  }
+  var isPonte = data.tipo === BANCADA_PACOTE_TIPO;
+  var isForjador = data.app === 'forjador' || data.origem === 'forjador';
+  if (!isPonte && !isForjador) {
+    return { ok: false, erro: 'Use um pacote bancada-pacote-v1 ou um backup do Forjador.' };
+  }
+
+  var rawCart = data.carteira || (data.dados && data.dados.carteira) || null;
+  var rawRamos = data.estoqueRamos || (data.dados && data.dados.estoqueRamos) || data.ramos || null;
+  var rawEco = data.regrasEconomia || data.regrasCasa || (data.dados && data.dados.regrasCasa) || null;
+
+  if (!rawCart && !rawRamos && !rawEco) {
+    return { ok: false, erro: 'O arquivo não traz Carteira, Estoque de Ramos nem Regras de Economia.' };
+  }
+
+  var cart = rawCart ? sanitizarCarteira(rawCart) : null;
+  var est = rawRamos ? sanitizarRamos(rawRamos) : null;
+  var eco = rawEco && typeof rawEco === 'object' ? {
+    artesaoDescPct: Math.max(0, Math.min(50, Math.round(num(rawEco.artesaoDescPct, 20)))),
+    multEconomia: Math.max(0.5, Math.min(2, Math.round(num(rawEco.multEconomia, 1) * 20) / 20))
+  } : null;
+
+  var checksumOk = true;
+  if (isPonte && data.checksum) {
+    var esperado = calcBancadaChecksum({
+      carteira: data.carteira,
+      estoqueRamos: data.estoqueRamos,
+      regrasEconomia: data.regrasEconomia
+    });
+    checksumOk = String(data.checksum) === esperado;
+  }
+
+  return {
+    ok: true,
+    origem: String(data.origem || data.app || 'bancada'),
+    checksumOk: checksumOk,
+    carteira: cart,
+    estoqueRamos: est,
+    regrasEconomia: eco
+  };
+}
+
+function aplicarPacoteBancada(atual, pacote, modo) {
+  var isMerge = modo === 'merge';
+  var cartAt = sanitizarCarteira(atual && atual.carteira);
+  var estAt = sanitizarRamos(atual && atual.estoqueRamos);
+  var rcAt = typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(atual && atual.regrasCasa) : regrasCasaPadrao();
+
+  var novaCart = cartAt;
+  if (pacote.carteira) {
+    novaCart = isMerge
+      ? {
+          po: cartAt.po + pacote.carteira.po,
+          pp: cartAt.pp + pacote.carteira.pp,
+          pc: cartAt.pc + pacote.carteira.pc,
+          historico: cartAt.historico.slice()
+        }
+      : { po: pacote.carteira.po, pp: pacote.carteira.pp, pc: pacote.carteira.pc, historico: cartAt.historico.slice() };
+  }
+
+  var novoEst = Object.assign({}, estAt);
+  if (pacote.estoqueRamos) {
+    Object.keys(pacote.estoqueRamos).forEach(function (k) {
+      novoEst[k] = isMerge ? ((novoEst[k] || 0) + (pacote.estoqueRamos[k] || 0)) : (pacote.estoqueRamos[k] || 0);
+    });
+  }
+
+  var novoRc = Object.assign({}, rcAt);
+  if (pacote.regrasEconomia) {
+    novoRc.artesaoDescPct = pacote.regrasEconomia.artesaoDescPct;
+    novoRc.multEconomia = pacote.regrasEconomia.multEconomia;
+  }
+
+  return {
+    carteira: novaCart,
+    estoqueRamos: novoEst,
+    regrasCasa: novoRc
+  };
 }
   // Regras que valem para mais de uma classe. Talento Artesão: 20% de desconto
   // na compra de itens não mágicos (a Forja aplica uma ou duas vezes, p. 124).
@@ -13835,6 +13975,64 @@ function gerarMacrosVtt(st, calc) {
       });
     });
   }
+
+  // Ponte Bancada Multiversal (Cozinheiro <-> Forjador)
+  var ponteExportBtn = document.getElementById('ponte-export-btn');
+  var ponteImportMergeBtn = document.getElementById('ponte-import-merge-btn');
+  var ponteImportReplaceBtn = document.getElementById('ponte-import-replace-btn');
+  var ponteImportFile = document.getElementById('ponte-import-file');
+  var ponteImportModo = 'merge';
+
+  if (ponteExportBtn) {
+    ponteExportBtn.addEventListener('click', function () {
+      var pkt = montarPacoteBancada({ carteira: carteira, estoqueRamos: estoqueRamos, regrasCasa: regrasCasa });
+      baixarArquivo('bancada-pacote-cozinheiro-' + Date.now().toString(36) + '.json', JSON.stringify(pkt, null, 2), 'application/json;charset=utf-8');
+      showToast('Pacote da Ponte Bancada (.json) exportado.');
+    });
+  }
+  if (ponteImportMergeBtn && ponteImportFile) {
+    ponteImportMergeBtn.addEventListener('click', function () { ponteImportModo = 'merge'; ponteImportFile.click(); });
+  }
+  if (ponteImportReplaceBtn && ponteImportFile) {
+    ponteImportReplaceBtn.addEventListener('click', function () { ponteImportModo = 'replace'; ponteImportFile.click(); });
+  }
+  if (ponteImportFile) {
+    ponteImportFile.addEventListener('change', function () {
+      var file = ponteImportFile.files && ponteImportFile.files[0];
+      ponteImportFile.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var val = validarPacoteBancada(JSON.parse(String(reader.result || '')));
+          if (!val.ok) { showToast(val.erro); return; }
+          var prev = coletarSnapshotAtual();
+          salvarPontoRecuperacao('Antes de importar Ponte Bancada', prev);
+          var apl = aplicarPacoteBancada({ carteira: carteira, estoqueRamos: estoqueRamos, regrasCasa: regrasCasa }, val, ponteImportModo);
+          carteira = apl.carteira;
+          estoqueRamos = apl.estoqueRamos;
+          regrasCasa = apl.regrasCasa;
+          saveCarteira();
+          saveEstoqueRamos();
+          saveRegrasCasa();
+          renderCarteira();
+          renderEstoqueRamos();
+          renderRegrasCasa();
+          update();
+          fecharDiag();
+          showToast(
+            'Ponte Bancada importada (' + (ponteImportModo === 'merge' ? 'mesclado' : 'substituído') + ' de ' + val.origem + ').',
+            'Desfazer',
+            function () { aplicarSnapshotCompleto(prev); },
+            8000
+          );
+        } catch (e) {
+          showToast('Não foi possível ler o pacote da Ponte Bancada.');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
   // Regras da Casa da Cozinha (salvas no localStorage e no Backup v2)
   var REGRAS_CASA_KEY = 'cozinheiro-regras-casa-v1';
 
@@ -16083,6 +16281,7 @@ function gerarMacrosVtt(st, calc) {
     { nome: 'Exportar Backup (.json)', atalho: '', run: function () { var b = document.getElementById('backup-export-btn'); if (b) b.click(); } },
     { nome: 'Exportar Ficha em Markdown (.md)', atalho: '', run: function () { var b = document.getElementById('export-md-btn'); if (b) b.click(); } },
     { nome: 'Abrir Diagnóstico e Ponto de Recuperação', atalho: '', run: function () { var b = document.getElementById('diag-btn'); if (b) b.click(); } },
+    { nome: 'Ponte Cozinheiro ↔ Forjador (Bancada)', atalho: '', run: function () { var b = document.getElementById('diag-btn'); if (b) b.click(); } },
     { nome: 'Ver Novidades da versão', atalho: '', run: function () { var b = document.getElementById('novidades-btn'); if (b) b.click(); } },
     { nome: 'Ver Atalhos de teclado', atalho: '?', run: function () { abrirAtalhos(); } }
   ];

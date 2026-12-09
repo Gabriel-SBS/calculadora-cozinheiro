@@ -286,6 +286,24 @@ const path = require('path');
   await page.click('#personagens-close');
   await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
 
+  // 16) v3.7: Ponte Cozinheiro <-> Forjador (importar pacote e mesclar com Desfazer)
+  const ponteJson = JSON.stringify({
+    tipo: 'bancada-pacote-v1',
+    v: 1,
+    origem: 'forjador',
+    carteira: { po: 25, pp: 0, pc: 0 },
+    estoqueRamos: { azul: 3 }
+  });
+  await page.click('#diag-btn');
+  await page.waitForFunction(() => document.getElementById('diag-dialog').open);
+  await page.locator('#ponte-import-file').setInputFiles({
+    name: 'ponte-forjador.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(ponteJson, 'utf8')
+  });
+  await page.waitForFunction(() => !document.getElementById('diag-dialog').open);
+  await page.click('#toast-undo');
+
   // Testar + Cardápio direto no Livro de Receitas
   await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();
   const cardPlusCount = await page.locator('#lista-items li').count();
@@ -413,7 +431,7 @@ const path = require('path');
     console.error('Erros no console/página:', errors);
     process.exit(1);
   }
-  console.log('E2E Cozinheiro OK: 18 fluxos sem erros.');
+  console.log('E2E Cozinheiro OK: 19 fluxos sem erros.');
 })().catch((err) => {
   console.error(err);
   process.exit(1);
