@@ -119,3 +119,70 @@ function aplicarPacoteBancada(atual, pacote, modo) {
     regrasCasa: novoRc
   };
 }
+
+// v4.0: Transferência de ouro, pratos ou frascos entre Personagens locais
+function transferirEntrePersonagens(origem, destino, opts) {
+  var o = opts || {};
+  if (!origem || !destino || origem.id === destino.id) {
+    return { ok: false, erro: 'Escolha um personagem de destino diferente do atual.' };
+  }
+  var origClone = JSON.parse(JSON.stringify(origem));
+  var destClone = JSON.parse(JSON.stringify(destino));
+  origClone.dados = origClone.dados || {};
+  destClone.dados = destClone.dados || {};
+  var acoes = [];
+
+  var valorPo = num(o.ouroPo, 0);
+  if (valorPo > 0) {
+    var rDeb = ajustarCarteira(origClone.dados.carteira, -valorPo, 'Enviado para ' + destClone.nome, 'gasto');
+    if (!rDeb.ok) {
+      return { ok: false, erro: 'Saldo insuficiente na Carteira (faltam ' + fmtMoeda(rDeb.faltaPo) + ').' };
+    }
+    var rCred = ajustarCarteira(destClone.dados.carteira, valorPo, 'Recebido de ' + origClone.nome, 'ganho');
+    origClone.dados.carteira = rDeb.carteira;
+    destClone.dados.carteira = rCred.carteira;
+    acoes.push(fmtMoeda(valorPo));
+  }
+
+  if (o.frascoId) {
+    var frOrig = sanitizarFrascos(origClone.dados.frascos);
+    var alvoFr = null;
+    for (var i = 0; i < frOrig.length; i++) {
+      if (frOrig[i].id === o.frascoId) { alvoFr = frOrig[i]; break; }
+    }
+    if (alvoFr) {
+      origClone.dados.frascos = usarFrascoLista(frOrig, alvoFr.id);
+      destClone.dados.frascos = adicionarFrascoLista(destClone.dados.frascos, alvoFr.nome, 1, 'Recebido de ' + origClone.nome, alvoFr.pesoUnitKg);
+      acoes.push('1× ' + alvoFr.nome);
+    }
+  }
+
+  if (typeof o.pratoIdx === 'number' && Array.isArray(origClone.dados.cardapio) && origClone.dados.cardapio[o.pratoIdx]) {
+    var prato = origClone.dados.cardapio.splice(o.pratoIdx, 1)[0];
+    if (!Array.isArray(destClone.dados.cardapio)) destClone.dados.cardapio = [];
+    destClone.dados.cardapio.push(prato);
+    acoes.push(prato.nome);
+  }
+
+  if (!acoes.length) {
+    return { ok: false, erro: 'Informe um valor em PO, um prato ou um frasco para transferir.' };
+  }
+  return {
+    ok: true,
+    origem: origClone,
+    destino: destClone,
+    resumo: 'Transferido para ' + destClone.nome + ': ' + acoes.join(' · ') + '.'
+  };
+}
+
+// v4.0: Envelope padrão de eventos postMessage para o Modo Embutido (?embed=1)
+function montarEventoBancada(tipo, dados) {
+  return {
+    fonte: 'bancada-cozinheiro',
+    app: APP_ID,
+    schemaV: typeof COZINHEIRO_SCHEMA_V !== 'undefined' ? COZINHEIRO_SCHEMA_V : 4,
+    tipo: String(tipo || 'info'),
+    dados: dados || {},
+    ts: new Date().toISOString()
+  };
+}

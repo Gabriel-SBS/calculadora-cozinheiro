@@ -304,6 +304,24 @@ const path = require('path');
   await page.waitForFunction(() => !document.getElementById('diag-dialog').open);
   await page.click('#toast-undo');
 
+  // 17) v4.0: Transferência de PO entre Personagens + Modo Embutido (?embed=1)
+  await page.click('#pers-btn');
+  await page.waitForFunction(() => document.getElementById('personagens-dialog').open);
+  await page.fill('#pers-transf-ouro', '15');
+  await page.click('#pers-transf-btn');
+  await page.click('#toast-undo');
+  await page.click('#personagens-close');
+  await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
+
+  const embedPage = await context.newPage();
+  embedPage.on('pageerror', (e) => errors.push('EMBED: ' + e.message));
+  await embedPage.goto(fileUrl + '?embed=1');
+  const isEmbedAttr = await embedPage.evaluate(() => document.documentElement.getAttribute('data-embed'));
+  if (isEmbedAttr !== '1') throw new Error('Modo Embutido (?embed=1) não ativou data-embed');
+  const titleHidden = await embedPage.evaluate(() => getComputedStyle(document.getElementById('hero-title')).display === 'none');
+  if (!titleHidden) throw new Error('Modo Embutido não ocultou #hero-title');
+  await embedPage.close();
+
   // Testar + Cardápio direto no Livro de Receitas
   await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();
   const cardPlusCount = await page.locator('#lista-items li').count();
@@ -431,7 +449,7 @@ const path = require('path');
     console.error('Erros no console/página:', errors);
     process.exit(1);
   }
-  console.log('E2E Cozinheiro OK: 19 fluxos sem erros.');
+  console.log('E2E Cozinheiro OK: 20 fluxos sem erros.');
 })().catch((err) => {
   console.error(err);
   process.exit(1);

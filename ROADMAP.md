@@ -54,7 +54,7 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`3.6.1`, `3.7
 
 ### Major do ciclo
 
-- [ ] **v4.0 — Motor Portável, Bancada Multiversal e Consolidação (`.1` a `.5`)**
+- [x] **v4.0 — Motor Portável, Bancada Multiversal e Consolidação (`.1` a `.5`)**
   Fecha o ciclo consolidando os cinco pilares da regra oficial (organização interna/testes `.1`, acabamento mobile/acessibilidade `.2`, estabilidade/storage/PWA `.3`, refino das ferramentas `.4` e integrações entre blocos/abas `.5`) junto com o lançamento grande: **Modo Embutido (`?embed=1`)** com protocolo `postMessage` para o site unificado do *Segredos do Multiverso* e **Transferência entre Personagens locais** (ouro, pratos e frascos).
 
 ---
