@@ -1,9 +1,21 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.5';
+  var NOVIDADES_VERSAO = 'v3.6';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.6',
+      titulo: 'Qualidade de vida e atalhos na mesa',
+      novo: [
+        'Edição inline de sessões já salvas no Diário de Campanha (título e notas com Desfazer).',
+        'Botões Editar (renomear e trocar cor com Desfazer) e Duplicar em cada Personagem, além de Renomear nas Mesas locais.',
+        'Novos atalhos rápidos na paleta Ctrl+K: Estatísticas, Mesas locais, Adicionar prato ao Cardápio, Copiar prato e Limpar prato atual.'
+      ],
+      alterado: [
+        'Roadmap atualizado para seguir a mesma regra oficial de numeração (.1 a .9 → X+1.0) da Calculadora do Forjador.'
+      ]
+    },
     {
       versao: 'v3.5',
       titulo: 'Pacote Completo de Campanha, Estatísticas e Macros VTT',
