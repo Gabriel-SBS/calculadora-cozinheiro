@@ -68,7 +68,8 @@
 
   if (rcBadgeTop) {
     rcBadgeTop.addEventListener('click', function () {
-      if (typeof abrirFicha === 'function') abrirFicha('coz-regras-casa-details');
+      if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas', 'coz-regras-casa-details');
+      else if (typeof abrirFicha === 'function') abrirFicha('coz-regras-casa-details');
     });
   }
   if (rcResetBtn) {
