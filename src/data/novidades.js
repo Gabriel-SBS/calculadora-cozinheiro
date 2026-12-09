@@ -1,9 +1,19 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.7';
+  var NOVIDADES_VERSAO = 'v3.8';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.8',
+      titulo: 'Ícones culinários no Cartão PNG, barra compacta no celular e contraste',
+      novo: [
+        'Ícones vetoriais culinários por formato (panela, petiscos, cálice arcano e pilão), selo de arquétipo no topo e campo de assinatura opcional no rodapé do Cartão PNG 2× HD.'
+      ],
+      alterado: [
+        'Barra do topo mais compacta em telas de celular (≤ 640 px) e contraste reforçado nos selos de Validade 24h, Regras da Casa e Modo Sessão tanto no tema claro quanto no escuro.'
+      ]
+    },
     {
       versao: 'v3.7',
       titulo: 'Ponte Cozinheiro ↔ Forjador (bancada-pacote-v1)',

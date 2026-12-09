@@ -10,6 +10,7 @@
   var cartaoVttBtn = document.getElementById('cartao-vtt-btn');
   var cartaoMacroRoll20Btn = document.getElementById('cartao-macro-roll20-btn');
   var cartaoMacroFoundryBtn = document.getElementById('cartao-macro-foundry-btn');
+  var cartaoSubInput = document.getElementById('cartao-sub-input');
 
   var cartaoTema = 'cozinha';
   var cartaoCor = '#2b6cb0';
@@ -40,6 +41,58 @@
     }
     if (cur) lines.push(cur);
     return lines;
+  }
+
+  function desenharEmblemaCulinario(ctx, formato, cx, cy, cor) {
+    ctx.save();
+    ctx.strokeStyle = cor;
+    ctx.fillStyle = cor + '22';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    if (formato === 'bebida') {
+      // Cálice arcano
+      ctx.moveTo(cx - 14, cy - 12);
+      ctx.lineTo(cx + 14, cy - 12);
+      ctx.quadraticCurveTo(cx + 12, cy + 4, cx, cy + 5);
+      ctx.quadraticCurveTo(cx - 12, cy + 4, cx - 14, cy - 12);
+      ctx.moveTo(cx, cy + 5);
+      ctx.lineTo(cx, cy + 16);
+      ctx.moveTo(cx - 9, cy + 16);
+      ctx.lineTo(cx + 9, cy + 16);
+    } else if (formato === 'petisco') {
+      // Petiscos (3 bolinhas / mordidas)
+      ctx.arc(cx - 10, cy + 5, 7, 0, Math.PI * 2);
+      ctx.moveTo(cx + 17, cy + 5);
+      ctx.arc(cx + 10, cy + 5, 7, 0, Math.PI * 2);
+      ctx.moveTo(cx + 7, cy - 9);
+      ctx.arc(cx, cy - 9, 7, 0, Math.PI * 2);
+    } else if (formato === 'comum') {
+      // Pilão / tigela
+      ctx.moveTo(cx - 16, cy - 2);
+      ctx.lineTo(cx + 16, cy - 2);
+      ctx.quadraticCurveTo(cx + 14, cy + 15, cx, cy + 15);
+      ctx.quadraticCurveTo(cx - 14, cy + 15, cx - 16, cy - 2);
+      ctx.moveTo(cx + 4, cy - 2);
+      ctx.lineTo(cx + 14, cy - 16);
+    } else {
+      // Panela de refeição mágica
+      ctx.roundRect(cx - 16, cy - 2, 32, 16, [0, 0, 8, 8]);
+      ctx.moveTo(cx - 21, cy - 2);
+      ctx.lineTo(cx + 21, cy - 2);
+      ctx.moveTo(cx - 6, cy - 9);
+      ctx.lineTo(cx - 6, cy - 16);
+      ctx.moveTo(cx + 6, cy - 9);
+      ctx.lineTo(cx + 6, cy - 16);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
   function desenharCartaoPrato() {
@@ -88,10 +141,15 @@
     var maxW = W - (pad + 56) * 2;
     var y = pad + 88;
 
-    // Cabeçalho superior (selo + CD)
-    ctx.font = '700 24px "Work Sans", sans-serif';
+    // Emblema culinário por formato + Cabeçalho superior
+    desenharEmblemaCulinario(ctx, calc.formatoInfo.formato, x + 32, y - 6, acc);
+    ctx.font = '700 22px "Work Sans", sans-serif';
     ctx.fillStyle = acc;
-    ctx.fillText('COZINHA DO COZINHEIRO · GUIA DE XYLEFF SUALKY', x, y);
+    var arqTop = arquetipoById(st.arquetipo);
+    ctx.fillText('COZINHA DO COZINHEIRO' + (arqTop ? ' · ' + arqTop.nome.toUpperCase() : ''), x + 80, y - 8);
+    ctx.font = '600 20px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.dim;
+    ctx.fillText(calc.formatoInfo.nome + ' · Guia de Xyleff Sualky', x + 80, y + 20);
 
     // Pill da CD à direita
     var cdTxt = 'CD ' + calc.cd;
@@ -205,9 +263,10 @@
     ctx.stroke();
 
     var arqObj = arquetipoById(st.arquetipo);
+    var assCustom = cartaoSubInput && cartaoSubInput.value ? cartaoSubInput.value.trim() : '';
     ctx.font = '600 24px "Work Sans", sans-serif';
     ctx.fillStyle = tm.dim;
-    ctx.fillText('Cozinheiro Nv. ' + clampNivel(st.nivel) + (arqObj ? ' · ' + arqObj.nome : ''), x, footY);
+    ctx.fillText(assCustom || ('Cozinheiro Nv. ' + clampNivel(st.nivel) + (arqObj ? ' · ' + arqObj.nome : '')), x, footY);
 
     var custoTxt = 'Custo: ' + fmtMoeda(calc.custoTemperos.final || 0);
     ctx.font = '700 28px "JetBrains Mono", monospace';
@@ -408,6 +467,8 @@
       if (ev.target === cartaoDlg) fecharCartao();
     });
   }
+
+  if (cartaoSubInput) cartaoSubInput.addEventListener('input', renderCartaoAtual);
 
   cartaoTemaBtns.forEach(function (b) {
     b.addEventListener('click', function () {

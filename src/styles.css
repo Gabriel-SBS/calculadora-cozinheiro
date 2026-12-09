@@ -3001,3 +3001,33 @@
     .print-sheet ul { margin: 2pt 0 6pt 14pt; padding: 0; }
     .print-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
   }
+
+  /* v3.8: Barra do topo compacta no celular e contraste refinado nos dois temas */
+  @media (max-width: 640px) {
+    .hero-title-row {
+      gap: 6px;
+    }
+    .hero-title-row .nov-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+      min-height: 34px;
+    }
+  }
+  [data-theme="light"] .rc-badge,
+  [data-theme="light"] .petisco-24h {
+    color: #975a16;
+    border-color: rgba(151, 90, 22, 0.45);
+  }
+  [data-theme="light"] #sessao-btn.is-active {
+    color: #22543d;
+    border-color: rgba(34, 84, 61, 0.5);
+  }
+  [data-theme="dark"] .rc-badge,
+  [data-theme="dark"] .petisco-24h {
+    color: #f6e05e;
+    border-color: rgba(246, 224, 94, 0.45);
+  }
+  [data-theme="dark"] #sessao-btn.is-active {
+    color: #68d391;
+    border-color: rgba(104, 211, 145, 0.55);
+  }
