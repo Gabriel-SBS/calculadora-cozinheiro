@@ -3073,6 +3073,23 @@
     margin-bottom: 8px;
   }
 
+  /* v4.0 consolidação visual: hierarquia de títulos e ritmo de espaçamento em modais/seções */
+  .nov-head h2 {
+    font-size: clamp(20px, 2.4vw, 24px);
+    letter-spacing: -0.015em;
+  }
+  .section-head h2 {
+    font-size: clamp(19px, 2.2vw, 22px);
+    letter-spacing: -0.01em;
+  }
+  .ficha-body {
+    gap: 14px;
+  }
+  .diag-box {
+    gap: 8px;
+    padding: 13px 15px;
+  }
+
 </style>
 </head>
 <body>
@@ -4427,8 +4444,12 @@
           <h3>Transferir para outro personagem</h3>
           <div class="coz-inline-form">
             <select id="pers-transf-dest" aria-label="Personagem de destino"></select>
-            <input id="pers-transf-ouro" type="number" min="0" step="0.01" placeholder="Ouro (PO)" style="max-width:110px" aria-label="Valor em PO para transferir" />
-            <button type="button" class="btn-ghost btn-strong" id="pers-transf-btn">Enviar PO</button>
+            <input id="pers-transf-ouro" type="number" min="0" step="0.01" placeholder="Ouro (PO)" style="max-width:105px" aria-label="Valor em PO para transferir" />
+          </div>
+          <div class="coz-inline-form">
+            <select id="pers-transf-prato" aria-label="Prato do Cardápio para transferir"><option value="">Sem prato</option></select>
+            <select id="pers-transf-frasco" aria-label="Frasco Pronto para transferir"><option value="">Sem frasco</option></select>
+            <button type="button" class="btn-ghost btn-strong" id="pers-transf-btn">Transferir</button>
           </div>
         </div>
       </div>
@@ -5057,7 +5078,7 @@
       titulo: 'Motor Portável, Bancada Multiversal e Transferência entre Personagens',
       novo: [
         'Modo Embutido (?embed=1) e protocolo postMessage (bancada:pronto, bancada:tema, bancada:abrir-aba e bancada:pedir-resumo) para rodar a Cozinha do Cozinheiro integrada dentro do site unificado do Segredos do Multiverso / Bancada Multiversal.',
-        'Transferência de ouro (PO) entre Personagens locais dentro da janela Personagens & Mesas, registrando a movimentação no histórico da Carteira dos dois lados com Desfazer.'
+        'Transferência de ouro (PO), pratos do Cardápio e Frascos Prontos entre Personagens locais dentro da janela Personagens & Mesas, registrando a movimentação nos dois lados com Desfazer.'
       ],
       alterado: [
         'Fecha o ciclo v3.1–v4.0 consolidando a arquitetura modular, cobertura de testes unitários e E2E, acessibilidade/mobile, armazenamento schema v4 e ponte com a Calculadora do Forjador.'
@@ -15121,6 +15142,8 @@ function montarEventoBancada(tipo, dados) {
   var persTransfBox = document.getElementById('pers-transf-box');
   var persTransfDest = document.getElementById('pers-transf-dest');
   var persTransfOuro = document.getElementById('pers-transf-ouro');
+  var persTransfPrato = document.getElementById('pers-transf-prato');
+  var persTransfFrasco = document.getElementById('pers-transf-frasco');
   var persTransfBtn = document.getElementById('pers-transf-btn');
 
   var mesaNovaNomeIn = document.getElementById('mesa-nova-nome');
@@ -15683,6 +15706,24 @@ function montarEventoBancada(tipo, dados) {
         op.textContent = o.nome;
         persTransfDest.appendChild(op);
       });
+      if (persTransfPrato) {
+        persTransfPrato.innerHTML = '<option value="">Sem prato</option>';
+        (cardapio || []).forEach(function (it, idxC) {
+          var opP = document.createElement('option');
+          opP.value = String(idxC);
+          opP.textContent = it.nome + ' (CD ' + it.cd + ')';
+          persTransfPrato.appendChild(opP);
+        });
+      }
+      if (persTransfFrasco) {
+        persTransfFrasco.innerHTML = '<option value="">Sem frasco</option>';
+        (typeof frascos !== 'undefined' ? frascos : []).forEach(function (fr) {
+          var opF = document.createElement('option');
+          opF.value = fr.id;
+          opF.textContent = fr.nome + ' (' + fr.qtd + '×)';
+          persTransfFrasco.appendChild(opF);
+        });
+      }
     }
   }
 
@@ -15909,7 +15950,16 @@ function montarEventoBancada(tipo, dados) {
     persTransfBtn.addEventListener('click', function () {
       var destId = persTransfDest ? persTransfDest.value : '';
       var valorPo = num(persTransfOuro ? persTransfOuro.value : 0, 0);
-      if (valorPo <= 0) { showToast('Informe um valor em PO maior que zero.'); return; }
+      var pratoVal = persTransfPrato ? persTransfPrato.value : '';
+      var frascoVal = persTransfFrasco ? persTransfFrasco.value : '';
+      var opts = {};
+      if (valorPo > 0) opts.ouroPo = valorPo;
+      if (pratoVal !== '') opts.pratoIdx = Number(pratoVal);
+      if (frascoVal) opts.frascoId = frascoVal;
+      if (!opts.ouroPo && opts.pratoIdx == null && !opts.frascoId) {
+        showToast('Escolha um valor em PO, um prato ou um frasco para transferir.');
+        return;
+      }
       persistirCampanha();
       var origIdx = -1, destIdx = -1;
       personagens.forEach(function (p, i) {
@@ -15918,15 +15968,24 @@ function montarEventoBancada(tipo, dados) {
       });
       if (origIdx < 0 || destIdx < 0) return;
       var prevPers = JSON.parse(JSON.stringify(personagens));
-      var res = transferirEntrePersonagens(personagens[origIdx], personagens[destIdx], { ouroPo: valorPo });
+      var res = transferirEntrePersonagens(personagens[origIdx], personagens[destIdx], opts);
       if (!res.ok) { showToast(res.erro); return; }
       personagens[origIdx] = res.origem;
       personagens[destIdx] = res.destino;
       carteira = sanitizarCarteira(res.origem.dados.carteira);
+      cardapio = Array.isArray(res.origem.dados.cardapio) ? res.origem.dados.cardapio : [];
+      if (typeof frascos !== 'undefined') frascos = sanitizarFrascos(res.origem.dados.frascos);
       saveCarteira();
+      saveCardapio();
+      if (typeof saveFrascos === 'function') saveFrascos();
       renderCarteira();
+      renderCardapio();
+      if (typeof renderFrascos === 'function') renderFrascos();
       persistirCampanha();
+      renderPersonagensLista();
       if (persTransfOuro) persTransfOuro.value = '';
+      if (persTransfPrato) persTransfPrato.value = '';
+      if (persTransfFrasco) persTransfFrasco.value = '';
       showToast(res.resumo, 'Desfazer', function () {
         personagens = prevPers;
         aplicarPersonagemNaTela(personagemAtivo());
