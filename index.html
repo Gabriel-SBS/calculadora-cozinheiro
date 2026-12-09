@@ -3028,6 +3028,36 @@
     .print-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
   }
 
+  /* v3.8: Barra do topo compacta no celular e contraste refinado nos dois temas */
+  @media (max-width: 640px) {
+    .hero-title-row {
+      gap: 6px;
+    }
+    .hero-title-row .nov-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+      min-height: 34px;
+    }
+  }
+  [data-theme="light"] .rc-badge,
+  [data-theme="light"] .petisco-24h {
+    color: #975a16;
+    border-color: rgba(151, 90, 22, 0.45);
+  }
+  [data-theme="light"] #sessao-btn.is-active {
+    color: #22543d;
+    border-color: rgba(34, 84, 61, 0.5);
+  }
+  [data-theme="dark"] .rc-badge,
+  [data-theme="dark"] .petisco-24h {
+    color: #f6e05e;
+    border-color: rgba(246, 224, 94, 0.45);
+  }
+  [data-theme="dark"] #sessao-btn.is-active {
+    color: #68d391;
+    border-color: rgba(104, 211, 145, 0.55);
+  }
+
 </style>
 </head>
 <body>
@@ -3057,7 +3087,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.7</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.8</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -4269,6 +4299,9 @@
         <button type="button" class="cartao-cor-btn" data-cartao-cor="#c07a1a" style="--c:#c07a1a" aria-label="Dourado"></button>
         <button type="button" class="cartao-cor-btn" data-cartao-cor="#0d9488" style="--c:#0d9488" aria-label="Turquesa"></button>
       </div>
+      <div class="coz-inline-form">
+        <input id="cartao-sub-input" type="text" placeholder="Assinatura opcional no rodapé (ex.: Chef Torin · Mesa do Norte)" autocomplete="off" aria-label="Assinatura opcional no rodapé do cartão" />
+      </div>
       <div class="cartao-preview-wrap">
         <canvas id="cartao-canvas" width="1080" height="1360"></canvas>
       </div>
@@ -4993,9 +5026,19 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.7';
+  var NOVIDADES_VERSAO = 'v3.8';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.8',
+      titulo: 'Ícones culinários no Cartão PNG, barra compacta no celular e contraste',
+      novo: [
+        'Ícones vetoriais culinários por formato (panela, petiscos, cálice arcano e pilão), selo de arquétipo no topo e campo de assinatura opcional no rodapé do Cartão PNG 2× HD.'
+      ],
+      alterado: [
+        'Barra do topo mais compacta em telas de celular (≤ 640 px) e contraste reforçado nos selos de Validade 24h, Regras da Casa e Modo Sessão tanto no tema claro quanto no escuro.'
+      ]
+    },
     {
       versao: 'v3.7',
       titulo: 'Ponte Cozinheiro ↔ Forjador (bancada-pacote-v1)',
@@ -14135,6 +14178,7 @@ function aplicarPacoteBancada(atual, pacote, modo) {
   var cartaoVttBtn = document.getElementById('cartao-vtt-btn');
   var cartaoMacroRoll20Btn = document.getElementById('cartao-macro-roll20-btn');
   var cartaoMacroFoundryBtn = document.getElementById('cartao-macro-foundry-btn');
+  var cartaoSubInput = document.getElementById('cartao-sub-input');
 
   var cartaoTema = 'cozinha';
   var cartaoCor = '#2b6cb0';
@@ -14165,6 +14209,58 @@ function aplicarPacoteBancada(atual, pacote, modo) {
     }
     if (cur) lines.push(cur);
     return lines;
+  }
+
+  function desenharEmblemaCulinario(ctx, formato, cx, cy, cor) {
+    ctx.save();
+    ctx.strokeStyle = cor;
+    ctx.fillStyle = cor + '22';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    if (formato === 'bebida') {
+      // Cálice arcano
+      ctx.moveTo(cx - 14, cy - 12);
+      ctx.lineTo(cx + 14, cy - 12);
+      ctx.quadraticCurveTo(cx + 12, cy + 4, cx, cy + 5);
+      ctx.quadraticCurveTo(cx - 12, cy + 4, cx - 14, cy - 12);
+      ctx.moveTo(cx, cy + 5);
+      ctx.lineTo(cx, cy + 16);
+      ctx.moveTo(cx - 9, cy + 16);
+      ctx.lineTo(cx + 9, cy + 16);
+    } else if (formato === 'petisco') {
+      // Petiscos (3 bolinhas / mordidas)
+      ctx.arc(cx - 10, cy + 5, 7, 0, Math.PI * 2);
+      ctx.moveTo(cx + 17, cy + 5);
+      ctx.arc(cx + 10, cy + 5, 7, 0, Math.PI * 2);
+      ctx.moveTo(cx + 7, cy - 9);
+      ctx.arc(cx, cy - 9, 7, 0, Math.PI * 2);
+    } else if (formato === 'comum') {
+      // Pilão / tigela
+      ctx.moveTo(cx - 16, cy - 2);
+      ctx.lineTo(cx + 16, cy - 2);
+      ctx.quadraticCurveTo(cx + 14, cy + 15, cx, cy + 15);
+      ctx.quadraticCurveTo(cx - 14, cy + 15, cx - 16, cy - 2);
+      ctx.moveTo(cx + 4, cy - 2);
+      ctx.lineTo(cx + 14, cy - 16);
+    } else {
+      // Panela de refeição mágica
+      ctx.roundRect(cx - 16, cy - 2, 32, 16, [0, 0, 8, 8]);
+      ctx.moveTo(cx - 21, cy - 2);
+      ctx.lineTo(cx + 21, cy - 2);
+      ctx.moveTo(cx - 6, cy - 9);
+      ctx.lineTo(cx - 6, cy - 16);
+      ctx.moveTo(cx + 6, cy - 9);
+      ctx.lineTo(cx + 6, cy - 16);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
   function desenharCartaoPrato() {
@@ -14213,10 +14309,15 @@ function aplicarPacoteBancada(atual, pacote, modo) {
     var maxW = W - (pad + 56) * 2;
     var y = pad + 88;
 
-    // Cabeçalho superior (selo + CD)
-    ctx.font = '700 24px "Work Sans", sans-serif';
+    // Emblema culinário por formato + Cabeçalho superior
+    desenharEmblemaCulinario(ctx, calc.formatoInfo.formato, x + 32, y - 6, acc);
+    ctx.font = '700 22px "Work Sans", sans-serif';
     ctx.fillStyle = acc;
-    ctx.fillText('COZINHA DO COZINHEIRO · GUIA DE XYLEFF SUALKY', x, y);
+    var arqTop = arquetipoById(st.arquetipo);
+    ctx.fillText('COZINHA DO COZINHEIRO' + (arqTop ? ' · ' + arqTop.nome.toUpperCase() : ''), x + 80, y - 8);
+    ctx.font = '600 20px "Work Sans", sans-serif';
+    ctx.fillStyle = tm.dim;
+    ctx.fillText(calc.formatoInfo.nome + ' · Guia de Xyleff Sualky', x + 80, y + 20);
 
     // Pill da CD à direita
     var cdTxt = 'CD ' + calc.cd;
@@ -14330,9 +14431,10 @@ function aplicarPacoteBancada(atual, pacote, modo) {
     ctx.stroke();
 
     var arqObj = arquetipoById(st.arquetipo);
+    var assCustom = cartaoSubInput && cartaoSubInput.value ? cartaoSubInput.value.trim() : '';
     ctx.font = '600 24px "Work Sans", sans-serif';
     ctx.fillStyle = tm.dim;
-    ctx.fillText('Cozinheiro Nv. ' + clampNivel(st.nivel) + (arqObj ? ' · ' + arqObj.nome : ''), x, footY);
+    ctx.fillText(assCustom || ('Cozinheiro Nv. ' + clampNivel(st.nivel) + (arqObj ? ' · ' + arqObj.nome : '')), x, footY);
 
     var custoTxt = 'Custo: ' + fmtMoeda(calc.custoTemperos.final || 0);
     ctx.font = '700 28px "JetBrains Mono", monospace';
@@ -14533,6 +14635,8 @@ function aplicarPacoteBancada(atual, pacote, modo) {
       if (ev.target === cartaoDlg) fecharCartao();
     });
   }
+
+  if (cartaoSubInput) cartaoSubInput.addEventListener('input', renderCartaoAtual);
 
   cartaoTemaBtns.forEach(function (b) {
     b.addEventListener('click', function () {
