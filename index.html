@@ -3002,6 +3002,32 @@
     color: var(--warn, #d69e2e);
   }
 
+  /* Comparador A vs B e Folha de Impressão (@media print) */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .comp-grid { grid-template-columns: 1fr; }
+  }
+  .print-sheet { display: none; }
+  @media print {
+    body { background: #fff !important; color: #111 !important; font-size: 10pt !important; }
+    .page, dialog, #embers, .forge-glow, .toast, .cost-bar { display: none !important; }
+    .print-sheet {
+      display: block !important;
+      padding: 0;
+      color: #111;
+      font-family: "Work Sans", sans-serif;
+    }
+    .print-sheet h1 { font-size: 16pt; margin: 0 0 4pt; border-bottom: 1.5pt solid #222; padding-bottom: 4pt; }
+    .print-sheet h2 { font-size: 11.5pt; margin: 10pt 0 4pt; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 0.6pt solid #999; padding-bottom: 2pt; }
+    .print-sheet p, .print-sheet li { margin: 2pt 0; font-size: 9.5pt; line-height: 1.35; }
+    .print-sheet ul { margin: 2pt 0 6pt 14pt; padding: 0; }
+    .print-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+  }
+
 </style>
 </head>
 <body>
@@ -3031,7 +3057,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v3.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v3.2</span>
         </button>
         <button type="button" class="nov-btn pers-pill-btn" id="pers-btn" title="Trocar Personagem ou Mesa (Alt+P)">
           <span class="pers-dot" id="pers-dot" aria-hidden="true"></span>
@@ -3838,6 +3864,8 @@
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar ao cardápio</button>
       <button type="button" class="btn-ghost" id="copy-btn">Copiar prato</button>
       <button type="button" class="btn-ghost" id="cartao-prato-btn">Cartão PNG</button>
+      <button type="button" class="btn-ghost" id="banquete-btn">Banquete</button>
+      <button type="button" class="btn-ghost" id="comparar-btn">Comparar A vs B</button>
       <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
     </div>
     <div class="receipt">
@@ -3970,9 +3998,12 @@
         <h2 id="ficha-title">Ficha do Cozinheiro</h2>
         <p class="nov-sub">Carteira, Efeitos no Grupo, Caderno, Economia de Ação e Tabela 1–20 (Alt+F)</p>
       </div>
-      <button type="button" class="nov-close" id="ficha-close" aria-label="Fechar ficha" title="Fechar">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
+      <div class="coz-inline-actions">
+        <button type="button" class="btn-ghost li-open-btn" id="print-ficha-btn" title="Imprimir ou salvar folha de mesa em PDF">Imprimir / PDF</button>
+        <button type="button" class="nov-close" id="ficha-close" aria-label="Fechar ficha" title="Fechar">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
     </header>
     <div class="nov-body ficha-body">
       <details class="mods" id="coz-carteira-details" open>
@@ -4332,6 +4363,57 @@
     </div>
   </div>
 </dialog>
+
+<dialog class="nov-dialog" id="banquete-dialog" aria-labelledby="banquete-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="banquete-title">Planejador de Banquete</h2>
+        <p class="nov-sub">Calcule porções, ramos e custo do prato atual para o grupo inteiro</p>
+      </div>
+      <button type="button" class="nov-close" id="banquete-close" aria-label="Fechar banquete" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="coz-downtime-bar">
+        <label for="banq-aliados" class="coz-downtime-lbl">Aliados na mesa:</label>
+        <input id="banq-aliados" type="number" min="1" max="20" step="1" value="4" style="max-width:74px" />
+        <button type="button" class="btn-chip" data-banq-n="3">3</button>
+        <button type="button" class="btn-chip" data-banq-n="4">4</button>
+        <button type="button" class="btn-chip" data-banq-n="5">5</button>
+        <button type="button" class="btn-chip" data-banq-n="6">6</button>
+      </div>
+      <div class="diag-box" id="banq-resumo"></div>
+      <div class="bkp-foot">
+        <button type="button" class="btn-ghost btn-strong" id="banq-add-btn">Enviar pro Cardápio</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog ficha-dialog" id="comparador-dialog" aria-labelledby="comparador-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="comparador-title">Comparador de Pratos (A vs B)</h2>
+        <p class="nov-sub">Fixe um prato como referência A e compare com o prato atual B</p>
+      </div>
+      <button type="button" class="nov-close" id="comparador-close" aria-label="Fechar comparador" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="coz-inline-actions">
+        <button type="button" class="btn-ghost" id="comp-fixar-a-btn">Fixar prato atual como A</button>
+        <button type="button" class="btn-ghost" id="comp-carregar-a-btn" hidden>Carregar prato A</button>
+      </div>
+      <div class="comp-grid" id="comp-grid"></div>
+    </div>
+  </div>
+</dialog>
+
+<section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
 
 <div class="pwa-update-bar" id="pwa-update-bar" role="status" hidden>
   <span>Saiu atualização nova da calculadora.</span>
@@ -4862,9 +4944,19 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.1';
+  var NOVIDADES_VERSAO = 'v3.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.2',
+      titulo: 'Impressão de mesa, Planejador de Banquete e Comparador A vs B',
+      novo: [
+        'Botão Imprimir / PDF na Ficha (e na paleta Ctrl+K) gerando uma folha limpa de mesa (@media print) com Perfil, Cardápio, Efeitos no Grupo, Estoque de Ramos, Frascos Prontos e Caderno.',
+        'Planejador de Banquete no painel de resultado para calcular lotes, porções da Despensa, ramos faltantes e custo para alimentar N aliados de uma vez, já enviando pro Cardápio com Desfazer.',
+        'Comparador A vs B para fixar um prato de referência e comparar CD, custo em ramos, mutações, temperos e duração lado a lado com o prato atual.'
+      ],
+      alterado: []
+    },
     {
       versao: 'v3.1',
       titulo: 'Cartão em 1 clique, Frascos do Mixologista, Forrageamento e Validade 24h',
@@ -5398,6 +5490,92 @@ function resumoFrascos(lista) {
     totalUnidades: totalUn,
     totalPesoKg: totalKg,
     resumoTexto: texto
+  };
+}
+// Regras puras da v3.2: Planejador de Banquete e Comparador de Pratos (A vs B).
+
+function calcBanquete(st, qtdAliados, estRamos, rcOpt) {
+  var s = st || estadoPadrao();
+  var n = Math.max(1, Math.min(20, Math.floor(num(qtdAliados, 4))));
+  var calc = calcCozinha(s);
+  var prog = progressoNivel(clampNivel(s.nivel), s.iniciado);
+  var rc = rcOpt || (typeof regrasCasa !== 'undefined' ? regrasCasa : null);
+  var limAtivas = (rc && rc.limiteAtivasModo === 'custom') ? rc.limiteAtivasCustom : prog.bp;
+  var isPetisco = calc.formatoInfo.formato === 'petisco';
+  var mediaPetiscos = Math.max(1, prog.dadosPetiscos * 2.5);
+  var lotes = isPetisco ? Math.max(1, Math.ceil(n / mediaPetiscos)) : n;
+  var porcoesCriatura = calc.formatoInfo.semMutacoes ? 0 : lotes;
+
+  var ramosTotais = {};
+  Object.keys(calc.custoTemperos.ramosAgregados || {}).forEach(function (rid) {
+    ramosTotais[rid] = calc.custoTemperos.ramosAgregados[rid] * lotes;
+  });
+
+  var est = estRamos || estoqueRamosVazio();
+  var faltandoRamos = [];
+  var multEco = rc ? rc.multEconomia : 1;
+  var descPct = rc ? rc.artesaoDescPct : ARTESAO_DESCONTO;
+  var cheioFalt = 0;
+
+  Object.keys(ramosTotais).forEach(function (rid) {
+    var nec = ramosTotais[rid];
+    var tem = Math.max(0, Math.floor(num(est[rid], 0)));
+    if (nec > tem) {
+      var falta = nec - tem;
+      var rObj = RAMOS_MAP[rid];
+      var precoUnit = (rObj ? rObj.preco : 5) * multEco;
+      cheioFalt += falta * precoUnit;
+      faltandoRamos.push({ id: rid, nome: rObj ? rObj.nome : rid, falta: falta, subtotalCheio: falta * precoUnit });
+    }
+  });
+
+  var usaDisc = s.artesao !== false;
+  var custoFaltantesPo = cheioFalt > 0 ? minimoPc(cheioFalt * (usaDisc ? (1 - descPct / 100) : 1)) : 0;
+  var custoTotalPo = Math.round((calc.custoTemperos.final || 0) * lotes * 100) / 100;
+
+  return {
+    qtdAliados: n,
+    lotes: lotes,
+    formato: calc.formatoInfo.formato,
+    formatoNome: calc.formatoInfo.nome,
+    porcoesCriatura: porcoesCriatura,
+    ramosTotais: ramosTotais,
+    faltandoRamos: faltandoRamos,
+    custoTotalPo: custoTotalPo,
+    custoFaltantesPo: custoFaltantesPo,
+    excedeLimiteAtivas: !!calc.formatoInfo.contaLimiteAtivas && lotes > limAtivas,
+    limiteAtivas: limAtivas
+  };
+}
+
+function resumoCurtoPrato(st) {
+  var s = st || estadoPadrao();
+  var calc = calcCozinha(s);
+  var semMut = !!calc.formatoInfo.semMutacoes;
+  var nome = calc.formatoInfo.nome + (!semMut && s.criaturaNome ? ' de ' + s.criaturaNome : '');
+  return {
+    nome: nome,
+    formato: calc.formatoInfo.formato,
+    formatoNome: calc.formatoInfo.nome,
+    cd: calc.cd,
+    custoPo: Math.round((calc.custoTemperos.final || 0) * 100) / 100,
+    mutacoesCount: semMut ? 0 : (Array.isArray(s.mutacoes) ? s.mutacoes.length : 0),
+    temperosCount: calc.custoTemperos.itens.length + (calc.caosTempero ? 1 : 0),
+    duracao: calc.formatoInfo.duracao,
+    rende: calc.formatoInfo.quantidade
+  };
+}
+
+function compararPratos(stA, stB) {
+  var a = resumoCurtoPrato(stA);
+  var b = resumoCurtoPrato(stB);
+  return {
+    a: a,
+    b: b,
+    diffCd: b.cd - a.cd,
+    diffCustoPo: Math.round((b.custoPo - a.custoPo) * 100) / 100,
+    diffMutacoes: b.mutacoesCount - a.mutacoesCount,
+    diffTemperos: b.temperosCount - a.temperosCount
   };
 }
 // Regras puras da Carteira (PO/PP/PC), Caderno da Cozinha, Resumo pro Mestre, Ficha .md e CSV.
@@ -14761,6 +14939,230 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
       persistirCampanha();
     }, 9000);
   }
+  // v3.2: Folha de Impressão (@media print), Planejador de Banquete e Comparador A vs B
+  var printFichaBtn = document.getElementById('print-ficha-btn');
+  var printSheetEl = document.getElementById('print-sheet');
+  var banqueteBtn = document.getElementById('banquete-btn');
+  var banqueteDlg = document.getElementById('banquete-dialog');
+  var banqueteClose = document.getElementById('banquete-close');
+  var banqAliadosIn = document.getElementById('banq-aliados');
+  var banqPresetBtns = Array.prototype.slice.call(document.querySelectorAll('#banquete-dialog [data-banq-n]'));
+  var banqResumoEl = document.getElementById('banq-resumo');
+  var banqAddBtn = document.getElementById('banq-add-btn');
+
+  var compararBtn = document.getElementById('comparar-btn');
+  var comparadorDlg = document.getElementById('comparador-dialog');
+  var comparadorClose = document.getElementById('comparador-close');
+  var compFixarABtn = document.getElementById('comp-fixar-a-btn');
+  var compCarregarABtn = document.getElementById('comp-carregar-a-btn');
+  var compGridEl = document.getElementById('comp-grid');
+
+  var pratoRefA = null;
+  var ultimoFocoBanq = null;
+  var ultimoFocoComp = null;
+
+  function escPrint(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function montarFolhaImpressao() {
+    if (!printSheetEl) return;
+    var p = typeof personagemAtivo === 'function' ? personagemAtivo() : null;
+    var calc = calcCozinha(state);
+    var nv = clampNivel(state.nivel);
+    var prog = progressoNivel(nv, state.iniciado);
+    var arqObj = arquetipoById(state.arquetipo);
+    var cart = sanitizarCarteira(typeof carteira !== 'undefined' ? carteira : carteiraPadrao());
+    var frRes = typeof resumoFrascos === 'function' ? resumoFrascos(typeof frascos !== 'undefined' ? frascos : []) : { totalUnidades: 0, resumoTexto: '' };
+
+    var ramosLinhas = RAMOS_DB
+      .filter(function (r) { return (estoqueRamos[r.id] || 0) > 0; })
+      .map(function (r) { return '<li>' + escPrint(r.nome) + ': <strong>' + estoqueRamos[r.id] + '</strong></li>'; });
+
+    var cardLinhas = (cardapio || []).map(function (it) {
+      return '<li>[' + (it.feito ? 'x' : ' ') + '] <strong>' + escPrint(it.nome) + '</strong> ×' + (it.qtd || 1) + ' (CD ' + it.cd + ') — ' + escPrint(it.detalhes) + '</li>';
+    });
+
+    var grpLinhas = (grupo || []).map(function (al) {
+      return '<li><strong>' + escPrint(al.nome) + ':</strong> ' + escPrint(al.prato || 'Sem prato') + (al.bebida ? ' | Bebida: ' + escPrint(al.bebida) : '') + '</li>';
+    });
+
+    printSheetEl.innerHTML =
+      '<h1>' + escPrint(p ? p.nome : 'Cozinha do Cozinheiro') + ' — Nv. ' + nv + (arqObj ? ' · ' + escPrint(arqObj.nome) : '') + '</h1>' +
+      '<p><strong>CD de Degustação:</strong> ' + calc.cd + ' (BP +' + prog.bp + ') · <strong>Petiscos:</strong> ' + prog.dadosPetiscos + 'd4 · <strong>Carteira:</strong> ' + escPrint(fmtMoeda(carteiraTotalPo(cart))) + ' (' + cart.po + ' PO, ' + cart.pp + ' PP, ' + cart.pc + ' PC)</p>' +
+      '<div class="print-cols">' +
+        '<div>' +
+          '<h2>Cardápio da Sessão</h2>' +
+          (cardLinhas.length ? '<ul>' + cardLinhas.join('') + '</ul>' : '<p>Nenhum prato no cardápio.</p>') +
+          '<h2>Efeitos Ativos no Grupo</h2>' +
+          (grpLinhas.length ? '<ul>' + grpLinhas.join('') + '</ul>' : '<p>Nenhum aliado cadastrado.</p>') +
+        '</div>' +
+        '<div>' +
+          '<h2>Estoque dos 8 Ramos</h2>' +
+          (ramosLinhas.length ? '<ul>' + ramosLinhas.join('') + '</ul>' : '<p>Nenhum ramo em estoque.</p>') +
+          '<h2>Frascos Prontos</h2>' +
+          (frRes.totalUnidades ? '<p>' + escPrint(frRes.resumoTexto) + ' (' + escPrint(fmtKg(frRes.totalPesoKg)) + ')</p>' : '<p>Nenhum frasco pronto.</p>') +
+          '<h2>Caderno</h2>' +
+          '<p>' + escPrint((caderno && caderno.notas) ? caderno.notas : 'Sem anotações.') + '</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function imprimirFichaMesa() {
+    montarFolhaImpressao();
+    if (typeof fecharFicha === 'function') fecharFicha();
+    setTimeout(function () { window.print(); }, 60);
+  }
+  if (printFichaBtn) printFichaBtn.addEventListener('click', imprimirFichaMesa);
+
+  // Planejador de Banquete
+  function renderBanquete() {
+    if (!banqResumoEl) return;
+    var n = Math.max(1, Math.min(20, Math.floor(num(banqAliadosIn ? banqAliadosIn.value : 4, 4))));
+    var res = calcBanquete(state, n, estoqueRamos);
+    banqResumoEl.innerHTML = '';
+    var linhas = [
+      ['Prato base', res.formatoNome + (state.criaturaNome ? ' de ' + state.criaturaNome : '')],
+      ['Lotes / pratos necessários', res.lotes + (res.formato === 'petisco' ? ' lote(s) de petiscos' : ' prato(s)')],
+      ['Porções da Despensa', res.porcoesCriatura ? (res.porcoesCriatura + ' porção(ões)') : 'Não consome carne'],
+      ['Custo total dos ramos', fmtMoeda(res.custoTotalPo)],
+      ['Custo só dos ramos faltantes', fmtMoeda(res.custoFaltantesPo)]
+    ];
+    linhas.forEach(function (pair) {
+      var r = document.createElement('div');
+      r.className = 'diag-row';
+      r.innerHTML = '<span>' + escPrint(pair[0]) + '</span><strong>' + escPrint(pair[1]) + '</strong>';
+      banqResumoEl.appendChild(r);
+    });
+    if (res.faltandoRamos.length) {
+      var pf = document.createElement('p');
+      pf.className = 'coz-sel-desc';
+      pf.style.margin = '4px 0 0';
+      pf.textContent = 'Faltam no estoque: ' + res.faltandoRamos.map(function (f) { return f.falta + '× ' + f.nome; }).join(', ') + '.';
+      banqResumoEl.appendChild(pf);
+    }
+    if (res.excedeLimiteAtivas) {
+      var pw = document.createElement('p');
+      pw.className = 'coz-sel-desc';
+      pw.style.margin = '4px 0 0';
+      pw.style.color = 'var(--warn, #d69e2e)';
+      pw.textContent = 'Atenção: ' + res.lotes + ' refeições passam do seu limite de ' + res.limiteAtivas + ' ativas ao mesmo tempo.';
+      banqResumoEl.appendChild(pw);
+    }
+  }
+
+  function abrirBanquete() {
+    if (!banqueteDlg) return;
+    ultimoFocoBanq = document.activeElement;
+    renderBanquete();
+    banqueteDlg.showModal();
+  }
+  function fecharBanquete() {
+    if (banqueteDlg && banqueteDlg.open) banqueteDlg.close();
+  }
+  if (banqueteBtn) banqueteBtn.addEventListener('click', abrirBanquete);
+  if (banqueteClose) banqueteClose.addEventListener('click', fecharBanquete);
+  if (banqueteDlg) {
+    banqueteDlg.addEventListener('close', function () {
+      if (ultimoFocoBanq && typeof ultimoFocoBanq.focus === 'function') ultimoFocoBanq.focus();
+    });
+    banqueteDlg.addEventListener('click', function (ev) { if (ev.target === banqueteDlg) fecharBanquete(); });
+  }
+  if (banqAliadosIn) banqAliadosIn.addEventListener('input', renderBanquete);
+  banqPresetBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (banqAliadosIn) banqAliadosIn.value = b.dataset.banqN;
+      renderBanquete();
+    });
+  });
+  if (banqAddBtn) {
+    banqAddBtn.addEventListener('click', function () {
+      var n = Math.max(1, Math.min(20, Math.floor(num(banqAliadosIn ? banqAliadosIn.value : 4, 4))));
+      var res = calcBanquete(state, n, estoqueRamos);
+      var prev = cardapio.slice();
+      var item = pratoAtualResumo();
+      item.qtd = res.lotes;
+      cardapio.push(item);
+      saveCardapio();
+      renderCardapio();
+      fecharBanquete();
+      showToast('Banquete adicionado ao Cardápio: ' + res.lotes + '× ' + item.nome + '.', 'Desfazer', function () {
+        cardapio = prev;
+        saveCardapio();
+        renderCardapio();
+      });
+    });
+  }
+
+  // Comparador A vs B
+  function renderComparador() {
+    if (!compGridEl) return;
+    if (!pratoRefA) pratoRefA = JSON.parse(JSON.stringify(state));
+    if (compCarregarABtn) compCarregarABtn.hidden = !pratoRefA;
+    var cmp = compararPratos(pratoRefA, state);
+
+    function fmtDelta(n, suf, isMoney) {
+      if (n === 0) return 'igual';
+      var sinal = n > 0 ? '+' : '−';
+      return sinal + (isMoney ? fmtMoeda(Math.abs(n)) : (Math.abs(n) + (suf || '')));
+    }
+
+    function cardHtml(rotulo, p, deltas) {
+      return '<div class="diag-box">' +
+        '<h3>' + escPrint(rotulo) + '</h3>' +
+        '<p class="coz-sel-title" style="margin:0 0 4px">' + escPrint(p.nome) + '</p>' +
+        '<div class="diag-row"><span>CD de Degustação</span><strong>CD ' + p.cd + (deltas ? ' (' + deltas.cd + ')' : '') + '</strong></div>' +
+        '<div class="diag-row"><span>Custo em ramos</span><strong>' + escPrint(fmtMoeda(p.custoPo)) + (deltas ? ' (' + deltas.custo + ')' : '') + '</strong></div>' +
+        '<div class="diag-row"><span>Mutações</span><strong>' + p.mutacoesCount + (deltas ? ' (' + deltas.mut + ')' : '') + '</strong></div>' +
+        '<div class="diag-row"><span>Temperos</span><strong>' + p.temperosCount + '</strong></div>' +
+        '<div class="diag-row"><span>Rende</span><strong>' + escPrint(p.rende) + '</strong></div>' +
+        '<div class="diag-row"><span>Duração</span><strong>' + escPrint(p.duracao) + '</strong></div>' +
+      '</div>';
+    }
+
+    compGridEl.innerHTML =
+      cardHtml('Prato A (Referência)', cmp.a, null) +
+      cardHtml('Prato B (Atual)', cmp.b, {
+        cd: fmtDelta(cmp.diffCd),
+        custo: fmtDelta(cmp.diffCustoPo, '', true),
+        mut: fmtDelta(cmp.diffMutacoes)
+      });
+  }
+
+  function abrirComparador() {
+    if (!comparadorDlg) return;
+    ultimoFocoComp = document.activeElement;
+    renderComparador();
+    comparadorDlg.showModal();
+  }
+  function fecharComparador() {
+    if (comparadorDlg && comparadorDlg.open) comparadorDlg.close();
+  }
+  if (compararBtn) compararBtn.addEventListener('click', abrirComparador);
+  if (comparadorClose) comparadorClose.addEventListener('click', fecharComparador);
+  if (comparadorDlg) {
+    comparadorDlg.addEventListener('close', function () {
+      if (ultimoFocoComp && typeof ultimoFocoComp.focus === 'function') ultimoFocoComp.focus();
+    });
+    comparadorDlg.addEventListener('click', function (ev) { if (ev.target === comparadorDlg) fecharComparador(); });
+  }
+  if (compFixarABtn) {
+    compFixarABtn.addEventListener('click', function () {
+      pratoRefA = JSON.parse(JSON.stringify(state));
+      renderComparador();
+      showToast('Prato atual fixado como Referência A.');
+    });
+  }
+  if (compCarregarABtn) {
+    compCarregarABtn.addEventListener('click', function () {
+      if (!pratoRefA) return;
+      state = mergeEstado(JSON.parse(JSON.stringify(pratoRefA)));
+      saveState();
+      hydrateForm();
+      fecharComparador();
+      showToast('Prato A carregado no formulário.');
+    });
+  }
   // Ficha do Cozinheiro (Alt+F), Paleta de comandos (Ctrl+K) e Atalhos de teclado (?)
   var fichaBtn = document.getElementById('ficha-btn');
   var fichaDlg = document.getElementById('ficha-dialog');
@@ -14848,6 +15250,9 @@ function resumirSessao(fotoInicio, ctxFim, nomePers) {
     { nome: 'Abrir Regras da Casa', atalho: '', run: function () { abrirFicha('coz-regras-casa-details'); } },
     { nome: 'Abrir Enciclopédia de Criaturas e Mutações', atalho: '', run: function () { if (typeof abrirEnciclopedia === 'function') abrirEnciclopedia('criaturas'); } },
     { nome: 'Gerar Cartão PNG 2× HD do Prato', atalho: '', run: function () { if (typeof abrirCartaoPrato === 'function') abrirCartaoPrato(); } },
+    { nome: 'Abrir Planejador de Banquete', atalho: '', run: function () { if (typeof abrirBanquete === 'function') abrirBanquete(); } },
+    { nome: 'Comparar dois pratos (A vs B)', atalho: '', run: function () { if (typeof abrirComparador === 'function') abrirComparador(); } },
+    { nome: 'Imprimir Folha de Mesa / PDF', atalho: '', run: function () { if (typeof imprimirFichaMesa === 'function') imprimirFichaMesa(); } },
     { nome: 'Abrir Efeitos Ativos no Grupo', atalho: '', run: function () { abrirFicha('coz-grupo-details'); } },
     { nome: 'Abrir Caderno da Cozinha', atalho: '', run: function () { abrirFicha('coz-caderno-details'); } },
     { nome: 'Abrir Economia de Ação em Combate', atalho: '', run: function () { abrirFicha('coz-economia-details'); } },

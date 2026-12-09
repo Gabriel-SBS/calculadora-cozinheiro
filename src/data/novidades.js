@@ -1,9 +1,19 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v3.1';
+  var NOVIDADES_VERSAO = 'v3.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v3.2',
+      titulo: 'Impressão de mesa, Planejador de Banquete e Comparador A vs B',
+      novo: [
+        'Botão Imprimir / PDF na Ficha (e na paleta Ctrl+K) gerando uma folha limpa de mesa (@media print) com Perfil, Cardápio, Efeitos no Grupo, Estoque de Ramos, Frascos Prontos e Caderno.',
+        'Planejador de Banquete no painel de resultado para calcular lotes, porções da Despensa, ramos faltantes e custo para alimentar N aliados de uma vez, já enviando pro Cardápio com Desfazer.',
+        'Comparador A vs B para fixar um prato de referência e comparar CD, custo em ramos, mutações, temperos e duração lado a lado com o prato atual.'
+      ],
+      alterado: []
+    },
     {
       versao: 'v3.1',
       titulo: 'Cartão em 1 clique, Frascos do Mixologista, Forrageamento e Validade 24h',

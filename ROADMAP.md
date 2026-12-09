@@ -39,7 +39,7 @@ Este documento organiza como a **Cozinha do Cozinheiro** evolui daqui para frent
 - [x] **v3.1 — Cartão em 1 clique, Frascos do Mixologista, Forrageamento e Validade 24h**
   Botão `Cartão` direto no Cardápio e no Livro de Receitas, inventário de **Frascos Prontos** do Mixologista (ligado ao Barril Arcano, Condensado e Resumo p/ Mestre), guia rápido de **Forrageamento (p. 148)** com `+1 forrageado` na tabela dos 8 Ramos e selo de validade **24h** nos Petiscos do Cardápio.
 
-- [ ] **v3.2 — Impressão de mesa, Planejador de Banquete e Comparador**
+- [x] **v3.2 — Impressão de mesa, Planejador de Banquete e Comparador**
   Folha limpa de impressão (`@media print` / PDF), **Planejador de Banquete** para alimentar `N` aliados na sessão e **Comparador A vs B** de dois pratos.
 
 ### Bloco 2: Profundidade dos Arquétipos e Combate

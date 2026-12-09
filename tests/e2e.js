@@ -210,6 +210,23 @@ const path = require('path');
   await page.locator('#coz-ramos-grid button', { hasText: '+1 forrageado' }).first().click();
   await page.click('#tab-cozinha');
 
+  // 11) v3.2: Planejador de Banquete (enviar pro Cardápio + Desfazer) e Comparador A vs B
+  await page.click('#banquete-btn');
+  await page.waitForFunction(() => document.getElementById('banquete-dialog').open);
+  await page.locator('#banquete-dialog [data-banq-n="5"]').click();
+  await page.click('#banq-add-btn');
+  await page.waitForFunction(() => !document.getElementById('banquete-dialog').open);
+  const afterBanq = await page.locator('#lista-items li').count();
+  if (afterBanq !== 2) throw new Error('Banquete não adicionou ao Cardápio: ' + afterBanq);
+  await page.click('#toast-undo');
+
+  await page.click('#comparar-btn');
+  await page.waitForFunction(() => document.getElementById('comparador-dialog').open);
+  const compBoxes = await page.locator('#comp-grid .diag-box').count();
+  if (compBoxes !== 2) throw new Error('Comparador não renderizou 2 cards A/B: ' + compBoxes);
+  await page.click('#comparador-close');
+  await page.waitForFunction(() => !document.getElementById('comparador-dialog').open);
+
   // Testar + Cardápio direto no Livro de Receitas
   await page.locator('#coz-receitas-list button', { hasText: '+ Cardápio' }).first().click();
   const cardPlusCount = await page.locator('#lista-items li').count();
@@ -337,7 +354,7 @@ const path = require('path');
     console.error('Erros no console/página:', errors);
     process.exit(1);
   }
-  console.log('E2E Cozinheiro OK: 13 fluxos sem erros.');
+  console.log('E2E Cozinheiro OK: 14 fluxos sem erros.');
 })().catch((err) => {
   console.error(err);
   process.exit(1);
