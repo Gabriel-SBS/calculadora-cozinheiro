@@ -3046,3 +3046,20 @@
     padding: 6px 0 10px;
     margin-bottom: 8px;
   }
+
+  /* v4.0 consolidação visual: hierarquia de títulos e ritmo de espaçamento em modais/seções */
+  .nov-head h2 {
+    font-size: clamp(20px, 2.4vw, 24px);
+    letter-spacing: -0.015em;
+  }
+  .section-head h2 {
+    font-size: clamp(19px, 2.2vw, 22px);
+    letter-spacing: -0.01em;
+  }
+  .ficha-body {
+    gap: 14px;
+  }
+  .diag-box {
+    gap: 8px;
+    padding: 13px 15px;
+  }

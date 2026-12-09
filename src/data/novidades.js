@@ -9,7 +9,7 @@
       titulo: 'Motor Portável, Bancada Multiversal e Transferência entre Personagens',
       novo: [
         'Modo Embutido (?embed=1) e protocolo postMessage (bancada:pronto, bancada:tema, bancada:abrir-aba e bancada:pedir-resumo) para rodar a Cozinha do Cozinheiro integrada dentro do site unificado do Segredos do Multiverso / Bancada Multiversal.',
-        'Transferência de ouro (PO) entre Personagens locais dentro da janela Personagens & Mesas, registrando a movimentação no histórico da Carteira dos dois lados com Desfazer.'
+        'Transferência de ouro (PO), pratos do Cardápio e Frascos Prontos entre Personagens locais dentro da janela Personagens & Mesas, registrando a movimentação nos dois lados com Desfazer.'
       ],
       alterado: [
         'Fecha o ciclo v3.1–v4.0 consolidando a arquitetura modular, cobertura de testes unitários e E2E, acessibilidade/mobile, armazenamento schema v4 e ponte com a Calculadora do Forjador.'

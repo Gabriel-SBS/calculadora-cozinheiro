@@ -6,6 +6,12 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
+async function runStage(nome, fn) {
+  if (ONLY && nome !== ONLY) return;
+  await fn();
+}
+
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -304,14 +310,20 @@ const path = require('path');
   await page.waitForFunction(() => !document.getElementById('diag-dialog').open);
   await page.click('#toast-undo');
 
-  // 17) v4.0: Transferência de PO entre Personagens + Modo Embutido (?embed=1)
-  await page.click('#pers-btn');
-  await page.waitForFunction(() => document.getElementById('personagens-dialog').open);
-  await page.fill('#pers-transf-ouro', '15');
-  await page.click('#pers-transf-btn');
-  await page.click('#toast-undo');
-  await page.click('#personagens-close');
-  await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
+  // 17) v4.0: Transferência completa (PO + Prato + Frasco) entre Personagens + Modo Embutido (?embed=1)
+  await runStage('v4', async () => {
+    await page.click('#pers-btn');
+    await page.waitForFunction(() => document.getElementById('personagens-dialog').open);
+    await page.fill('#pers-transf-ouro', '15');
+    const pratoOptVal = await page.locator('#pers-transf-prato option').nth(1).getAttribute('value');
+    if (pratoOptVal != null) await page.selectOption('#pers-transf-prato', pratoOptVal);
+    const frascoOptVal = await page.locator('#pers-transf-frasco option').nth(1).getAttribute('value');
+    if (frascoOptVal) await page.selectOption('#pers-transf-frasco', frascoOptVal);
+    await page.click('#pers-transf-btn');
+    await page.click('#toast-undo');
+    await page.click('#personagens-close');
+    await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
+  });
 
   const embedPage = await context.newPage();
   embedPage.on('pageerror', (e) => errors.push('EMBED: ' + e.message));

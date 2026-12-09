@@ -32,6 +32,8 @@
   var persTransfBox = document.getElementById('pers-transf-box');
   var persTransfDest = document.getElementById('pers-transf-dest');
   var persTransfOuro = document.getElementById('pers-transf-ouro');
+  var persTransfPrato = document.getElementById('pers-transf-prato');
+  var persTransfFrasco = document.getElementById('pers-transf-frasco');
   var persTransfBtn = document.getElementById('pers-transf-btn');
 
   var mesaNovaNomeIn = document.getElementById('mesa-nova-nome');
@@ -594,6 +596,24 @@
         op.textContent = o.nome;
         persTransfDest.appendChild(op);
       });
+      if (persTransfPrato) {
+        persTransfPrato.innerHTML = '<option value="">Sem prato</option>';
+        (cardapio || []).forEach(function (it, idxC) {
+          var opP = document.createElement('option');
+          opP.value = String(idxC);
+          opP.textContent = it.nome + ' (CD ' + it.cd + ')';
+          persTransfPrato.appendChild(opP);
+        });
+      }
+      if (persTransfFrasco) {
+        persTransfFrasco.innerHTML = '<option value="">Sem frasco</option>';
+        (typeof frascos !== 'undefined' ? frascos : []).forEach(function (fr) {
+          var opF = document.createElement('option');
+          opF.value = fr.id;
+          opF.textContent = fr.nome + ' (' + fr.qtd + '×)';
+          persTransfFrasco.appendChild(opF);
+        });
+      }
     }
   }
 
@@ -820,7 +840,16 @@
     persTransfBtn.addEventListener('click', function () {
       var destId = persTransfDest ? persTransfDest.value : '';
       var valorPo = num(persTransfOuro ? persTransfOuro.value : 0, 0);
-      if (valorPo <= 0) { showToast('Informe um valor em PO maior que zero.'); return; }
+      var pratoVal = persTransfPrato ? persTransfPrato.value : '';
+      var frascoVal = persTransfFrasco ? persTransfFrasco.value : '';
+      var opts = {};
+      if (valorPo > 0) opts.ouroPo = valorPo;
+      if (pratoVal !== '') opts.pratoIdx = Number(pratoVal);
+      if (frascoVal) opts.frascoId = frascoVal;
+      if (!opts.ouroPo && opts.pratoIdx == null && !opts.frascoId) {
+        showToast('Escolha um valor em PO, um prato ou um frasco para transferir.');
+        return;
+      }
       persistirCampanha();
       var origIdx = -1, destIdx = -1;
       personagens.forEach(function (p, i) {
@@ -829,15 +858,24 @@
       });
       if (origIdx < 0 || destIdx < 0) return;
       var prevPers = JSON.parse(JSON.stringify(personagens));
-      var res = transferirEntrePersonagens(personagens[origIdx], personagens[destIdx], { ouroPo: valorPo });
+      var res = transferirEntrePersonagens(personagens[origIdx], personagens[destIdx], opts);
       if (!res.ok) { showToast(res.erro); return; }
       personagens[origIdx] = res.origem;
       personagens[destIdx] = res.destino;
       carteira = sanitizarCarteira(res.origem.dados.carteira);
+      cardapio = Array.isArray(res.origem.dados.cardapio) ? res.origem.dados.cardapio : [];
+      if (typeof frascos !== 'undefined') frascos = sanitizarFrascos(res.origem.dados.frascos);
       saveCarteira();
+      saveCardapio();
+      if (typeof saveFrascos === 'function') saveFrascos();
       renderCarteira();
+      renderCardapio();
+      if (typeof renderFrascos === 'function') renderFrascos();
       persistirCampanha();
+      renderPersonagensLista();
       if (persTransfOuro) persTransfOuro.value = '';
+      if (persTransfPrato) persTransfPrato.value = '';
+      if (persTransfFrasco) persTransfFrasco.value = '';
       showToast(res.resumo, 'Desfazer', function () {
         personagens = prevPers;
         aplicarPersonagemNaTela(personagemAtivo());
