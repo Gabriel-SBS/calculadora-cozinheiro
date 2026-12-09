@@ -26,6 +26,7 @@
     arquetiposExtras: [],
     arquetipoVersatil: { '6': '', '10': '', '14': '' },
     arquetipoDuplo: '',
+    cozInvocacao: false,
     modoProgressao: true,
     caminho7: 'buffet',
     iniciado: false,

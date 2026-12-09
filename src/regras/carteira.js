@@ -127,6 +127,9 @@ function gerarResumoMestre(ctx) {
     '• **CD de Degustação:** ' + calc.cd + ' (BP +' + prog.bp + ' · CON ' + (con >= 0 ? '+' : '') + con + ')',
     '• **Carteira:** ' + fmtMoeda(carteiraTotalPo(cart)) + ' (' + cart.po + ' PO, ' + cart.pp + ' PP, ' + cart.pc + ' PC)'
   ];
+  if (st.cozInvocacao && nv >= 4) {
+    linhas.push('• **Talento:** Cozinheiro de Invocação (p. 212 — pode cozinhar com criaturas invocadas)');
+  }
 
   var pend = card.filter(function (it) { return !it.feito; });
   if (pend.length) {
