@@ -116,7 +116,7 @@
       repetivel: true,
       duracao: '1 hora',
       prerequisito: 'A criatura-fonte deve respirar de modo distinto (aquática, anfíbia, meio exótico ou sem respiração).',
-      efeito: 'Adquire respiração Aquática, Anfíbia, em meios não usuais não mágicos (cinzas, enxofre, fumaça, poeira) ou Sem respiração pela duração.'
+      efeito: 'Adquire respiração Aquática (só respira embaixo d\'água, perdendo respiração aérea), Anfíbia, em meios não usuais não mágicos (cinzas, enxofre, fumaça, poeira) ou Sem respiração pela duração.'
     },
     {
       id: 'forca_superior',

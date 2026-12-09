@@ -307,9 +307,13 @@ test('Compatibilidade de tempero com formato, Cozinha do Caos (0 PO) e Iniciado 
   assert.equal(av1.length, 1);
   const av2 = app.avaliarTemperosFormato(estado({ nivel: 5, formato: 'petisco', temperos: ['condimento_aerodinamico'] }));
   assert.equal(av2.length, 0);
-  // Fartura em Petisco gera aviso; em Refeição não
+  // Fartura vale em Refeição e Petisco (p. 33); em Bebida gera aviso
   const av3 = app.avaliarTemperosFormato(estado({ nivel: 5, formato: 'petisco', temperos: ['tempero_fartura'] }));
-  assert.equal(av3.length, 1);
+  assert.equal(av3.length, 0);
+  const av3b = app.avaliarTemperosFormato(estado({ nivel: 10, arquetipo: 'mixologista', formato: 'bebida', temperos: ['tempero_fartura'] }));
+  assert.equal(av3b.length, 1);
+  // Néctar do Desejo não soma +1 CD no formato comum (p. 32)
+  assert.equal(app.cdDegustacao(estado({ nivel: 5, modCon: 3, formato: 'comum', temperos: ['nectar_desejo'] })), 14);
 
   // Cozinha do Caos (Exótico nv. 10, 2 tipos, Refeição): Néctar grátis dá +1 CD sem custo
   const sCaos = estado({
@@ -459,10 +463,11 @@ test('Catálogo de criaturas, Kit nv. 1 da Despensa, Defumador e Alimento Comum/
   }
   assert.equal(app.DESPENSA_KIT_INICIAL.length, 3);
 
-  // Defumador (Hell's Kitchen nv. 10+ em Refeição Mágica)
-  assert.equal(app.defumadorElegivel(estado({ nivel: 9, arquetipo: 'hells_kitchen', formato: 'refeicao' })), false);
-  assert.equal(app.defumadorElegivel(estado({ nivel: 10, arquetipo: 'hells_kitchen', formato: 'refeicao' })), true);
-  assert.equal(app.defumadorElegivel(estado({ nivel: 10, arquetipo: 'hells_kitchen', formato: 'petisco' })), false);
+  // Defumador (Hell's Kitchen nv. 10+ em Refeição Mágica de carne de Corruptor, p. 38)
+  assert.equal(app.defumadorElegivel(estado({ nivel: 9, arquetipo: 'hells_kitchen', formato: 'refeicao', criaturaTipos: ['Corruptor'] })), false);
+  assert.equal(app.defumadorElegivel(estado({ nivel: 10, arquetipo: 'hells_kitchen', formato: 'refeicao', criaturaTipos: ['Corruptor'] })), true);
+  assert.equal(app.defumadorElegivel(estado({ nivel: 10, arquetipo: 'hells_kitchen', formato: 'refeicao', criaturaTipos: ['Besta'] })), false);
+  assert.equal(app.defumadorElegivel(estado({ nivel: 10, arquetipo: 'hells_kitchen', formato: 'petisco', criaturaTipos: ['Corruptor'] })), false);
 
   // Alimento Comum / Poção (p. 32): aceita os 5 temperos gerais, avisa nos de prato mágico
   const fComum = app.infoFormato(estado({ nivel: 5, formato: 'comum' }));
@@ -885,10 +890,17 @@ test('v3.3: Sugestor de combinação da Despensa (Exótico), alertas do Barril (
   assert.equal(al[1].diasParaEncher, 1);
 
   const tatA = app.resumoTaticoArquetipo('acougueiro', estado({ nivel: 10, arquetipo: 'acougueiro' }));
-  assert.equal(tatA.length, 2);
-  assert.match(tatA[1].texto, /CD 14/);
+  assert.equal(tatA.length, 3);
+  assert.match(tatA[0].titulo, /Afiado/);
+  assert.match(tatA[2].titulo, /Chapa Quente/);
   const tatH = app.resumoTaticoArquetipo('hells_kitchen', estado({ nivel: 14, arquetipo: 'hells_kitchen' }));
   assert.equal(tatH.length, 4);
+  assert.match(tatH[0].titulo, /Demonologia/);
+  assert.match(tatH[1].titulo, /Churrasco/);
+  assert.match(tatH[3].texto, /10d10/);
+  // Barril Arcano: líquido gratuito (Água pura, 0 pc) produz 3 L/dia mesmo com poDia=0 (p. 37)
+  const bAgua = app.calcBarril([{ nome: 'Água pura', preco: 0, moeda: 'pc', volumeUnidade: 1, poDia: 0, poDiaMoeda: 'po', litros: 0, barato: true }]);
+  assert.equal(bAgua.compartimentos[0].litrosPorDia, 3);
 });
 
 test('v3.5: Pacote Completo de Campanha, Estatísticas do Cozinheiro e Macros VTT', () => {
