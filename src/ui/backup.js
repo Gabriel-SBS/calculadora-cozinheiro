@@ -424,3 +424,61 @@
       });
     });
   }
+
+  // Ponte Bancada Multiversal (Cozinheiro <-> Forjador)
+  var ponteExportBtn = document.getElementById('ponte-export-btn');
+  var ponteImportMergeBtn = document.getElementById('ponte-import-merge-btn');
+  var ponteImportReplaceBtn = document.getElementById('ponte-import-replace-btn');
+  var ponteImportFile = document.getElementById('ponte-import-file');
+  var ponteImportModo = 'merge';
+
+  if (ponteExportBtn) {
+    ponteExportBtn.addEventListener('click', function () {
+      var pkt = montarPacoteBancada({ carteira: carteira, estoqueRamos: estoqueRamos, regrasCasa: regrasCasa });
+      baixarArquivo('bancada-pacote-cozinheiro-' + Date.now().toString(36) + '.json', JSON.stringify(pkt, null, 2), 'application/json;charset=utf-8');
+      showToast('Pacote da Ponte Bancada (.json) exportado.');
+    });
+  }
+  if (ponteImportMergeBtn && ponteImportFile) {
+    ponteImportMergeBtn.addEventListener('click', function () { ponteImportModo = 'merge'; ponteImportFile.click(); });
+  }
+  if (ponteImportReplaceBtn && ponteImportFile) {
+    ponteImportReplaceBtn.addEventListener('click', function () { ponteImportModo = 'replace'; ponteImportFile.click(); });
+  }
+  if (ponteImportFile) {
+    ponteImportFile.addEventListener('change', function () {
+      var file = ponteImportFile.files && ponteImportFile.files[0];
+      ponteImportFile.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var val = validarPacoteBancada(JSON.parse(String(reader.result || '')));
+          if (!val.ok) { showToast(val.erro); return; }
+          var prev = coletarSnapshotAtual();
+          salvarPontoRecuperacao('Antes de importar Ponte Bancada', prev);
+          var apl = aplicarPacoteBancada({ carteira: carteira, estoqueRamos: estoqueRamos, regrasCasa: regrasCasa }, val, ponteImportModo);
+          carteira = apl.carteira;
+          estoqueRamos = apl.estoqueRamos;
+          regrasCasa = apl.regrasCasa;
+          saveCarteira();
+          saveEstoqueRamos();
+          saveRegrasCasa();
+          renderCarteira();
+          renderEstoqueRamos();
+          renderRegrasCasa();
+          update();
+          fecharDiag();
+          showToast(
+            'Ponte Bancada importada (' + (ponteImportModo === 'merge' ? 'mesclado' : 'substituído') + ' de ' + val.origem + ').',
+            'Desfazer',
+            function () { aplicarSnapshotCompleto(prev); },
+            8000
+          );
+        } catch (e) {
+          showToast('Não foi possível ler o pacote da Ponte Bancada.');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }

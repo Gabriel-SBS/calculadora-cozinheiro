@@ -21,6 +21,7 @@ const ARQUIVOS = [
   'regras/carteira.js',
   'regras/backup.js',
   'regras/campanha.js',
+  'regras/bancada-ponte.js',
   'regras/comum.js',
   'regras/temperos.js',
   'regras/cozinha.js',
@@ -928,6 +929,46 @@ test('v3.5: Pacote Completo de Campanha, Estatísticas do Cozinheiro e Macros VT
   assert.match(macros.roll20, /CD 13/);
   assert.match(macros.foundry, /ChatMessage\.create/);
   assert.match(macros.foundry, /Hidra/);
+});
+
+test('v3.7: Ponte Bancada Multiversal (bancada-pacote-v1 + backup do Forjador, mesclar e substituir)', () => {
+  const pkt = app.montarPacoteBancada({
+    carteira: { po: 30, pp: 5, pc: 2, historico: [] },
+    estoqueRamos: Object.assign(app.estoqueRamosVazio(), { amarelo: 3, azul: 1 }),
+    regrasCasa: { artesaoDescPct: 25, multEconomia: 1.5 }
+  });
+  assert.equal(pkt.tipo, 'bancada-pacote-v1');
+  assert.equal(pkt.checksum.length, 8);
+  const val = app.validarPacoteBancada(pkt);
+  assert.equal(val.ok, true);
+  assert.equal(val.checksumOk, true);
+
+  // Também aceita backup nativo do Forjador
+  const valForj = app.validarPacoteBancada({
+    app: 'forjador',
+    carteira: { po: 100, pp: 0, pc: 0 },
+    estoqueRamos: { verde: 4 }
+  });
+  assert.equal(valForj.ok, true);
+  assert.equal(valForj.origem, 'forjador');
+  assert.equal(valForj.carteira.po, 100);
+  assert.equal(valForj.estoqueRamos.verde, 4);
+
+  // Mesclar soma moedas e ramos; Substituir troca
+  const atual = {
+    carteira: { po: 20, pp: 0, pc: 0, historico: [] },
+    estoqueRamos: Object.assign(app.estoqueRamosVazio(), { amarelo: 2, verde: 1 }),
+    regrasCasa: app.regrasCasaPadrao()
+  };
+  const merged = app.aplicarPacoteBancada(atual, val, 'merge');
+  assert.equal(merged.carteira.po, 50);
+  assert.equal(merged.estoqueRamos.amarelo, 5);
+  assert.equal(merged.estoqueRamos.verde, 1);
+  assert.equal(merged.regrasCasa.artesaoDescPct, 25);
+
+  const repl = app.aplicarPacoteBancada(atual, val, 'replace');
+  assert.equal(repl.carteira.po, 30);
+  assert.equal(repl.estoqueRamos.verde, 0);
 });
 
 test('index.html compilado não contém placeholders pendentes', () => {

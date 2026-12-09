@@ -43,7 +43,7 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`3.6.1`, `3.7
 - [x] **v3.6 — Qualidade de vida e atalhos na mesa**
   Editar sessões já salvas no Diário de Campanha, renomear/trocar cor e duplicar Personagens e Mesas existentes, mais ações na paleta `Ctrl+K` e menos cliques nos fluxos que mais se repetem na sessão.
 
-- [ ] **v3.7 — Recursos menores novos: Ponte Cozinheiro ↔ Forjador**
+- [x] **v3.7 — Recursos menores novos: Ponte Cozinheiro ↔ Forjador**
   Exportar e importar pacote comum (`bancada-pacote-v1`) compartilhando **Carteira (PO/PP/PC)**, **Estoque dos 8 Ramos (Herbalismo)** e **Regras da Casa compartilhadas** (Artesão e multiplicador de economia) entre Cozinheiro e Forjador.
 
 - [ ] **v3.8 — Conteúdo novo, personalização e revisão visual**
