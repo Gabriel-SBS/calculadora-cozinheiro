@@ -219,7 +219,15 @@
     var p = personagemAtivo();
     var m = mesaAtiva();
     if (persBtnNomeEl && p) persBtnNomeEl.textContent = p.nome;
-    if (persDotEl && p) persDotEl.style.setProperty('--pers-cor', p.cor);
+    if (persDotEl && p) {
+      persDotEl.style.setProperty('--pers-cor', p.cor);
+      persDotEl.textContent = (String(p.nome || '').trim().charAt(0) || '?').toUpperCase();
+    }
+    var persMetaEl = document.getElementById('pers-btn-meta');
+    if (persMetaEl) {
+      var nvMeta = typeof clampNivel === 'function' && state ? clampNivel(state.nivel) : 1;
+      persMetaEl.textContent = (mesas.length > 1 && m ? m.nome + ' · ' : '') + 'Nv ' + nvMeta;
+    }
     if (persBtn && p) {
       persBtn.style.setProperty('--pers-cor', p.cor);
       persBtn.title = p.nome + (m ? ' · ' + m.nome : '') + ' (Alt+P)';
