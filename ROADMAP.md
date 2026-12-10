@@ -27,6 +27,7 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`3.6.1`, `3.7
 - [x] **v4.2 — Modo Editor na Enciclopédia, Caderno formatado e Guia visual**
   Modo Editor do Catálogo por mesa (lápis em cada criatura e mutação da Enciclopédia, sem mudar o nome do livro), Caderno com barra de formatação e Copiar notas, e botão Guia com tutorial em prints.
   - [x] **v4.2.1 (patch)** — Importar backup do Forjador pela ponte passa a trazer o desconto do Artesão e a Economia da campanha (antes voltavam para 20% e 1×). Botão `##` do Caderno igual ao do Forjador. Cache `cozinheiro-v4-2-1`.
+  - [x] **v4.2.2 (patch)**: sete botões de baixar arquivo (pacote da Ponte, ficha .md, CSVs do Cardápio e da Despensa, JSON para VTT, pacote da Mesa e da Campanha) davam erro e não baixavam. Agora baixam.
 
 As próximas versões do ciclo (`v4.3` a `v5.0`) ainda estão a definir.
 
