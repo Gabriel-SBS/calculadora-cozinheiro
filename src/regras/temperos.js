@@ -30,10 +30,12 @@
     var descPct = rc ? rc.artesaoDescPct : ARTESAO_DESCONTO;
     var multEco = rc ? rc.multEconomia : 1;
 
-    var cheioUnit = ramos.reduce(function (acc, rm) {
+    var baseRamos = ramos.reduce(function (acc, rm) {
       var r = RAMOS_MAP[rm.id];
       return acc + (r ? r.preco : 5) * rm.qtd;
-    }, 0) * multEco;
+    }, 0);
+    var baseUnit = (typeof t.precoOverride === 'number' && isFinite(t.precoOverride)) ? t.precoOverride : baseRamos;
+    var cheioUnit = baseUnit * multEco;
     var cheioTotal = cheioUnit * qtd;
     var disc = (artesao && origem === 'comprar-ramos') ? (1 - descPct / 100) : 1;
     var bruto = origem === 'comprar-ramos' ? cheioTotal * disc : 0;

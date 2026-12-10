@@ -19,7 +19,10 @@
     var hb = homebrewCriaturas.map(function (c) {
       return Object.assign({}, c, { grupo: 'Homebrew da mesa' });
     });
-    return hb.concat(typeof CRIATURAS_SUGESTOES !== 'undefined' ? CRIATURAS_SUGESTOES : []);
+    var oficiais = (typeof CRIATURAS_SUGESTOES !== 'undefined' ? CRIATURAS_SUGESTOES : []).map(function (c) {
+      return typeof aplicarOverrideCriatura === 'function' ? aplicarOverrideCriatura(c) : c;
+    });
+    return hb.concat(oficiais);
   }
 
   function selecionarCriaturaCatalogo(cr) {

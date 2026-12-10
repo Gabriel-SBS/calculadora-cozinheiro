@@ -29,6 +29,7 @@
       carteira: typeof carteira !== 'undefined' ? JSON.parse(JSON.stringify(carteira)) : carteiraPadrao(),
       caderno: typeof caderno !== 'undefined' ? JSON.parse(JSON.stringify(caderno)) : cadernoPadrao(),
       regrasCasa: typeof regrasCasa !== 'undefined' ? JSON.parse(JSON.stringify(regrasCasa)) : regrasCasaPadrao(),
+      editorOverrides: typeof EDITOR_OVERRIDES !== 'undefined' ? JSON.parse(JSON.stringify(EDITOR_OVERRIDES)) : editorOverridesVazio(),
       frascos: typeof frascos !== 'undefined' ? JSON.parse(JSON.stringify(frascos)) : []
     };
   }
@@ -60,6 +61,10 @@
       regrasCasa = sanitizarRegrasCasa(snap.regrasCasa);
       if (typeof saveRegrasCasa === 'function') saveRegrasCasa();
     }
+    if (snap.editorOverrides && typeof snap.editorOverrides === 'object' && typeof EDITOR_OVERRIDES !== 'undefined') {
+      EDITOR_OVERRIDES = sanitizarEditorOverrides(snap.editorOverrides);
+      if (typeof saveEditorOverrides === 'function') saveEditorOverrides();
+    }
     if (Array.isArray(snap.frascos) && typeof frascos !== 'undefined') {
       frascos = sanitizarFrascos(snap.frascos);
       if (typeof saveFrascos === 'function') saveFrascos();
@@ -73,6 +78,7 @@
     renderHomebrewLista();
     if (typeof renderCarteira === 'function') renderCarteira();
     if (typeof renderCaderno === 'function') renderCaderno();
+    if (typeof renderEditorUI === 'function') renderEditorUI();
     if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
     if (typeof renderFrascos === 'function') renderFrascos();
   }

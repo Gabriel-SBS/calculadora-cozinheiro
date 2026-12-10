@@ -228,6 +228,10 @@
   ];
 
   function mutacaoById(id) {
-    for (var i = 0; i < MUTACOES_DB.length; i++) if (MUTACOES_DB[i].id === id) return MUTACOES_DB[i];
+    for (var i = 0; i < MUTACOES_DB.length; i++) {
+      if (MUTACOES_DB[i].id === id) {
+        return typeof aplicarOverrideMutacao === 'function' ? aplicarOverrideMutacao(MUTACOES_DB[i]) : MUTACOES_DB[i];
+      }
+    }
     return null;
   }

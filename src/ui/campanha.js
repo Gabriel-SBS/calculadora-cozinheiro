@@ -114,6 +114,7 @@
     if (m) {
       m.homebrewCriaturas = JSON.parse(JSON.stringify(homebrewCriaturas));
       m.regrasCasa = JSON.parse(JSON.stringify(regrasCasa));
+      if (typeof EDITOR_OVERRIDES !== 'undefined') m.editorOverrides = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
     }
     safeStorageSet(MESAS_KEY, JSON.stringify(mesas));
     safeStorageSet(PERSONAGENS_KEY, JSON.stringify(personagens));
@@ -144,6 +145,9 @@
       p.mesaId = m.id;
       homebrewCriaturas = Array.isArray(m.homebrewCriaturas) ? JSON.parse(JSON.stringify(m.homebrewCriaturas)) : [];
       regrasCasa = sanitizarRegrasCasa(m.regrasCasa || regrasCasaPadrao());
+      if (typeof EDITOR_OVERRIDES !== 'undefined' && typeof sanitizarEditorOverrides === 'function') {
+        EDITOR_OVERRIDES = sanitizarEditorOverrides(m.editorOverrides || editorOverridesVazio());
+      }
     }
 
     saveState();
@@ -157,6 +161,7 @@
     saveCaderno();
     if (typeof saveFrascos === 'function') saveFrascos();
     saveRegrasCasa();
+    if (typeof saveEditorOverrides === 'function') saveEditorOverrides();
     safeStorageSet(PERS_ATIVO_KEY, p.id);
     safeStorageSet(DIARIO_KEY, JSON.stringify(diario));
     if (sessaoAtiva) safeStorageSet(SESSAO_KEY, JSON.stringify(sessaoAtiva));
@@ -173,6 +178,7 @@
     renderCaderno();
     if (typeof renderFrascos === 'function') renderFrascos();
     renderRegrasCasa();
+    if (typeof renderEditorUI === 'function') renderEditorUI();
     renderCampanhaUI();
   }
 
@@ -196,7 +202,7 @@
     } catch (e) {}
 
     if (!Array.isArray(rawMesas) || !rawMesas.length) {
-      mesas = [criarMesaObj('Mesa Principal', homebrewCriaturas, regrasCasa)];
+      mesas = [criarMesaObj('Mesa Principal', homebrewCriaturas, regrasCasa, typeof EDITOR_OVERRIDES !== 'undefined' ? EDITOR_OVERRIDES : null)];
     } else {
       mesas = sanitizarMesas(rawMesas);
     }
@@ -640,9 +646,10 @@
       title.textContent = m.nome + (isAtiva ? ' (vinculada)' : '');
       var hbN = isAtiva ? homebrewCriaturas.length : (m.homebrewCriaturas ? m.homebrewCriaturas.length : 0);
       var rcN = regrasCasaAlteradas(isAtiva ? regrasCasa : m.regrasCasa).length;
+      var edN = typeof contarEdicoesEditor === 'function' ? contarEdicoesEditor(isAtiva ? EDITOR_OVERRIDES : m.editorOverrides) : 0;
       var tag = document.createElement('span');
       tag.className = 'coz-grau';
-      tag.textContent = hbN + ' homebrew · ' + (rcN ? rcN + ' regra(s)' : 'Guia padrão');
+      tag.textContent = hbN + ' homebrew · ' + (rcN ? rcN + ' regra(s)' : 'Guia padrão') + (edN ? (' · ' + edN + ' ed.') : '');
       title.appendChild(tag);
 
       var acts = document.createElement('div');
@@ -822,7 +829,7 @@
           var val = validarPacoteMesa(JSON.parse(String(reader.result || '')));
           if (!val.ok) { showToast(val.erro); return; }
           persistirCampanha();
-          var nova = criarMesaObj(val.nome, val.homebrewCriaturas, val.regrasCasa);
+          var nova = criarMesaObj(val.nome, val.homebrewCriaturas, val.regrasCasa, val.editorOverrides);
           mesas.push(nova);
           var pAt = personagemAtivo();
           if (pAt) pAt.mesaId = nova.id;

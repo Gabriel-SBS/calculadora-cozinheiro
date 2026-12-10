@@ -290,8 +290,56 @@ async function runStage(nome, fn) {
   await page.locator('#pers-list button', { hasText: 'Duplicar' }).first().click();
   const persDepois = await page.locator('#pers-list .coz-sel-card').count();
   if (persDepois !== persAntes + 1) throw new Error('Duplicar personagem não criou cópia');
-  await page.click('#personagens-close');
-  await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
+
+  // 15b) v4.2: Modo Editor do Catálogo (toggle na Mesa -> lápis na Enciclopédia -> modal polido -> restaurar livro)
+  await page.locator('#pers-tabs [data-pers-tab="mesas"]').click();
+  await page.locator('#editor-catalogo-details > summary').click();
+  await page.click('#coz-ed-mode-switch');
+  const cozPill = await page.textContent('#coz-ed-mode-pill');
+  if (cozPill !== 'Ativo') throw new Error('Toggle do Modo Editor (Cozinheiro) não ativou: ' + cozPill);
+  await page.click('#coz-ed-open-enc-btn');
+  await page.locator('#enciclopedia-dialog[open]').waitFor();
+  await page.locator('#enc-tabs [data-enc-tab="mutacoes"]').click();
+  await page.locator('#enc-mut-list .coz-sel-card', { hasText: 'Perícia Selvagem' }).locator('.ed-pencil-btn').click();
+  await page.locator('#editor-item-dialog[open]').waitFor();
+  await page.selectOption('#coz-ed-f-grau', 'medio');
+  await page.fill('#coz-ed-f-vant', 'Bônus de teste da mesa');
+  await page.click('#coz-ed-save-btn');
+  await page.waitForFunction(() => !document.getElementById('editor-item-dialog').open);
+  const mutCardTxt = await page.locator('#enc-mut-list .coz-sel-card', { hasText: 'Perícia Selvagem' }).innerText();
+  if (!/editado/i.test(mutCardTxt) || !/Bônus de teste da mesa/.test(mutCardTxt)) throw new Error('Enciclopédia (Cozinheiro) não refletiu edição: ' + mutCardTxt);
+  await page.locator('#enc-mut-list .coz-sel-card', { hasText: 'Perícia Selvagem' }).locator('.ed-pencil-btn').click();
+  await page.locator('#editor-item-dialog[open]').waitFor();
+  await page.click('#coz-ed-restore-btn');
+  await page.waitForFunction(() => !document.getElementById('editor-item-dialog').open);
+  await page.click('#coz-enc-editor-off-btn');
+  await page.click('#enciclopedia-close');
+  await page.waitForFunction(() => !document.getElementById('enciclopedia-dialog').open);
+
+  // 15c) v4.2: Caderno formatado (barra B/I/lista, Enter inteligente e Visualizar/Editar)
+  await page.click('#ficha-btn');
+  await page.waitForFunction(() => document.getElementById('ficha-dialog').open);
+  const cadOpen = await page.locator('#coz-caderno-details').evaluate((el) => el.open);
+  if (!cadOpen) await page.locator('#coz-caderno-details > summary').click();
+  await page.locator('#coz-caderno-notas').fill('Ingrediente 1');
+  await page.locator('#coz-caderno-toolbar [data-nota-fmt="ul"]').click();
+  await page.locator('#coz-caderno-notas').press('End');
+  await page.locator('#coz-caderno-notas').press('Enter');
+  await page.locator('#coz-caderno-notas').type('Ingrediente 2 ');
+  await page.locator('#coz-caderno-toolbar [data-nota-fmt="bold"]').click();
+  await page.locator('#coz-caderno-notas').press('End');
+  await page.locator('#coz-caderno-notas').type(' ');
+  await page.locator('#coz-caderno-toolbar [data-nota-fmt="italic"]').click();
+  await page.click('#coz-caderno-preview-btn');
+  const cozPrevHtml = await page.locator('#coz-caderno-preview').innerHTML();
+  if (!/<ul>/.test(cozPrevHtml) || !/Ingrediente 1/.test(cozPrevHtml) || !/<strong>negrito<\/strong>/.test(cozPrevHtml) || !/<em>itálico<\/em>/.test(cozPrevHtml)) {
+    throw new Error('Pré-visualização formatada do Caderno (Cozinheiro) falhou: ' + cozPrevHtml);
+  }
+  await page.click('#coz-caderno-preview-btn');
+  const cozTaVis = await page.locator('#coz-caderno-notas').isVisible();
+  if (!cozTaVis) throw new Error('Voltar para Editar no Caderno (Cozinheiro) não reexibiu o textarea');
+  await page.click('#ficha-close');
+  await page.waitForFunction(() => !document.getElementById('ficha-dialog').open);
 
   // 16) v3.7: Ponte Cozinheiro <-> Forjador (importar pacote e mesclar com Desfazer)
   const ponteJson = JSON.stringify({

@@ -360,7 +360,8 @@
       var nq = normalizeSearch(q);
       var isProg = state && state.modoProgressao !== false;
       var lim = isProg ? limitesMutacoes(state) : null;
-      return MUTACOES_DB.filter(function (m) {
+      var baseM = typeof todasMutacoes === 'function' ? todasMutacoes() : MUTACOES_DB;
+      return baseM.filter(function (m) {
         if (lim) {
           if (m.grau === 'incalculavel' && !lim.permiteCreme) return false;
           var g = m.grau === 'variavel' ? 'fraco' : m.grau;
@@ -407,7 +408,8 @@
       var nq = normalizeSearch(q);
       var isProg = state && state.modoProgressao !== false;
       var fmtAtual = state ? (state.formato || 'refeicao') : 'refeicao';
-      return TEMPEROS_DB.filter(function (t) {
+      var baseT = typeof todosTemperos === 'function' ? todosTemperos() : TEMPEROS_DB;
+      return baseT.filter(function (t) {
         if (isProg) {
           if (fmtAtual === 'comum' && t.escopo !== 'qualquer') return false;
           if (t.escopo === 'petisco' && fmtAtual !== 'petisco') return false;

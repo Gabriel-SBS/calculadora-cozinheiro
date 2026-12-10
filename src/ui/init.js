@@ -53,6 +53,7 @@
   carteira = loadCarteira();
   caderno = loadCaderno();
   regrasCasa = loadRegrasCasa();
+  if (typeof loadEditorOverrides === 'function') loadEditorOverrides();
   frascos = loadFrascos();
   hydrateForm();
   renderCardapio();
@@ -64,6 +65,7 @@
   renderCarteira();
   renderCaderno();
   renderRegrasCasa();
+  if (typeof renderEditorUI === 'function') renderEditorUI();
   renderFrascos();
   if (typeof loadCampanha === 'function') loadCampanha();
   checkSharedCardapio();

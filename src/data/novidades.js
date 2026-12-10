@@ -1,9 +1,21 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.1';
+  var NOVIDADES_VERSAO = 'v4.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.2',
+      titulo: 'Modo Editor na Enciclopédia, Caderno formatado e Guia visual',
+      novo: [
+        'Modo Editor por mesa: ligue na aba Mesas locais (dentro de Personagens & Mesas) para liberar um ícone de lápis em cada criatura e mutação da Enciclopédia. Dá para mudar grau, duração, preço de tempero ou acrescentar regras da mesa sem mudar o nome do livro, e restaurar ao padrão em um clique.',
+        'Caderno da Cozinha com barra de formatação (negrito, itálico, títulos, listas, citações e quebra de linha), Enter automático em listas, Ctrl+B/Ctrl+I, botão Visualizar e Copiar notas.',
+        'Botão Guia no topo (e no Ctrl+K): tutorial com prints mostrando onde fica cada recurso e um botão para ir direto até ele.'
+      ],
+      alterado: [
+        'Cache offline atualizado para cozinheiro-v4-2.'
+      ]
+    },
     {
       versao: 'v4.1',
       titulo: 'Topo e barra do personagem alinhados com o Forjador',
@@ -23,7 +35,7 @@
         'Transferência de ouro (PO), pratos do Cardápio e Frascos Prontos entre Personagens locais dentro da janela Personagens & Mesas, registrando a movimentação nos dois lados com Desfazer.'
       ],
       alterado: [
-        'Fecha o ciclo v3.1–v4.0 consolidando a arquitetura modular, cobertura de testes unitários e E2E, acessibilidade/mobile, armazenamento schema v4 e ponte com a Calculadora do Forjador.'
+        'Fecha o ciclo v3.1–v4.0 com a arquitetura modular pronta, testes unitários e E2E, ajustes de celular, schema v4 e ponte com a Oficina do Forjador.'
       ]
     },
     {
@@ -34,7 +46,7 @@
         'Medidor de cota do localStorage no Diagnóstico mostrando percentual usado sobre 5 MB e versão do schema ativo.'
       ],
       alterado: [
-        'Teste de carga com 12 personagens completos e 3 mesas garantindo integridade de checksum, tamanho enxuto e round-trip de links ?p=.'
+        'Teste de carga com 12 personagens completos e 3 mesas checando checksum, tamanho do backup e ida e volta de links ?p=.'
       ]
     },
     {

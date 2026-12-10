@@ -82,6 +82,8 @@
     { nome: 'Abrir Modo Combate (Turno do Cozinheiro)', atalho: 'Alt+B', run: function () { if (typeof abrirCombate === 'function') abrirCombate(); } },
     { nome: 'Trocar Personagem ou Mesa', atalho: 'Alt+P', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('personagens'); } },
     { nome: 'Abrir Mesas locais (Homebrew e Regras)', atalho: '', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas'); } },
+    { nome: 'Abrir Modo Editor do Catálogo (editar itens do livro)', atalho: '', run: function () { if (typeof abrirModoEditorCatalogo === 'function') abrirModoEditorCatalogo(); } },
+    { nome: 'Abrir Guia visual (tutorial com prints)', atalho: '', run: function () { if (typeof abrirTutorial === 'function') abrirTutorial(0); } },
     { nome: 'Iniciar / Encerrar Modo Sessão', atalho: '', run: function () { if (typeof alternarModoSessao === 'function') alternarModoSessao(); } },
     { nome: 'Abrir Diário de Campanha', atalho: '', run: function () { abrirFicha('coz-diario-details'); } },
     { nome: 'Abrir Estatísticas do Cozinheiro', atalho: '', run: function () { abrirFicha('coz-stats-details'); } },

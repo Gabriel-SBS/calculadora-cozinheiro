@@ -122,6 +122,10 @@
   ];
 
   function temperoById(id) {
-    for (var i = 0; i < TEMPEROS_DB.length; i++) if (TEMPEROS_DB[i].id === id) return TEMPEROS_DB[i];
+    for (var i = 0; i < TEMPEROS_DB.length; i++) {
+      if (TEMPEROS_DB[i].id === id) {
+        return typeof aplicarOverrideTempero === 'function' ? aplicarOverrideTempero(TEMPEROS_DB[i]) : TEMPEROS_DB[i];
+      }
+    }
     return null;
   }

@@ -49,7 +49,7 @@
     var soDesp = !!(encCriDespChk && encCriDespChk.checked);
     var despMap = mapaDespensaPorNome();
 
-    var todas = (typeof todasCriaturas === 'function' ? todasCriaturas() : CRIATURAS_SUGESTOES);
+    var todas = typeof todasCriaturasCatalogo === 'function' ? todasCriaturasCatalogo() : (typeof todasCriaturas === 'function' ? todasCriaturas() : CRIATURAS_SUGESTOES);
     var filtradas = todas.filter(function (cr) {
       if (fTipo && cr.tipo !== fTipo) return false;
       if (fTam && cr.tamanho !== fTam) return false;
@@ -86,6 +86,12 @@
       tag.className = 'coz-grau';
       tag.textContent = (tamObj ? tamObj.nome : cr.tamanho) + ' · ' + cr.tipo;
       title.appendChild(tag);
+      if (cr.editado) {
+        var edCrTag = document.createElement('span');
+        edCrTag.className = 'ed-badge-edited';
+        edCrTag.textContent = 'Editado';
+        title.appendChild(edCrTag);
+      }
 
       var dInfo = despMap[normalizeSearch(cr.nome)];
       if (dInfo && (dInfo.porcoes == null || dInfo.porcoes > 0)) {
@@ -144,6 +150,18 @@
         });
       });
 
+      if (typeof isModoEditorAtivo === 'function' && isModoEditorAtivo() && !cr.homebrew) {
+        var edCrBtn = document.createElement('button');
+        edCrBtn.type = 'button';
+        edCrBtn.className = 'ed-pencil-btn' + (cr.editado ? ' is-edited' : '');
+        edCrBtn.title = 'Editar ' + cr.nome + ' nesta mesa (Modo Editor)';
+        edCrBtn.setAttribute('aria-label', 'Editar ' + cr.nome);
+        edCrBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Editar</span>';
+        edCrBtn.addEventListener('click', function () {
+          if (typeof abrirModalEditorItem === 'function') abrirModalEditorItem('criaturas', cr.id);
+        });
+        acts.appendChild(edCrBtn);
+      }
       acts.appendChild(cozBtn);
       acts.appendChild(addDBtn);
       head.appendChild(title);
@@ -168,7 +186,8 @@
     var q = encMutBusca ? normalizeSearch(encMutBusca.value || '') : '';
     var fGrau = encMutGrau ? encMutGrau.value : '';
     var fTipo = encMutTipo ? encMutTipo.value : '';
-    var lista = MUTACOES_DB.filter(function (m) {
+    var baseMut = typeof todasMutacoes === 'function' ? todasMutacoes() : MUTACOES_DB;
+    var lista = baseMut.filter(function (m) {
       if (fGrau && m.grau !== fGrau) return false;
       if (fTipo && m.tipo !== fTipo) return false;
       if (q && normalizeSearch(m.nome + ' ' + m.efeito + ' ' + (m.categoria || '')).indexOf(q) === -1) return false;
@@ -194,7 +213,25 @@
       tag.className = 'coz-grau';
       tag.textContent = (GRAU_LABEL[m.grau] || m.grau) + ' · ' + (m.tipo === 'malefica' ? 'Maléfica' : 'Benéfica');
       title.appendChild(tag);
+      if (m.editado) {
+        var edMTag = document.createElement('span');
+        edMTag.className = 'ed-badge-edited';
+        edMTag.textContent = 'Editado';
+        title.appendChild(edMTag);
+      }
       head.appendChild(title);
+      if (typeof isModoEditorAtivo === 'function' && isModoEditorAtivo()) {
+        var edMBtn = document.createElement('button');
+        edMBtn.type = 'button';
+        edMBtn.className = 'ed-pencil-btn' + (m.editado ? ' is-edited' : '');
+        edMBtn.title = 'Editar ' + m.nome + ' nesta mesa (Modo Editor)';
+        edMBtn.setAttribute('aria-label', 'Editar ' + m.nome);
+        edMBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Editar</span>';
+        edMBtn.addEventListener('click', function () {
+          if (typeof abrirModalEditorItem === 'function') abrirModalEditorItem('mutacoes', m.id);
+        });
+        head.appendChild(edMBtn);
+      }
       card.appendChild(head);
       var desc = document.createElement('p');
       desc.className = 'coz-sel-desc';

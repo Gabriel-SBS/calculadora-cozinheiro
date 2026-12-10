@@ -2717,6 +2717,329 @@
     font-size: 13.5px;
     resize: vertical;
   }
+  .notas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .notas-fmt-btn {
+    padding: 4px 8px;
+    min-height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .notas-fmt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .notas-fmt-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .notas-toolbar-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+    margin: 0 2px;
+  }
+  .notas-preview-toggle {
+    margin-left: auto;
+  }
+  .notas-preview {
+    min-height: 120px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+  .notas-preview h3, .notas-preview h4, .notas-preview h5 {
+    margin: 8px 0 4px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .notas-preview h3 { font-size: 15px; }
+  .notas-preview h4 { font-size: 14px; }
+  .notas-preview h5 { font-size: 13px; }
+  .notas-preview p { margin: 0 0 8px; }
+  .notas-preview p:last-child { margin-bottom: 0; }
+  .notas-preview ul, .notas-preview ol { margin: 4px 0 8px 18px; padding: 0; }
+  .notas-preview li { margin-bottom: 3px; }
+  .notas-preview blockquote {
+    margin: 6px 0;
+    padding: 4px 10px;
+    border-left: 3px solid var(--accent);
+    color: var(--ink-muted, var(--ink));
+    opacity: 0.9;
+  }
+  .notas-preview hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 8px 0;
+  }
+  .notas-preview code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface, rgba(127, 127, 127, 0.14));
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  .notas-preview-empty {
+    opacity: 0.7;
+    font-style: italic;
+  }
+  .tutorial-dialog {
+    max-width: 1020px;
+    width: min(1020px, calc(100vw - 24px));
+  }
+  .tutorial-dialog .nov-card {
+    max-width: none;
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+  }
+  .tutorial-dialog .nov-body {
+    overflow-y: auto;
+  }
+  .tut-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .tut-head-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .tut-step-title {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .tut-onde {
+    margin: 0 0 10px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .tut-img-wrap {
+    flex: 0 0 auto;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    margin-bottom: 10px;
+  }
+  .tut-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    background: var(--surface-2);
+  }
+  .tut-img-fallback {
+    padding: 18px 14px;
+    margin: 0;
+    text-align: center;
+  }
+  .tut-texto {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .tut-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  /* Modo Editor polido (toggle na mesa + lápis na Enciclopédia + modal de edição) */
+  .ed-toggle-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .ed-toggle-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ed-state-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-muted, var(--ink));
+  }
+  .ed-state-pill.is-on {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .ed-other-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px dashed var(--line);
+    background: var(--surface);
+  }
+  .ed-enc-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .ed-pencil-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    color: var(--accent);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 140ms ease, transform 120ms ease;
+  }
+  .ed-pencil-btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .ed-pencil-btn.is-edited {
+    background: var(--accent);
+    color: #fff;
+  }
+  .ed-badge-edited {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: 4px;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent);
+  }
+  .editor-item-dialog {
+    max-width: 680px;
+    width: min(680px, calc(100vw - 24px));
+  }
+  .editor-item-dialog .nov-card {
+    max-width: none;
+    width: 100%;
+  }
+  .ed-dlg-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .ed-cat-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--ink-muted, var(--ink));
+  }
+  .ed-dlg-title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .ed-dlg-orig {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    font-size: 12.5px;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .ed-dlg-section {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    margin-bottom: 12px;
+  }
+  .ed-dlg-sec-title {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted, var(--ink));
+  }
+  .ed-textarea {
+    width: 100%;
+    min-height: 68px;
+    resize: vertical;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .ed-dlg-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    margin-top: 4px;
+    border-top: 1px solid var(--line);
+  }
+  .ed-reset-danger {
+    color: #c53030;
+  }
   .cad-ck-list {
     list-style: none;
     margin: 0;
@@ -3249,7 +3572,10 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v4.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.2</span>
+        </button>
+        <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
+          <span>Guia</span>
         </button>
         <button type="button" class="nov-btn rc-badge" id="regras-casa-badge" hidden></button>
       </div>
@@ -4239,8 +4565,29 @@
         <summary class="mods-summary">Caderno da Cozinha e Campanha <span class="mods-total" id="coz-caderno-count">0 itens</span></summary>
         <div class="mods-body">
           <div class="field-group">
-            <label for="coz-caderno-notas">Anotações livres</label>
-            <textarea id="coz-caderno-notas" rows="3" placeholder="Monstros que quer caçar, encomendas do grupo, ingredientes raros..."></textarea>
+            <div class="coz-sel-head" style="margin-bottom:4px">
+              <label for="coz-caderno-notas" style="margin:0">Anotações livres</label>
+              <div class="coz-inline-actions" style="margin:0">
+                <span class="mao-obra-note" id="coz-caderno-chars" style="margin:0">0 caracteres</span>
+                <button type="button" class="btn-ghost li-open-btn" id="coz-caderno-copy-btn">Copiar notas</button>
+              </div>
+            </div>
+            <div class="notas-toolbar" id="coz-caderno-toolbar" role="toolbar" aria-label="Formatação das anotações">
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="bold" title="Negrito (Ctrl+B)"><strong>B</strong></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="italic" title="Itálico (Ctrl+I)"><em>I</em></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="strike" title="Tachado"><s>S</s></button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="code" title="Código / destaque">&lt;/&gt;</button>
+              <span class="notas-toolbar-sep" aria-hidden="true"></span>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="heading" title="Subtítulo (##)">H</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="ul" title="Lista com tópicos (-)">• Lista</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="ol" title="Lista numerada (1.)">1. Lista</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="quote" title="Citação (&gt;)">❝</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="hr" title="Linha divisória (---)">—</button>
+              <button type="button" class="notas-fmt-btn" data-nota-fmt="br" title="Quebra de linha">↵</button>
+              <button type="button" class="btn-ghost li-open-btn notas-preview-toggle" id="coz-caderno-preview-btn" aria-pressed="false" title="Alternar entre edição e visualização formatada">Visualizar</button>
+            </div>
+            <textarea id="coz-caderno-notas" rows="6" placeholder="Monstros que quer caçar, encomendas do grupo, ingredientes raros...&#10;Dica: use **negrito**, *itálico*, - tópicos e Enter para quebrar linha."></textarea>
+            <div id="coz-caderno-preview" class="notas-preview" hidden></div>
           </div>
           <div class="coz-inline-form">
             <input id="coz-caderno-ck-input" type="text" placeholder="Novo item no checklist..." autocomplete="off" />
@@ -4399,6 +4746,10 @@
       </button>
     </header>
     <div class="nov-body">
+      <div class="ed-enc-banner" id="coz-enc-editor-banner" hidden>
+        <span><strong>✎ Modo Editor ligado:</strong> clique no lápis em qualquer criatura ou mutação para ajustar valores ou regras desta mesa.</span>
+        <button type="button" class="btn-reset" id="coz-enc-editor-off-btn">Desligar</button>
+      </div>
       <div class="segmented" id="enc-tabs" role="tablist">
         <button type="button" class="seg-btn active" data-enc-tab="criaturas" role="tab" aria-selected="true">Criaturas (308+)</button>
         <button type="button" class="seg-btn" data-enc-tab="mutacoes" role="tab" aria-selected="false">Mutações (21)</button>
@@ -4593,6 +4944,42 @@
             <div class="coz-sel-list" id="coz-hb-list"></div>
           </div>
         </details>
+
+        <details class="mods" id="editor-catalogo-details">
+          <summary class="mods-summary">Modo Editor do Catálogo <span class="mods-total" id="coz-ed-count">0 edições</span></summary>
+          <div class="mods-body">
+            <div class="ed-toggle-card">
+              <div class="ed-toggle-copy">
+                <p class="ed-toggle-title">Modo Editor na Enciclopédia <span class="ed-state-pill" id="coz-ed-mode-pill">Desligado</span></p>
+                <p class="mao-obra-note" style="margin:2px 0 0">Quando ligado, cada criatura e mutação na Enciclopédia ganha um ícone de lápis para ajustar valores e acrescentar regras só nesta mesa (sem mudar o nome do livro).</p>
+              </div>
+              <button type="button" class="switch ed-switch" id="coz-ed-mode-switch" role="switch" aria-checked="false" aria-label="Habilitar Modo Editor na Enciclopédia"></button>
+            </div>
+            <div class="coz-inline-actions" style="margin:10px 0">
+              <button type="button" class="btn-ghost btn-strong" id="coz-ed-open-enc-btn">Abrir Enciclopédia</button>
+              <button type="button" class="btn-reset" id="coz-ed-restore-all-btn" hidden>Restaurar tudo da mesa</button>
+            </div>
+            <div class="ed-other-box">
+              <p class="mao-obra-note" style="margin:0 0 6px;font-weight:600">Abrir editor direto por catálogo (inclui Temperos):</p>
+              <div class="coz-grid-2">
+                <div class="field-group">
+                  <label for="coz-ed-cat">Catálogo</label>
+                  <select id="coz-ed-cat">
+                    <option value="temperos">Temperos Metamágicos (11)</option>
+                    <option value="mutacoes">Mutações (21)</option>
+                    <option value="criaturas">Criaturas do SRD</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="coz-ed-item">Item do Guia</label>
+                  <select id="coz-ed-item"></select>
+                </div>
+              </div>
+              <button type="button" class="btn-ghost li-open-btn" id="coz-ed-open-item-btn">✎ Abrir tela de edição</button>
+            </div>
+            <div class="coz-sel-list" id="coz-ed-list" style="margin-top:10px"></div>
+          </div>
+        </details>
       </div>
       <div class="bkp-foot" style="margin-top:10px">
         <button type="button" class="btn-ghost" id="campanha-export-btn">Exportar Campanha completa (.json)</button>
@@ -4666,6 +5053,70 @@
       </button>
     </header>
     <div class="nov-body" id="combate-body"></div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog editor-item-dialog" id="editor-item-dialog" aria-labelledby="coz-ed-dlg-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <div class="ed-dlg-pills">
+          <span class="ed-cat-pill" id="coz-ed-dlg-cat">Mutação</span>
+          <span class="ed-badge-edited" id="coz-ed-dlg-edited-pill" hidden>Editado nesta mesa</span>
+        </div>
+        <h2 id="coz-ed-dlg-title" class="ed-dlg-title-row">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="coz-ed-dlg-name">Item do Guia</span>
+        </h2>
+        <p class="nov-sub">O nome do livro continua travado. O que ficar em branco mantém o padrão do Guia.</p>
+      </div>
+      <button type="button" class="nov-close" id="coz-ed-dlg-close" aria-label="Fechar editor do item" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="ed-dlg-orig" id="coz-ed-orig"></div>
+      <div id="coz-ed-campos"></div>
+      <div class="ed-dlg-foot">
+        <button type="button" class="btn-reset ed-reset-danger" id="coz-ed-restore-btn" hidden>Restaurar padrão do livro</button>
+        <div class="coz-inline-actions" style="margin:0 0 0 auto">
+          <button type="button" class="btn-ghost li-open-btn" id="coz-ed-dlg-cancel">Cancelar</button>
+          <button type="button" class="btn-ghost btn-strong li-open-btn" id="coz-ed-save-btn">Salvar alterações</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog tutorial-dialog" id="tutorial-dialog" aria-labelledby="tut-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="tut-title">Guia da Cozinha do Cozinheiro</h2>
+        <p class="nov-sub">Onde encontrar cada ferramenta e como usar no dia a dia da mesa</p>
+      </div>
+      <button type="button" class="nov-close" id="tutorial-close" aria-label="Fechar guia" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="tut-nav" id="tut-nav" role="navigation" aria-label="Capítulos do guia"></div>
+      <div class="tut-head-row">
+        <h3 id="tut-step-title" class="tut-step-title"></h3>
+        <span class="mao-obra-note" id="tut-step-lbl" style="margin:0">1 de 7</span>
+      </div>
+      <p class="tut-onde" id="tut-onde"></p>
+      <div class="tut-img-wrap" id="tut-img-wrap">
+        <img id="tut-img" class="tut-img" src="./assets/tutorial/01-cozinha.jpg" alt="Tela inicial da Cozinha do Cozinheiro com as 3 abas e montagem de prato" loading="lazy" />
+        <p id="tut-img-fallback" class="mao-obra-note tut-img-fallback" hidden>Imagem disponível na versão online (GitHub Pages) ou com a pasta <code>assets/tutorial/</code> junto ao arquivo.</p>
+      </div>
+      <p class="tut-texto" id="tut-texto"></p>
+      <div class="tut-foot">
+        <button type="button" class="btn-ghost li-open-btn" id="tut-prev-btn">← Anterior</button>
+        <button type="button" class="btn-ghost btn-strong li-open-btn" id="tut-go-btn">Abrir agora</button>
+        <button type="button" class="btn-ghost li-open-btn" id="tut-next-btn">Próximo →</button>
+      </div>
+    </div>
   </div>
 </dialog>
 
@@ -4959,7 +5410,11 @@
   ];
 
   function temperoById(id) {
-    for (var i = 0; i < TEMPEROS_DB.length; i++) if (TEMPEROS_DB[i].id === id) return TEMPEROS_DB[i];
+    for (var i = 0; i < TEMPEROS_DB.length; i++) {
+      if (TEMPEROS_DB[i].id === id) {
+        return typeof aplicarOverrideTempero === 'function' ? aplicarOverrideTempero(TEMPEROS_DB[i]) : TEMPEROS_DB[i];
+      }
+    }
     return null;
   }
   // 21 Mutações do Cozinheiro (Guia completo, p. 34 e 39–42)
@@ -5192,15 +5647,31 @@
   ];
 
   function mutacaoById(id) {
-    for (var i = 0; i < MUTACOES_DB.length; i++) if (MUTACOES_DB[i].id === id) return MUTACOES_DB[i];
+    for (var i = 0; i < MUTACOES_DB.length; i++) {
+      if (MUTACOES_DB[i].id === id) {
+        return typeof aplicarOverrideMutacao === 'function' ? aplicarOverrideMutacao(MUTACOES_DB[i]) : MUTACOES_DB[i];
+      }
+    }
     return null;
   }
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.1';
+  var NOVIDADES_VERSAO = 'v4.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.2',
+      titulo: 'Modo Editor na Enciclopédia, Caderno formatado e Guia visual',
+      novo: [
+        'Modo Editor por mesa: ligue na aba Mesas locais (dentro de Personagens & Mesas) para liberar um ícone de lápis em cada criatura e mutação da Enciclopédia. Dá para mudar grau, duração, preço de tempero ou acrescentar regras da mesa sem mudar o nome do livro, e restaurar ao padrão em um clique.',
+        'Caderno da Cozinha com barra de formatação (negrito, itálico, títulos, listas, citações e quebra de linha), Enter automático em listas, Ctrl+B/Ctrl+I, botão Visualizar e Copiar notas.',
+        'Botão Guia no topo (e no Ctrl+K): tutorial com prints mostrando onde fica cada recurso e um botão para ir direto até ele.'
+      ],
+      alterado: [
+        'Cache offline atualizado para cozinheiro-v4-2.'
+      ]
+    },
     {
       versao: 'v4.1',
       titulo: 'Topo e barra do personagem alinhados com o Forjador',
@@ -5220,7 +5691,7 @@
         'Transferência de ouro (PO), pratos do Cardápio e Frascos Prontos entre Personagens locais dentro da janela Personagens & Mesas, registrando a movimentação nos dois lados com Desfazer.'
       ],
       alterado: [
-        'Fecha o ciclo v3.1–v4.0 consolidando a arquitetura modular, cobertura de testes unitários e E2E, acessibilidade/mobile, armazenamento schema v4 e ponte com a Calculadora do Forjador.'
+        'Fecha o ciclo v3.1–v4.0 com a arquitetura modular pronta, testes unitários e E2E, ajustes de celular, schema v4 e ponte com a Oficina do Forjador.'
       ]
     },
     {
@@ -5231,7 +5702,7 @@
         'Medidor de cota do localStorage no Diagnóstico mostrando percentual usado sobre 5 MB e versão do schema ativo.'
       ],
       alterado: [
-        'Teste de carga com 12 personagens completos e 3 mesas garantindo integridade de checksum, tamanho enxuto e round-trip de links ?p=.'
+        'Teste de carga com 12 personagens completos e 3 mesas checando checksum, tamanho do backup e ida e volta de links ?p=.'
       ]
     },
     {
@@ -5768,6 +6239,178 @@ function gerarJsonVttPrato(st, calc) {
     }
   };
 }
+  // Modo Editor do Catálogo por mesa (camada de sobreposição não-destrutiva).
+  // Permite ajustar tamanho/tipo/grau/duração/preço ou acrescentar vantagens, desvantagens
+  // e efeitos extras em qualquer item oficial do livro, mantendo o nome travado.
+  // Excluir a edição devolve o item exatamente ao padrão do livro.
+
+  var EDITOR_OVERRIDES_KEY = 'cozinheiro-editor-v1';
+
+  function editorOverridesVazio() {
+    return { criaturas: {}, mutacoes: {}, temperos: {} };
+  }
+
+  var EDITOR_OVERRIDES = editorOverridesVazio();
+
+  function _editorTxt(v, max) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    return s.length > (max || 300) ? s.slice(0, max || 300) : s;
+  }
+
+  function _editorNum(v, min, max) {
+    if (v === '' || v === null || v === undefined) return undefined;
+    var n = Number(String(v).replace(',', '.'));
+    if (!isFinite(n)) return undefined;
+    if (typeof min === 'number' && n < min) n = min;
+    if (typeof max === 'number' && n > max) n = max;
+    return n;
+  }
+
+  var _EDITOR_TAMANHOS = ['miudo', 'pequeno', 'medio', 'grande', 'enorme', 'imenso'];
+  var _EDITOR_GRAUS = ['fraco', 'medio', 'forte'];
+
+  function _sanitizarUmOverride(cat, raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var out = {};
+    if (cat === 'criaturas') {
+      var tam = _editorTxt(raw.tamanho, 20).toLowerCase();
+      if (_EDITOR_TAMANHOS.indexOf(tam) !== -1) out.tamanho = tam;
+      var tipo = _editorTxt(raw.tipo, 40);
+      if (tipo) out.tipo = tipo;
+      var vC = _editorTxt(raw.vantagemExtra, 300);
+      if (vC) out.vantagemExtra = vC;
+      var dC = _editorTxt(raw.desvantagemExtra, 300);
+      if (dC) out.desvantagemExtra = dC;
+    } else if (cat === 'mutacoes') {
+      var grau = _editorTxt(raw.grau, 20).toLowerCase();
+      if (_EDITOR_GRAUS.indexOf(grau) !== -1) out.grau = grau;
+      var dur = _editorTxt(raw.duracao, 60);
+      if (dur) out.duracao = dur;
+      var vM = _editorTxt(raw.vantagemExtra, 300);
+      if (vM) out.vantagemExtra = vM;
+      var dM = _editorTxt(raw.desvantagemExtra, 300);
+      if (dM) out.desvantagemExtra = dM;
+      var eM = _editorTxt(raw.efeitoExtra, 300);
+      if (eM) out.efeitoExtra = eM;
+    } else if (cat === 'temperos') {
+      var pr = _editorNum(raw.preco, 0, 100000);
+      if (pr !== undefined) out.preco = pr;
+      var vT = _editorTxt(raw.vantagemExtra, 300);
+      if (vT) out.vantagemExtra = vT;
+      var dT = _editorTxt(raw.desvantagemExtra, 300);
+      if (dT) out.desvantagemExtra = dT;
+      var eT = _editorTxt(raw.efeitoExtra, 300);
+      if (eT) out.efeitoExtra = eT;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
+  function sanitizarEditorOverrides(raw) {
+    var base = editorOverridesVazio();
+    if (!raw || typeof raw !== 'object') return base;
+    ['criaturas', 'mutacoes', 'temperos'].forEach(function (cat) {
+      var mapa = raw[cat];
+      if (!mapa || typeof mapa !== 'object' || Array.isArray(mapa)) return;
+      Object.keys(mapa).forEach(function (chave) {
+        if (!chave || chave.length > 120) return;
+        var limpo = _sanitizarUmOverride(cat, mapa[chave]);
+        if (limpo) base[cat][chave] = limpo;
+      });
+    });
+    return base;
+  }
+
+  function contarEdicoesEditor(ov) {
+    var o = ov || EDITOR_OVERRIDES;
+    if (!o || typeof o !== 'object') return 0;
+    return Object.keys(o.criaturas || {}).length
+      + Object.keys(o.mutacoes || {}).length
+      + Object.keys(o.temperos || {}).length;
+  }
+
+  function _anexarExtrasTexto(base, ov) {
+    var partes = base ? [String(base)] : [];
+    if (ov.vantagemExtra) partes.push('[Vantagem] ' + ov.vantagemExtra);
+    if (ov.desvantagemExtra) partes.push('[Desvantagem] ' + ov.desvantagemExtra);
+    if (ov.efeitoExtra) partes.push('[Mesa] ' + ov.efeitoExtra);
+    return partes.join(' · ');
+  }
+
+  function aplicarOverrideCriatura(cr, overrides) {
+    if (!cr || cr.homebrew) return cr;
+    var map = (overrides || EDITOR_OVERRIDES).criaturas;
+    var ov = map && map[cr.id];
+    if (!ov) return cr;
+    var clone = Object.assign({}, cr, { editado: true });
+    // Nome é sempre preservado do livro
+    if (ov.tamanho) clone.tamanho = ov.tamanho;
+    if (ov.tipo) clone.tipo = ov.tipo;
+    if (ov.vantagemExtra) clone.vantagemExtra = ov.vantagemExtra;
+    if (ov.desvantagemExtra) clone.desvantagemExtra = ov.desvantagemExtra;
+    var nota = _anexarExtrasTexto('', ov);
+    if (nota) clone.notaMesa = nota;
+    return clone;
+  }
+
+  function aplicarOverrideMutacao(m, overrides) {
+    if (!m) return m;
+    var map = (overrides || EDITOR_OVERRIDES).mutacoes;
+    var ov = map && map[m.id];
+    if (!ov) return m;
+    var clone = Object.assign({}, m, { editado: true });
+    // Nome é sempre preservado do livro
+    if (ov.grau) {
+      clone.grau = ov.grau;
+      delete clone.grausDisponiveis;
+    }
+    if (ov.duracao) clone.duracao = ov.duracao;
+    if (ov.vantagemExtra || ov.desvantagemExtra || ov.efeitoExtra) {
+      clone.efeito = _anexarExtrasTexto(m.efeito, ov);
+    }
+    return clone;
+  }
+
+  function aplicarOverrideTempero(t, overrides) {
+    if (!t) return t;
+    var map = (overrides || EDITOR_OVERRIDES).temperos;
+    var ov = map && map[t.id];
+    if (!ov) return t;
+    var clone = Object.assign({}, t, { editado: true });
+    // Nome é sempre preservado do livro
+    if (typeof ov.preco === 'number') clone.precoOverride = ov.preco;
+    if (ov.vantagemExtra || ov.desvantagemExtra || ov.efeitoExtra) {
+      clone.efeitoRefeicao = _anexarExtrasTexto(t.efeitoRefeicao, ov);
+      clone.efeitoPetisco = _anexarExtrasTexto(t.efeitoPetisco, ov);
+    }
+    return clone;
+  }
+
+  function todasMutacoes() {
+    if (typeof MUTACOES_DB === 'undefined') return [];
+    return MUTACOES_DB.map(function (m) { return aplicarOverrideMutacao(m); });
+  }
+
+  function todosTemperos() {
+    if (typeof TEMPEROS_DB === 'undefined') return [];
+    return TEMPEROS_DB.map(function (t) { return aplicarOverrideTempero(t); });
+  }
+
+  function loadEditorOverrides() {
+    try {
+      var raw = localStorage.getItem(EDITOR_OVERRIDES_KEY);
+      EDITOR_OVERRIDES = raw ? sanitizarEditorOverrides(JSON.parse(raw)) : editorOverridesVazio();
+    } catch (e) {
+      EDITOR_OVERRIDES = editorOverridesVazio();
+    }
+    return EDITOR_OVERRIDES;
+  }
+
+  function saveEditorOverrides() {
+    if (typeof safeStorageSet === 'function') {
+      safeStorageSet(EDITOR_OVERRIDES_KEY, JSON.stringify(EDITOR_OVERRIDES));
+    }
+  }
 // Regras puras dos Frascos Prontos do Mixologista (Barril Arcano + Condensado Arcano).
 
 function sanitizarFrascos(raw) {
@@ -6237,6 +6880,7 @@ var BACKUP_BLOCOS = [
   { key: 'carteira', label: 'Carteira (PO, PP e PC)', colecao: true },
   { key: 'caderno', label: 'Caderno da Cozinha', colecao: true },
   { key: 'regrasCasa', label: 'Regras da Casa', colecao: true },
+  { key: 'editorOverrides', label: 'Modo Editor do Catálogo', colecao: true },
   { key: 'frascos', label: 'Frascos Prontos (Mixologista)', colecao: true }
 ];
 
@@ -6393,6 +7037,21 @@ function validarBackupPayload(data) {
       }
       return;
     }
+    if (b.key === 'editorOverrides') {
+      if (data.editorOverrides && typeof data.editorOverrides === 'object') {
+        var limpoEd = typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(data.editorOverrides) : data.editorOverrides;
+        dados.editorOverrides = limpoEd;
+        var nEd = typeof contarEdicoesEditor === 'function' ? contarEdicoesEditor(limpoEd) : 0;
+        resumo.push({
+          key: 'editorOverrides',
+          label: b.label,
+          detalhe: nEd ? (nEd + (nEd === 1 ? ' edição' : ' edições')) : 'Padrão do Guia',
+          disponivel: true,
+          colecao: true
+        });
+      }
+      return;
+    }
     if (Array.isArray(data[b.key])) {
       var limpo = sanitizarListaObjetos(data[b.key]);
       dados[b.key] = limpo;
@@ -6506,6 +7165,21 @@ function mesclarColecoesBackup(atual, recebido, blocosSelecionados, modo) {
       out.regrasCasa = typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(recebido.regrasCasa) : recebido.regrasCasa;
       return;
     }
+    if (k === 'editorOverrides') {
+      var edRec = typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(recebido.editorOverrides) : recebido.editorOverrides;
+      if (!isMerge) {
+        out.editorOverrides = edRec;
+      } else {
+        var edAt = typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(atual.editorOverrides) : editorOverridesVazio();
+        ['criaturas', 'mutacoes', 'temperos'].forEach(function (cat) {
+          Object.keys(edRec[cat] || {}).forEach(function (id) {
+            edAt[cat][id] = edRec[cat][id];
+          });
+        });
+        out.editorOverrides = edAt;
+      }
+      return;
+    }
     var arrRec = sanitizarListaObjetos(recebido[k]);
     out[k] = isMerge ? mesclarArrayPorChave(atual[k], arrRec) : arrRec;
   });
@@ -6539,36 +7213,39 @@ function avaliarUsoStorage(mapaBytes, limiteBytes) {
 
 var PERSONAGEM_CORES = ['#2b6cb0', '#2f855a', '#805ad5', '#c53030', '#c07a1a', '#0d9488'];
 
-function criarMesaObj(nome, homebrewCriaturas, rc) {
+function criarMesaObj(nome, homebrewCriaturas, rc, editorOverrides) {
   return {
     id: 'mesa-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5),
     nome: String(nome || 'Mesa Principal').trim() || 'Mesa Principal',
     criadoEm: new Date().toISOString(),
     homebrewCriaturas: Array.isArray(homebrewCriaturas) ? homebrewCriaturas : [],
-    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(rc) : (rc || {})
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(rc) : (rc || {}),
+    editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(editorOverrides) : (editorOverrides || {})
   };
 }
 
 function sanitizarMesas(raw) {
   var lista = Array.isArray(raw) ? raw.filter(function (m) { return m && typeof m === 'object' && m.id; }) : [];
-  if (!lista.length) return [criarMesaObj('Mesa Principal', [], null)];
+  if (!lista.length) return [criarMesaObj('Mesa Principal', [], null, null)];
   return lista.map(function (m) {
     return {
       id: String(m.id),
       nome: String(m.nome || 'Mesa').trim() || 'Mesa',
       criadoEm: String(m.criadoEm || ''),
       homebrewCriaturas: Array.isArray(m.homebrewCriaturas) ? m.homebrewCriaturas : [],
-      regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {})
+      regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {}),
+      editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(m.editorOverrides) : (m.editorOverrides || {})
     };
   });
 }
 
 function montarPacoteMesa(mesa) {
-  var m = mesa || criarMesaObj('Mesa Principal', [], null);
+  var m = mesa || criarMesaObj('Mesa Principal', [], null, null);
   var corpo = {
     nome: m.nome,
     homebrewCriaturas: Array.isArray(m.homebrewCriaturas) ? m.homebrewCriaturas : [],
-    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {})
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(m.regrasCasa) : (m.regrasCasa || {}),
+    editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(m.editorOverrides) : (m.editorOverrides || {})
   };
   var str = JSON.stringify(corpo);
   var h = 2166136261;
@@ -6584,7 +7261,8 @@ function montarPacoteMesa(mesa) {
     checksum: ('00000000' + (h >>> 0).toString(16)).slice(-8),
     nome: corpo.nome,
     homebrewCriaturas: corpo.homebrewCriaturas,
-    regrasCasa: corpo.regrasCasa
+    regrasCasa: corpo.regrasCasa,
+    editorOverrides: corpo.editorOverrides
   };
 }
 
@@ -6596,7 +7274,8 @@ function validarPacoteMesa(data) {
     ok: true,
     nome: String(data.nome || 'Mesa Importada').trim() || 'Mesa Importada',
     homebrewCriaturas: Array.isArray(data.homebrewCriaturas) ? data.homebrewCriaturas.filter(function (x) { return x && typeof x === 'object'; }) : [],
-    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(data.regrasCasa) : (data.regrasCasa || {})
+    regrasCasa: typeof sanitizarRegrasCasa === 'function' ? sanitizarRegrasCasa(data.regrasCasa) : (data.regrasCasa || {}),
+    editorOverrides: typeof sanitizarEditorOverrides === 'function' ? sanitizarEditorOverrides(data.editorOverrides) : (data.editorOverrides || {})
   };
 }
 
@@ -7590,10 +8269,12 @@ function montarEventoBancada(tipo, dados) {
     var descPct = rc ? rc.artesaoDescPct : ARTESAO_DESCONTO;
     var multEco = rc ? rc.multEconomia : 1;
 
-    var cheioUnit = ramos.reduce(function (acc, rm) {
+    var baseRamos = ramos.reduce(function (acc, rm) {
       var r = RAMOS_MAP[rm.id];
       return acc + (r ? r.preco : 5) * rm.qtd;
-    }, 0) * multEco;
+    }, 0);
+    var baseUnit = (typeof t.precoOverride === 'number' && isFinite(t.precoOverride)) ? t.precoOverride : baseRamos;
+    var cheioUnit = baseUnit * multEco;
     var cheioTotal = cheioUnit * qtd;
     var disc = (artesao && origem === 'comprar-ramos') ? (1 - descPct / 100) : 1;
     var bruto = origem === 'comprar-ramos' ? cheioTotal * disc : 0;
@@ -8598,6 +9279,295 @@ function montarEventoBancada(tipo, dados) {
     if (mselAberto && !mselAberto.wrap.contains(ev.target)) fecharMselAberto(false);
   });
   window.addEventListener('resize', function () { fecharMselAberto(false); });
+  // Formatação leve de anotações (Markdown compatível com Discord) + barra de edição e pré-visualização segura.
+  // Sem dependências de Forjador ou Cozinheiro — compartilhado entre as ferramentas.
+
+  function _escHtmlNota(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function _fmtInlineNota(escaped) {
+    // 1) Protege trechos de código inline para não formatar * ou ~ dentro deles
+    var codes = [];
+    var s = escaped.replace(/`([^`\n]+)`/g, function (_, inner) {
+      var idx = codes.length;
+      codes.push('<code>' + inner + '</code>');
+      return '\u0000CODE' + idx + '\u0000';
+    });
+    // 2) Negrito (**texto**), tachado (~~texto~~), itálico (*texto*)
+    s = s.replace(/\*\*([^\n*]+(?:\*(?!\*)[^\n*]*)*)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/~~([^\n~]+)~~/g, '<del>$1</del>');
+    s = s.replace(/(^|[^*])\*([^\n*]+)\*(?!\*)/g, '$1<em>$2</em>');
+    // 3) Restaura código inline
+    s = s.replace(/\u0000CODE(\d+)\u0000/g, function (_, idx) {
+      return codes[Number(idx)] || '';
+    });
+    return s;
+  }
+
+  function renderMarkdownNotas(raw) {
+    var txt = String(raw == null ? '' : raw).replace(/\r\n?/g, '\n');
+    if (!txt.trim()) {
+      return '<p class="notas-preview-empty">Nenhuma anotação ainda. Clique em <strong>Editar</strong> para escrever.</p>';
+    }
+    var lines = txt.split('\n');
+    var out = [];
+    var listType = ''; // 'ul' | 'ol' | ''
+    var para = [];
+
+    function flushPara() {
+      if (!para.length) return;
+      out.push('<p>' + para.map(function (l) { return _fmtInlineNota(_escHtmlNota(l)); }).join('<br>') + '</p>');
+      para = [];
+    }
+    function closeList() {
+      if (!listType) return;
+      out.push('</' + listType + '>');
+      listType = '';
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var trimmed = line.trim();
+
+      if (!trimmed) {
+        flushPara();
+        closeList();
+        continue;
+      }
+
+      if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+        flushPara();
+        closeList();
+        out.push('<hr>');
+        continue;
+      }
+
+      var hMatch = line.match(/^(#{1,3})\s+(.+)$/);
+      if (hMatch) {
+        flushPara();
+        closeList();
+        var lvl = hMatch[1].length;
+        var tag = lvl === 1 ? 'h3' : (lvl === 2 ? 'h4' : 'h5');
+        out.push('<' + tag + '>' + _fmtInlineNota(_escHtmlNota(hMatch[2].trim())) + '</' + tag + '>');
+        continue;
+      }
+
+      var qMatch = line.match(/^>\s?(.*)$/);
+      if (qMatch) {
+        flushPara();
+        closeList();
+        out.push('<blockquote>' + _fmtInlineNota(_escHtmlNota(qMatch[1])) + '</blockquote>');
+        continue;
+      }
+
+      var ulMatch = line.match(/^\s*[-*•]\s+(.+)$/);
+      if (ulMatch) {
+        flushPara();
+        if (listType && listType !== 'ul') closeList();
+        if (!listType) { out.push('<ul>'); listType = 'ul'; }
+        out.push('<li>' + _fmtInlineNota(_escHtmlNota(ulMatch[1])) + '</li>');
+        continue;
+      }
+
+      var olMatch = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if (olMatch) {
+        flushPara();
+        if (listType && listType !== 'ol') closeList();
+        if (!listType) { out.push('<ol>'); listType = 'ol'; }
+        out.push('<li>' + _fmtInlineNota(_escHtmlNota(olMatch[1])) + '</li>');
+        continue;
+      }
+
+      closeList();
+      para.push(line);
+    }
+
+    flushPara();
+    closeList();
+    return out.join('');
+  }
+
+  function aplicarAcaoNota(ta, acao, onChange) {
+    if (!ta) return;
+    var val = ta.value || '';
+    var start = ta.selectionStart != null ? ta.selectionStart : val.length;
+    var end = ta.selectionEnd != null ? ta.selectionEnd : start;
+    var sel = val.slice(start, end);
+    var novoVal = val;
+    var novoStart = start;
+    var novoEnd = end;
+
+    function envolver(pre, pos, placeholder) {
+      var corpo = sel || placeholder;
+      novoVal = val.slice(0, start) + pre + corpo + pos + val.slice(end);
+      novoStart = start + pre.length;
+      novoEnd = novoStart + corpo.length;
+    }
+
+    function prefixarLinhas(fnPrefix) {
+      var lineStart = val.lastIndexOf('\n', start - 1) + 1;
+      var lineEnd = val.indexOf('\n', end);
+      if (lineEnd === -1) lineEnd = val.length;
+      var bloco = val.slice(lineStart, lineEnd);
+      var linhas = bloco.split('\n');
+      var transformadas = linhas.map(fnPrefix);
+      var joined = transformadas.join('\n');
+      novoVal = val.slice(0, lineStart) + joined + val.slice(lineEnd);
+      novoStart = lineStart;
+      novoEnd = lineStart + joined.length;
+    }
+
+    if (acao === 'bold') {
+      envolver('**', '**', 'negrito');
+    } else if (acao === 'italic') {
+      envolver('*', '*', 'itálico');
+    } else if (acao === 'strike') {
+      envolver('~~', '~~', 'tachado');
+    } else if (acao === 'code') {
+      envolver('`', '`', 'código');
+    } else if (acao === 'heading') {
+      prefixarLinhas(function (l) {
+        return /^#{1,3}\s+/.test(l) ? l.replace(/^#{1,3}\s+/, '') : ('## ' + (l || 'Título'));
+      });
+    } else if (acao === 'ul') {
+      prefixarLinhas(function (l) {
+        return /^\s*[-*•]\s+/.test(l) ? l.replace(/^\s*[-*•]\s+/, '') : ('- ' + l);
+      });
+    } else if (acao === 'ol') {
+      prefixarLinhas(function (l, i) {
+        return /^\s*\d+[.)]\s+/.test(l) ? l.replace(/^\s*\d+[.)]\s+/, '') : ((i + 1) + '. ' + l);
+      });
+    } else if (acao === 'quote') {
+      prefixarLinhas(function (l) {
+        return /^>\s?/.test(l) ? l.replace(/^>\s?/, '') : ('> ' + l);
+      });
+    } else if (acao === 'hr') {
+      var sep = (start > 0 && val[start - 1] !== '\n' ? '\n' : '') + '---\n';
+      novoVal = val.slice(0, start) + sep + val.slice(end);
+      novoStart = novoEnd = start + sep.length;
+    } else if (acao === 'br') {
+      novoVal = val.slice(0, start) + '\n' + val.slice(end);
+      novoStart = novoEnd = start + 1;
+    } else {
+      return;
+    }
+
+    ta.value = novoVal;
+    ta.focus();
+    if (typeof ta.setSelectionRange === 'function') {
+      ta.setSelectionRange(novoStart, novoEnd);
+    }
+    if (typeof onChange === 'function') onChange();
+    else ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function ligarEditorNotas(opts) {
+    if (!opts || !opts.textarea) return null;
+    var ta = opts.textarea;
+    var toolbar = opts.toolbar;
+    var preview = opts.preview;
+    var toggleBtn = opts.toggleBtn;
+    var modoPreview = false;
+
+    function atualizarPreview() {
+      if (preview) preview.innerHTML = renderMarkdownNotas(ta.value);
+    }
+
+    function setModoPreview(on) {
+      modoPreview = !!on;
+      if (modoPreview) atualizarPreview();
+      ta.hidden = modoPreview;
+      if (preview) preview.hidden = !modoPreview;
+      if (toolbar) {
+        var fmtBtns = toolbar.querySelectorAll('[data-nota-fmt]');
+        fmtBtns.forEach(function (b) { b.disabled = modoPreview; });
+      }
+      if (toggleBtn) {
+        toggleBtn.textContent = modoPreview ? 'Editar' : 'Visualizar';
+        toggleBtn.setAttribute('aria-pressed', modoPreview ? 'true' : 'false');
+      }
+    }
+
+    if (toolbar) {
+      toolbar.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-nota-fmt]') : null;
+        if (!btn || btn.disabled) return;
+        aplicarAcaoNota(ta, btn.getAttribute('data-nota-fmt'));
+      });
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        setModoPreview(!modoPreview);
+      });
+    }
+
+    ta.addEventListener('keydown', function (ev) {
+      var mod = ev.ctrlKey || ev.metaKey;
+      if (mod && !ev.altKey) {
+        var k = String(ev.key || '').toLowerCase();
+        if (k === 'b') { ev.preventDefault(); aplicarAcaoNota(ta, 'bold'); return; }
+        if (k === 'i') { ev.preventDefault(); aplicarAcaoNota(ta, 'italic'); return; }
+      }
+      // Enter inteligente em listas (- , 1. , > )
+      if (ev.key === 'Enter' && !ev.shiftKey && !mod && !ev.altKey) {
+        var pos = ta.selectionStart;
+        if (pos !== ta.selectionEnd) return;
+        var val = ta.value || '';
+        var lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+        var line = val.slice(lineStart, pos);
+        var mUl = line.match(/^(\s*[-*•]\s+)(.*)$/);
+        var mOl = line.match(/^(\s*)(\d+)([.)]\s+)(.*)$/);
+        var mQt = line.match(/^(>\s+)(.*)$/);
+        if (mUl) {
+          ev.preventDefault();
+          if (!mUl[2].trim()) {
+            ta.value = val.slice(0, lineStart) + val.slice(pos);
+            ta.setSelectionRange(lineStart, lineStart);
+          } else {
+            var insUl = '\n' + mUl[1];
+            ta.value = val.slice(0, pos) + insUl + val.slice(pos);
+            ta.setSelectionRange(pos + insUl.length, pos + insUl.length);
+          }
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        } else if (mOl) {
+          ev.preventDefault();
+          if (!mOl[4].trim()) {
+            ta.value = val.slice(0, lineStart) + val.slice(pos);
+            ta.setSelectionRange(lineStart, lineStart);
+          } else {
+            var prox = Number(mOl[2]) + 1;
+            var insOl = '\n' + mOl[1] + prox + mOl[3];
+            ta.value = val.slice(0, pos) + insOl + val.slice(pos);
+            ta.setSelectionRange(pos + insOl.length, pos + insOl.length);
+          }
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        } else if (mQt) {
+          ev.preventDefault();
+          if (!mQt[2].trim()) {
+            ta.value = val.slice(0, lineStart) + val.slice(pos);
+            ta.setSelectionRange(lineStart, lineStart);
+          } else {
+            var insQt = '\n> ';
+            ta.value = val.slice(0, pos) + insQt + val.slice(pos);
+            ta.setSelectionRange(pos + insQt.length, pos + insQt.length);
+          }
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    });
+
+    return {
+      syncPreview: function () { if (modoPreview) atualizarPreview(); },
+      setModoPreview: setModoPreview
+    };
+  }
   var STORAGE_KEY = 'cozinheiro-calc-v1';
   var SITE_URL = 'https://gabriel-sbs.github.io/calculadora-cozinheiro/';
   var state = null;
@@ -8960,7 +9930,8 @@ function montarEventoBancada(tipo, dados) {
       var nq = normalizeSearch(q);
       var isProg = state && state.modoProgressao !== false;
       var lim = isProg ? limitesMutacoes(state) : null;
-      return MUTACOES_DB.filter(function (m) {
+      var baseM = typeof todasMutacoes === 'function' ? todasMutacoes() : MUTACOES_DB;
+      return baseM.filter(function (m) {
         if (lim) {
           if (m.grau === 'incalculavel' && !lim.permiteCreme) return false;
           var g = m.grau === 'variavel' ? 'fraco' : m.grau;
@@ -9007,7 +9978,8 @@ function montarEventoBancada(tipo, dados) {
       var nq = normalizeSearch(q);
       var isProg = state && state.modoProgressao !== false;
       var fmtAtual = state ? (state.formato || 'refeicao') : 'refeicao';
-      return TEMPEROS_DB.filter(function (t) {
+      var baseT = typeof todosTemperos === 'function' ? todosTemperos() : TEMPEROS_DB;
+      return baseT.filter(function (t) {
         if (isProg) {
           if (fmtAtual === 'comum' && t.escopo !== 'qualquer') return false;
           if (t.escopo === 'petisco' && fmtAtual !== 'petisco') return false;
@@ -9924,7 +10896,10 @@ function montarEventoBancada(tipo, dados) {
     var hb = homebrewCriaturas.map(function (c) {
       return Object.assign({}, c, { grupo: 'Homebrew da mesa' });
     });
-    return hb.concat(typeof CRIATURAS_SUGESTOES !== 'undefined' ? CRIATURAS_SUGESTOES : []);
+    var oficiais = (typeof CRIATURAS_SUGESTOES !== 'undefined' ? CRIATURAS_SUGESTOES : []).map(function (c) {
+      return typeof aplicarOverrideCriatura === 'function' ? aplicarOverrideCriatura(c) : c;
+    });
+    return hb.concat(oficiais);
   }
 
   function selecionarCriaturaCatalogo(cr) {
@@ -10290,6 +11265,470 @@ function montarEventoBancada(tipo, dados) {
       };
       reader.readAsText(file);
     });
+  }
+  // UI do Modo Editor do Catálogo (toggle na aba Mesas + lápis na Enciclopédia + modal polido de edição)
+  var COZ_EDITOR_ATIVO_KEY = 'cozinheiro-editor-ativo-v1';
+  var modoEditorAtivo = false;
+  try {
+    modoEditorAtivo = localStorage.getItem(COZ_EDITOR_ATIVO_KEY) === '1';
+  } catch (e) {}
+
+  function isModoEditorAtivo() {
+    return !!modoEditorAtivo;
+  }
+
+  var edDetails = document.getElementById('editor-catalogo-details');
+  var edCountEl = document.getElementById('coz-ed-count');
+  var edModeSwitch = document.getElementById('coz-ed-mode-switch');
+  var edModePill = document.getElementById('coz-ed-mode-pill');
+  var edOpenEncBtn = document.getElementById('coz-ed-open-enc-btn');
+  var edEncBanner = document.getElementById('coz-enc-editor-banner');
+  var edEncOffBtn = document.getElementById('coz-enc-editor-off-btn');
+
+  var edCatSel = document.getElementById('coz-ed-cat');
+  var edItemSel = document.getElementById('coz-ed-item');
+  var edOpenItemBtn = document.getElementById('coz-ed-open-item-btn');
+  var edRestAllBtn = document.getElementById('coz-ed-restore-all-btn');
+  var edListEl = document.getElementById('coz-ed-list');
+
+  // Modal polido de edição do item
+  var edDlg = document.getElementById('editor-item-dialog');
+  var edDlgClose = document.getElementById('coz-ed-dlg-close');
+  var edDlgCancel = document.getElementById('coz-ed-dlg-cancel');
+  var edDlgCat = document.getElementById('coz-ed-dlg-cat');
+  var edDlgEditedPill = document.getElementById('coz-ed-dlg-edited-pill');
+  var edDlgName = document.getElementById('coz-ed-dlg-name');
+  var edOrigEl = document.getElementById('coz-ed-orig');
+  var edCamposEl = document.getElementById('coz-ed-campos');
+  var edSaveBtn = document.getElementById('coz-ed-save-btn');
+  var edRestBtn = document.getElementById('coz-ed-restore-btn');
+
+  var edModalCat = 'mutacoes';
+  var edModalId = '';
+
+  var _ED_CAT_LABELS = {
+    criaturas: 'Criatura',
+    mutacoes: 'Mutação',
+    temperos: 'Tempero'
+  };
+
+  function _edCatalogoBase(cat) {
+    if (cat === 'criaturas') return typeof CRIATURAS_SUGESTOES !== 'undefined' ? CRIATURAS_SUGESTOES : [];
+    if (cat === 'mutacoes') return typeof MUTACOES_DB !== 'undefined' ? MUTACOES_DB : [];
+    if (cat === 'temperos') return typeof TEMPEROS_DB !== 'undefined' ? TEMPEROS_DB : [];
+    return [];
+  }
+
+  function _edItemOriginal(cat, id) {
+    var arr = _edCatalogoBase(cat);
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].id === id) return arr[i];
+    }
+    return null;
+  }
+
+  function sincronizarToggleModoEditor() {
+    var on = isModoEditorAtivo();
+    if (edModeSwitch) {
+      edModeSwitch.setAttribute('aria-checked', on ? 'true' : 'false');
+      edModeSwitch.classList.toggle('is-on', on);
+    }
+    if (edModePill) {
+      edModePill.textContent = on ? 'Ativo' : 'Desligado';
+      edModePill.classList.toggle('is-on', on);
+    }
+    if (edEncBanner) edEncBanner.hidden = !on;
+  }
+
+  function setModoEditorAtivo(on, silencioso) {
+    modoEditorAtivo = !!on;
+    safeStorageSet(COZ_EDITOR_ATIVO_KEY, modoEditorAtivo ? '1' : '0');
+    sincronizarToggleModoEditor();
+    if (typeof renderEncCriaturas === 'function') renderEncCriaturas();
+    if (typeof renderEncMutacoes === 'function') renderEncMutacoes();
+    if (!silencioso) {
+      showToast(modoEditorAtivo
+        ? 'Modo Editor ligado: clique no lápis na Enciclopédia para editar criaturas ou mutações.'
+        : 'Modo Editor desligado (as edições já salvas nesta mesa continuam valendo).');
+    }
+  }
+
+  function _edReaplicarTela() {
+    saveEditorOverrides();
+    if (typeof persistirCampanha === 'function') persistirCampanha();
+    if (typeof renderMesasLista === 'function') renderMesasLista();
+    if (typeof update === 'function') update();
+    if (typeof renderEncCriaturas === 'function') renderEncCriaturas();
+    if (typeof renderEncMutacoes === 'function') renderEncMutacoes();
+    renderEditorUI();
+  }
+
+  function _edPreencherSelectItens() {
+    if (!edCatSel || !edItemSel) return;
+    var cat = edCatSel.value || 'temperos';
+    var prev = edItemSel.value;
+    var base = _edCatalogoBase(cat);
+    var ovMap = (EDITOR_OVERRIDES && EDITOR_OVERRIDES[cat]) || {};
+
+    edItemSel.innerHTML = '';
+    base.forEach(function (it) {
+      var opt = document.createElement('option');
+      opt.value = it.id;
+      opt.textContent = it.nome + (ovMap[it.id] ? ' · editado' : '');
+      edItemSel.appendChild(opt);
+    });
+    if (prev && base.some(function (it) { return it.id === prev; })) {
+      edItemSel.value = prev;
+    } else if (base.length) {
+      edItemSel.value = base[0].id;
+    }
+  }
+
+  function _edCampoInput(id, label, valor, placeholder, tipo, extraAttrs) {
+    var wrap = document.createElement('div');
+    wrap.className = 'field-group';
+    var lbl = document.createElement('label');
+    lbl.htmlFor = id;
+    lbl.textContent = label;
+    var inp = document.createElement(tipo === 'textarea' ? 'textarea' : 'input');
+    inp.id = id;
+    if (tipo === 'textarea') {
+      inp.className = 'ed-textarea';
+      inp.rows = 3;
+    } else {
+      inp.type = tipo || 'text';
+      inp.autocomplete = 'off';
+    }
+    inp.value = valor != null ? String(valor) : '';
+    if (placeholder) inp.placeholder = placeholder;
+    if (extraAttrs) {
+      Object.keys(extraAttrs).forEach(function (k) { inp.setAttribute(k, extraAttrs[k]); });
+    }
+    wrap.appendChild(lbl);
+    wrap.appendChild(inp);
+    return wrap;
+  }
+
+  function _edCampoSelect(id, label, valor, opcoes) {
+    var wrap = document.createElement('div');
+    wrap.className = 'field-group';
+    var lbl = document.createElement('label');
+    lbl.htmlFor = id;
+    lbl.textContent = label;
+    var sel = document.createElement('select');
+    sel.id = id;
+    opcoes.forEach(function (op) {
+      var o = document.createElement('option');
+      o.value = op.v;
+      o.textContent = op.t;
+      if (String(valor || '') === String(op.v)) o.selected = true;
+      sel.appendChild(o);
+    });
+    wrap.appendChild(lbl);
+    wrap.appendChild(sel);
+    return wrap;
+  }
+
+  function abrirModalEditorItem(cat, id) {
+    if (!edDlg || !edCamposEl) return;
+    var orig = _edItemOriginal(cat, id);
+    if (!orig) { showToast('Item não encontrado no catálogo do Guia.'); return; }
+    edModalCat = cat;
+    edModalId = id;
+    var ov = (EDITOR_OVERRIDES && EDITOR_OVERRIDES[cat] && EDITOR_OVERRIDES[cat][id]) || null;
+
+    if (edDlgCat) edDlgCat.textContent = _ED_CAT_LABELS[cat] || cat;
+    if (edDlgName) edDlgName.textContent = orig.nome;
+    if (edDlgEditedPill) edDlgEditedPill.hidden = !ov;
+    if (edRestBtn) edRestBtn.hidden = !ov;
+
+    if (edOrigEl) {
+      if (cat === 'criaturas') {
+        edOrigEl.innerHTML = '<strong>Padrão do Guia:</strong> Tamanho ' + (orig.tamanho || 'medio') + ' · Tipo ' + (orig.tipo || 'Besta');
+      } else if (cat === 'mutacoes') {
+        edOrigEl.innerHTML = '<strong>Padrão do Guia:</strong> Grau ' + (orig.grau || 'fraco') + ' · Duração ' + (orig.duracao || '1 hora');
+      } else if (cat === 'temperos') {
+        var ramosBase = (orig.ramos || []).reduce(function (acc, rm) {
+          var r = typeof RAMOS_MAP !== 'undefined' && RAMOS_MAP[rm.id];
+          return acc + (r ? r.preco : 5) * (rm.qtd || 1);
+        }, 0);
+        edOrigEl.innerHTML = '<strong>Padrão do Guia:</strong> ~' + ramosBase + ' PO em ramos · ' + (orig.categoria || '');
+      }
+    }
+
+    edCamposEl.innerHTML = '';
+
+    var sec1 = document.createElement('div');
+    sec1.className = 'ed-dlg-section';
+    var t1 = document.createElement('p');
+    t1.className = 'ed-dlg-sec-title';
+    t1.textContent = 'Ajustes mecânicos';
+    sec1.appendChild(t1);
+
+    var grid1 = document.createElement('div');
+    grid1.className = 'coz-grid-2';
+    if (cat === 'criaturas') {
+      grid1.appendChild(_edCampoSelect('coz-ed-f-tam', 'Tamanho', ov && ov.tamanho ? ov.tamanho : '', [
+        { v: '', t: 'Manter padrão (' + (orig.tamanho || 'medio') + ')' },
+        { v: 'miudo', t: 'Miúdo (1 porção)' },
+        { v: 'pequeno', t: 'Pequeno (3 porções)' },
+        { v: 'medio', t: 'Médio (8 porções)' },
+        { v: 'grande', t: 'Grande (20 porções)' },
+        { v: 'enorme', t: 'Enorme (100 porções)' },
+        { v: 'imenso', t: 'Imenso (Incontável)' }
+      ]));
+      grid1.appendChild(_edCampoInput('coz-ed-f-tipo', 'Tipo', ov && ov.tipo ? ov.tipo : '', 'Manter ' + (orig.tipo || 'Besta'), 'text'));
+    } else if (cat === 'mutacoes') {
+      grid1.appendChild(_edCampoSelect('coz-ed-f-grau', 'Grau', ov && ov.grau ? ov.grau : '', [
+        { v: '', t: 'Manter padrão (' + (orig.grau || 'fraco') + ')' },
+        { v: 'fraco', t: 'Fraco' },
+        { v: 'medio', t: 'Médio' },
+        { v: 'forte', t: 'Forte' }
+      ]));
+      grid1.appendChild(_edCampoInput('coz-ed-f-dur', 'Duração', ov && ov.duracao ? ov.duracao : '', 'Manter ' + (orig.duracao || '1 hora'), 'text'));
+    } else if (cat === 'temperos') {
+      grid1.appendChild(_edCampoInput('coz-ed-f-preco', 'Preço fixo da mesa (PO)', ov && typeof ov.preco === 'number' ? ov.preco : '', 'Em branco = custo dos ramos', 'number', { min: '0', step: 'any' }));
+    }
+    sec1.appendChild(grid1);
+    edCamposEl.appendChild(sec1);
+
+    var sec2 = document.createElement('div');
+    sec2.className = 'ed-dlg-section';
+    var t2 = document.createElement('p');
+    t2.className = 'ed-dlg-sec-title';
+    t2.textContent = 'Regras e efeitos extras da mesa';
+    sec2.appendChild(t2);
+
+    var grid2 = document.createElement('div');
+    grid2.className = 'coz-grid-2';
+    grid2.appendChild(_edCampoInput('coz-ed-f-vant', 'Acrescentar vantagem', ov && ov.vantagemExtra ? ov.vantagemExtra : '', 'Ex.: +1d4 de cura ou vantagem em teste', 'textarea'));
+    grid2.appendChild(_edCampoInput('coz-ed-f-desv', 'Acrescentar desvantagem', ov && ov.desvantagemExtra ? ov.desvantagemExtra : '', 'Ex.: exige TR de CON CD 12', 'textarea'));
+    sec2.appendChild(grid2);
+
+    if (cat === 'mutacoes' || cat === 'temperos') {
+      sec2.appendChild(_edCampoInput('coz-ed-f-efeito', 'Efeito extra da mesa', ov && ov.efeitoExtra ? ov.efeitoExtra : '', 'Texto acrescentado ao efeito original do livro', 'textarea'));
+    }
+    edCamposEl.appendChild(sec2);
+
+    if (!edDlg.open) edDlg.showModal();
+  }
+
+  function fecharModalEditorItem() {
+    if (edDlg && edDlg.open) edDlg.close();
+  }
+
+  function _edColetarCampos(cat) {
+    var raw = {};
+    var g = function (id) {
+      var el = document.getElementById(id);
+      return el ? el.value : '';
+    };
+    if (cat === 'criaturas') {
+      raw.tamanho = g('coz-ed-f-tam');
+      raw.tipo = g('coz-ed-f-tipo');
+    } else if (cat === 'mutacoes') {
+      raw.grau = g('coz-ed-f-grau');
+      raw.duracao = g('coz-ed-f-dur');
+      raw.efeitoExtra = g('coz-ed-f-efeito');
+    } else if (cat === 'temperos') {
+      raw.preco = g('coz-ed-f-preco');
+      raw.efeitoExtra = g('coz-ed-f-efeito');
+    }
+    raw.vantagemExtra = g('coz-ed-f-vant');
+    raw.desvantagemExtra = g('coz-ed-f-desv');
+    return _sanitizarUmOverride(cat, raw);
+  }
+
+  function _edResumoCampos(ov) {
+    var partes = [];
+    if (ov.tamanho) partes.push('Tam: ' + ov.tamanho);
+    if (ov.tipo) partes.push('Tipo: ' + ov.tipo);
+    if (ov.grau) partes.push('Grau: ' + ov.grau);
+    if (ov.duracao) partes.push('Duração: ' + ov.duracao);
+    if (typeof ov.preco === 'number') partes.push('Preço: ' + ov.preco + ' PO');
+    if (ov.vantagemExtra) partes.push('+Vant: ' + ov.vantagemExtra);
+    if (ov.desvantagemExtra) partes.push('+Desv: ' + ov.desvantagemExtra);
+    if (ov.efeitoExtra) partes.push('+Mesa: ' + ov.efeitoExtra);
+    return partes.join(' · ');
+  }
+
+  function renderEditorUI() {
+    sincronizarToggleModoEditor();
+    var total = contarEdicoesEditor(EDITOR_OVERRIDES);
+    if (edCountEl) edCountEl.textContent = total + (total === 1 ? ' edição' : ' edições');
+    if (edRestAllBtn) edRestAllBtn.hidden = total === 0;
+    _edPreencherSelectItens();
+
+    if (!edListEl) return;
+    edListEl.innerHTML = '';
+    if (!total) {
+      var p = document.createElement('p');
+      p.className = 'mao-obra-note';
+      p.textContent = 'Nenhuma edição ativa nesta mesa. Tudo segue o padrão do Guia.';
+      edListEl.appendChild(p);
+      return;
+    }
+
+    ['criaturas', 'mutacoes', 'temperos'].forEach(function (cat) {
+      var mapa = (EDITOR_OVERRIDES && EDITOR_OVERRIDES[cat]) || {};
+      Object.keys(mapa).forEach(function (id) {
+        var ov = mapa[id];
+        var orig = _edItemOriginal(cat, id);
+        var card = document.createElement('div');
+        card.className = 'coz-sel-card';
+
+        var head = document.createElement('div');
+        head.className = 'coz-sel-head';
+        var title = document.createElement('div');
+        title.className = 'coz-sel-title';
+        title.textContent = orig ? orig.nome : id;
+        var badge = document.createElement('span');
+        badge.className = 'coz-grau';
+        badge.textContent = _ED_CAT_LABELS[cat] || cat;
+        title.appendChild(badge);
+
+        var acts = document.createElement('div');
+        acts.className = 'coz-inline-actions';
+
+        var editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-ghost li-open-btn';
+        editBtn.textContent = '✎ Editar';
+        editBtn.addEventListener('click', function () {
+          abrirModalEditorItem(cat, id);
+        });
+
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-reset';
+        delBtn.textContent = 'Restaurar livro';
+        delBtn.addEventListener('click', function () {
+          var prev = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
+          delete EDITOR_OVERRIDES[cat][id];
+          _edReaplicarTela();
+          showToast((orig ? orig.nome : id) + ' voltou ao padrão do livro.', 'Desfazer', function () {
+            EDITOR_OVERRIDES = prev;
+            _edReaplicarTela();
+          });
+        });
+
+        acts.appendChild(editBtn);
+        acts.appendChild(delBtn);
+        head.appendChild(title);
+        head.appendChild(acts);
+        card.appendChild(head);
+
+        var desc = document.createElement('p');
+        desc.className = 'mao-obra-note';
+        desc.style.margin = '4px 0 0';
+        desc.textContent = _edResumoCampos(ov);
+        card.appendChild(desc);
+
+        edListEl.appendChild(card);
+      });
+    });
+  }
+
+  if (edModeSwitch) {
+    edModeSwitch.addEventListener('click', function () {
+      setModoEditorAtivo(!isModoEditorAtivo());
+    });
+  }
+  if (edEncOffBtn) {
+    edEncOffBtn.addEventListener('click', function () {
+      setModoEditorAtivo(false);
+    });
+  }
+  if (edOpenEncBtn) {
+    edOpenEncBtn.addEventListener('click', function () {
+      var persDlg = document.getElementById('personagens-dialog');
+      if (persDlg && persDlg.open) persDlg.close();
+      var encBtn = document.getElementById('enciclopedia-btn');
+      if (encBtn) encBtn.click();
+    });
+  }
+  if (edCatSel) edCatSel.addEventListener('change', _edPreencherSelectItens);
+  if (edOpenItemBtn) {
+    edOpenItemBtn.addEventListener('click', function () {
+      var cat = edCatSel ? edCatSel.value : 'temperos';
+      var id = edItemSel ? edItemSel.value : '';
+      if (!id) { showToast('Selecione um item para editar.'); return; }
+      abrirModalEditorItem(cat, id);
+    });
+  }
+  if (edDlgClose) edDlgClose.addEventListener('click', fecharModalEditorItem);
+  if (edDlgCancel) edDlgCancel.addEventListener('click', fecharModalEditorItem);
+  if (edDlg) {
+    edDlg.addEventListener('click', function (ev) {
+      if (ev.target === edDlg) fecharModalEditorItem();
+    });
+  }
+  if (edSaveBtn) {
+    edSaveBtn.addEventListener('click', function () {
+      var cat = edModalCat;
+      var id = edModalId;
+      var orig = _edItemOriginal(cat, id);
+      if (!orig) return;
+      var limpo = _edColetarCampos(cat);
+      var prev = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
+      if (!limpo) {
+        if (EDITOR_OVERRIDES[cat][id]) {
+          delete EDITOR_OVERRIDES[cat][id];
+          _edReaplicarTela();
+          fecharModalEditorItem();
+          showToast(orig.nome + ' voltou ao padrão do livro.', 'Desfazer', function () {
+            EDITOR_OVERRIDES = prev;
+            _edReaplicarTela();
+          });
+        } else {
+          showToast('Preencha ao menos um campo para salvar uma edição.');
+        }
+        return;
+      }
+      EDITOR_OVERRIDES[cat][id] = limpo;
+      _edReaplicarTela();
+      fecharModalEditorItem();
+      showToast('Edição salva em ' + orig.nome + '.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = prev;
+        _edReaplicarTela();
+      });
+    });
+  }
+  if (edRestBtn) {
+    edRestBtn.addEventListener('click', function () {
+      var cat = edModalCat;
+      var id = edModalId;
+      if (!EDITOR_OVERRIDES[cat] || !EDITOR_OVERRIDES[cat][id]) return;
+      var orig = _edItemOriginal(cat, id);
+      var prev = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
+      delete EDITOR_OVERRIDES[cat][id];
+      _edReaplicarTela();
+      fecharModalEditorItem();
+      showToast((orig ? orig.nome : id) + ' voltou ao padrão do livro.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = prev;
+        _edReaplicarTela();
+      });
+    });
+  }
+  if (edRestAllBtn) {
+    edRestAllBtn.addEventListener('click', function () {
+      if (!contarEdicoesEditor(EDITOR_OVERRIDES)) return;
+      var prev = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
+      EDITOR_OVERRIDES = editorOverridesVazio();
+      _edReaplicarTela();
+      showToast('Todas as edições da mesa voltaram ao padrão do livro.', 'Desfazer', function () {
+        EDITOR_OVERRIDES = prev;
+        _edReaplicarTela();
+      });
+    });
+  }
+
+  function abrirModoEditorCatalogo() {
+    if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas');
+    if (edDetails) {
+      edDetails.open = true;
+      edDetails.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
   // Estoque na Aba Cozinha, Economia de Ação, Livro de Receitas e Efeitos no Grupo
   var RECEITAS_KEY = 'cozinheiro-receitas-v1';
@@ -10756,7 +12195,18 @@ function montarEventoBancada(tipo, dados) {
   var cartHistList = document.getElementById('coz-cart-hist-list');
 
   var cadernoCountEl = document.getElementById('coz-caderno-count');
+  var cadernoCharsEl = document.getElementById('coz-caderno-chars');
+  var cadernoCopyBtn = document.getElementById('coz-caderno-copy-btn');
+  var cadernoToolbarEl = document.getElementById('coz-caderno-toolbar');
+  var cadernoPreviewEl = document.getElementById('coz-caderno-preview');
+  var cadernoPreviewBtn = document.getElementById('coz-caderno-preview-btn');
   var cadernoNotasEl = document.getElementById('coz-caderno-notas');
+  var cadernoEditorCtrl = typeof ligarEditorNotas === 'function' ? ligarEditorNotas({
+    textarea: cadernoNotasEl,
+    toolbar: cadernoToolbarEl,
+    preview: cadernoPreviewEl,
+    toggleBtn: cadernoPreviewBtn
+  }) : null;
   var cadernoCkIn = document.getElementById('coz-caderno-ck-input');
   var cadernoCkAdd = document.getElementById('coz-caderno-ck-add');
   var cadernoCkList = document.getElementById('coz-caderno-ck-list');
@@ -10921,6 +12371,8 @@ function montarEventoBancada(tipo, dados) {
   function renderCaderno() {
     caderno = sanitizarCaderno(caderno);
     if (cadernoNotasEl && document.activeElement !== cadernoNotasEl) cadernoNotasEl.value = caderno.notas;
+    if (cadernoCharsEl) cadernoCharsEl.textContent = caderno.notas.length + (caderno.notas.length === 1 ? ' caractere' : ' caracteres');
+    if (cadernoEditorCtrl) cadernoEditorCtrl.syncPreview();
     var pend = caderno.checklist.filter(function (it) { return !it.feito; }).length;
     if (cadernoCountEl) cadernoCountEl.textContent = caderno.checklist.length + (caderno.checklist.length === 1 ? ' item' : ' itens') + (pend ? ' (' + pend + ' pendentes)' : '');
     if (!cadernoCkList) return;
@@ -10977,7 +12429,19 @@ function montarEventoBancada(tipo, dados) {
   if (cadernoNotasEl) {
     cadernoNotasEl.addEventListener('input', function () {
       caderno.notas = cadernoNotasEl.value;
+      if (cadernoCharsEl) cadernoCharsEl.textContent = caderno.notas.length + (caderno.notas.length === 1 ? ' caractere' : ' caracteres');
       saveCaderno();
+    });
+  }
+  if (cadernoCopyBtn) {
+    cadernoCopyBtn.addEventListener('click', function () {
+      var partes = [];
+      if (caderno.notas && caderno.notas.trim()) partes.push(caderno.notas.trim());
+      if (caderno.checklist && caderno.checklist.length) {
+        partes.push('Checklist:\n' + caderno.checklist.map(function (it) { return (it.feito ? '[✓] ' : '[ ] ') + it.texto; }).join('\n'));
+      }
+      if (!partes.length) { showToast('O caderno está vazio.'); return; }
+      copyText(partes.join('\n\n'), cadernoCopyBtn, 'Anotações copiadas.');
     });
   }
   function addChecklistItem() {
@@ -11270,8 +12734,9 @@ function montarEventoBancada(tipo, dados) {
     labelId: 'coz-desp-temp-label',
     search: function (q) {
       var nq = normalizeSearch(q);
-      if (!nq) return TEMPEROS_DB.slice();
-      return TEMPEROS_DB.filter(function (t) {
+      var baseT = typeof todosTemperos === 'function' ? todosTemperos() : TEMPEROS_DB;
+      if (!nq) return baseT.slice();
+      return baseT.filter(function (t) {
         return normalizeSearch(t.nome + ' ' + t.categoria + ' ' + t.efeitoRefeicao + ' ' + t.efeitoPetisco).indexOf(nq) !== -1;
       });
     },
@@ -13904,6 +15369,166 @@ function montarEventoBancada(tipo, dados) {
       if (ev.target === dialog) fechar();
     });
   })();
+  // Guia visual interativo com prints das funcionalidades da Cozinha do Cozinheiro
+  var TUT_PASSOS = [
+    {
+      curto: '1. Cozinha',
+      titulo: 'As 3 abas no topo',
+      onde: 'Abas do topo: Cozinha, Temperos e Despensa e Especialidades',
+      img: './assets/tutorial/01-cozinha.jpg',
+      alt: 'Tela inicial da Cozinha do Cozinheiro com as 3 abas e montagem de prato',
+      texto: 'Troque entre Cozinha, Temperos e Despensa e Especialidades pelas abas lá em cima (ou pelas teclas 1 a 3). Escolha a criatura, coloque mutações e temperos, veja a CD de degustação e gere o Cartão PNG ou mande o prato pro Cardápio.',
+      acaoLabel: 'Ir para a Cozinha',
+      acao: function () { if (typeof setOficina === 'function') setOficina('cozinha'); }
+    },
+    {
+      curto: '2. Personagens',
+      titulo: 'Vários personagens e transferências',
+      onde: 'Barra do personagem -> clique no nome (Alt+P)',
+      img: './assets/tutorial/02-personagens.jpg',
+      alt: 'Janela Personagens e Mesas mostrando a aba Personagens',
+      texto: 'Cada Cozinheiro guarda a própria Carteira, Despensa, Estoque de Ramos, Cardápio, Frascos e Caderno. Clique no nome lá em cima (ou aperte Alt+P) para criar perfis novos, duplicar ou passar ouro, pratos e frascos entre eles.',
+      acaoLabel: 'Abrir Personagens',
+      acao: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('personagens'); }
+    },
+    {
+      curto: '3. Mesas & Editor',
+      titulo: 'Regras da Casa, Homebrew e Modo Editor',
+      onde: 'Personagens & Mesas (Alt+P) -> aba Mesas locais -> ligar Modo Editor',
+      img: './assets/tutorial/03-mesas-editor.jpg',
+      alt: 'Aba Mesas locais com o botão do Modo Editor ligado e a Enciclopédia com ícone de lápis',
+      texto: 'Tudo que pertence à campanha fica na aba Mesas locais: Regras da Casa, Criaturas Homebrew e o botão do Modo Editor. Quando você liga o Modo Editor, aparece um lápis em cada criatura e mutação da Enciclopédia para ajustar grau, duração, preço ou efeitos da mesa. Se apagar a edição, volta pro padrão do livro.',
+      acaoLabel: 'Abrir Mesas e Modo Editor',
+      acao: function () {
+        if (typeof abrirModoEditorCatalogo === 'function') abrirModoEditorCatalogo();
+        else if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas');
+      }
+    },
+    {
+      curto: '4. Ficha & Carteira',
+      titulo: 'Ficha do Cozinheiro, Carteira e Grupo',
+      onde: 'Barra do personagem -> botão Ficha (Alt+F)',
+      img: './assets/tutorial/04-ficha-carteira.jpg',
+      alt: 'Janela Ficha do Cozinheiro com Carteira, Grupo e Tabela 1 a 20',
+      texto: 'O botão Ficha já mostra quanto ouro você tem na mão. Lá dentro ficam a Carteira em PO, PP e PC (com histórico e Desfazer), Efeitos Ativos no Grupo, Economia de Ação, Estatísticas e a tabela dos níveis 1 a 20.',
+      acaoLabel: 'Abrir Ficha',
+      acao: function () { if (typeof abrirFicha === 'function') abrirFicha(); }
+    },
+    {
+      curto: '5. Caderno & Diário',
+      titulo: 'Caderno com formatação e Diário de Campanha',
+      onde: 'Ficha (Alt+F) -> Caderno da Cozinha e Modo Sessão',
+      img: './assets/tutorial/05-caderno-diario.jpg',
+      alt: 'Caderno da Cozinha com barra de formatação e pré-visualização',
+      texto: 'Anote monstros para caçar, receitas e pedidos do grupo usando a barrinha de formatação (ou Ctrl+B, Ctrl+I e Enter pra continuar listas). Logo abaixo fica o Diário de Campanha com os resumos das sessões prontos pro Discord.',
+      acaoLabel: 'Abrir Caderno',
+      acao: function () { if (typeof abrirFicha === 'function') abrirFicha('coz-caderno-details'); }
+    },
+    {
+      curto: '6. Combate & Encic.',
+      titulo: 'Modo Combate e Enciclopédia',
+      onde: 'Barra do personagem -> Combate (Alt+B) e Enciclopédia',
+      img: './assets/tutorial/06-enciclopedia-combate.jpg',
+      alt: 'Enciclopédia de Criaturas e Mutações do Cozinheiro',
+      texto: 'No Modo Combate (Alt+B) você desconta Frascos Prontos e Petiscos com um clique durante o turno. Na Enciclopédia você pesquisa as mais de 308 criaturas do SRD e as 21 mutações do livro.',
+      acaoLabel: 'Abrir Enciclopédia',
+      acao: function () { var b = document.getElementById('enciclopedia-btn'); if (b) b.click(); }
+    },
+    {
+      curto: '7. Busca & Backup',
+      titulo: 'Busca rápida (Ctrl+K), Backup e Ponte',
+      onde: 'Lupa no canto superior direito (Ctrl+K) e rodapé',
+      img: './assets/tutorial/07-paleta-backup.jpg',
+      alt: 'Paleta de comandos Ctrl+K aberta no topo da página',
+      texto: 'Esqueceu onde fica alguma tela? Aperte Ctrl+K (ou clique na lupa lá em cima) e digite o que procura. No rodapé ficam o Backup .json e o Diagnóstico, onde você também troca ouro e ramos com a Oficina do Forjador.',
+      acaoLabel: 'Abrir Busca (Ctrl+K)',
+      acao: function () { var b = document.getElementById('paleta-btn'); if (b) b.click(); }
+    }
+  ];
+
+  var tutBtn = document.getElementById('tutorial-btn');
+  var tutDlg = document.getElementById('tutorial-dialog');
+  var tutClose = document.getElementById('tutorial-close');
+  var tutNav = document.getElementById('tut-nav');
+  var tutStepLbl = document.getElementById('tut-step-lbl');
+  var tutTitleEl = document.getElementById('tut-step-title');
+  var tutOndeEl = document.getElementById('tut-onde');
+  var tutImgEl = document.getElementById('tut-img');
+  var tutImgFallback = document.getElementById('tut-img-fallback');
+  var tutTextoEl = document.getElementById('tut-texto');
+  var tutPrevBtn = document.getElementById('tut-prev-btn');
+  var tutNextBtn = document.getElementById('tut-next-btn');
+  var tutGoBtn = document.getElementById('tut-go-btn');
+  var tutIdx = 0;
+
+  function renderTutorialPasso(i) {
+    tutIdx = Math.max(0, Math.min(TUT_PASSOS.length - 1, i));
+    var p = TUT_PASSOS[tutIdx];
+    if (tutStepLbl) tutStepLbl.textContent = (tutIdx + 1) + ' de ' + TUT_PASSOS.length;
+    if (tutTitleEl) tutTitleEl.textContent = p.titulo;
+    if (tutOndeEl) tutOndeEl.textContent = 'Onde fica: ' + p.onde;
+    if (tutTextoEl) tutTextoEl.textContent = p.texto;
+    if (tutGoBtn) tutGoBtn.textContent = p.acaoLabel || 'Abrir agora';
+    if (tutPrevBtn) tutPrevBtn.disabled = tutIdx === 0;
+    if (tutNextBtn) tutNextBtn.disabled = tutIdx === TUT_PASSOS.length - 1;
+    if (tutImgEl && tutImgFallback) {
+      tutImgFallback.hidden = true;
+      tutImgEl.hidden = false;
+      tutImgEl.alt = p.alt;
+      tutImgEl.src = p.img;
+    }
+    if (tutNav) {
+      var btns = tutNav.querySelectorAll('button');
+      btns.forEach(function (b, bi) {
+        var on = bi === tutIdx;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-current', on ? 'step' : 'false');
+      });
+    }
+  }
+
+  function abrirTutorial(passoIdx) {
+    if (!tutDlg) return;
+    if (tutNav && !tutNav.childElementCount) {
+      TUT_PASSOS.forEach(function (p, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-chip';
+        b.textContent = p.curto;
+        b.addEventListener('click', function () { renderTutorialPasso(idx); });
+        tutNav.appendChild(b);
+      });
+    }
+    renderTutorialPasso(typeof passoIdx === 'number' ? passoIdx : tutIdx);
+    if (!tutDlg.open) tutDlg.showModal();
+  }
+
+  function fecharTutorial() {
+    if (tutDlg && tutDlg.open) tutDlg.close();
+  }
+
+  if (tutImgEl) {
+    tutImgEl.addEventListener('error', function () {
+      tutImgEl.hidden = true;
+      if (tutImgFallback) tutImgFallback.hidden = false;
+    });
+  }
+  if (tutBtn) tutBtn.addEventListener('click', function () { abrirTutorial(0); });
+  if (tutClose) tutClose.addEventListener('click', fecharTutorial);
+  if (tutDlg) {
+    tutDlg.addEventListener('click', function (ev) {
+      if (ev.target === tutDlg) fecharTutorial();
+    });
+  }
+  if (tutPrevBtn) tutPrevBtn.addEventListener('click', function () { renderTutorialPasso(tutIdx - 1); });
+  if (tutNextBtn) tutNextBtn.addEventListener('click', function () { renderTutorialPasso(tutIdx + 1); });
+  if (tutGoBtn) {
+    tutGoBtn.addEventListener('click', function () {
+      var p = TUT_PASSOS[tutIdx];
+      fecharTutorial();
+      if (p && typeof p.acao === 'function') p.acao();
+    });
+  }
   // Backup completo (.json) v2, Ponto de Recuperação automático e modal Diagnóstico
   var ULTIMO_BACKUP_KEY = 'cozinheiro-ultimo-backup-v1';
   var AUTOSNAP_KEY = 'cozinheiro-autosnapshot-v1';
@@ -13935,6 +15560,7 @@ function montarEventoBancada(tipo, dados) {
       carteira: typeof carteira !== 'undefined' ? JSON.parse(JSON.stringify(carteira)) : carteiraPadrao(),
       caderno: typeof caderno !== 'undefined' ? JSON.parse(JSON.stringify(caderno)) : cadernoPadrao(),
       regrasCasa: typeof regrasCasa !== 'undefined' ? JSON.parse(JSON.stringify(regrasCasa)) : regrasCasaPadrao(),
+      editorOverrides: typeof EDITOR_OVERRIDES !== 'undefined' ? JSON.parse(JSON.stringify(EDITOR_OVERRIDES)) : editorOverridesVazio(),
       frascos: typeof frascos !== 'undefined' ? JSON.parse(JSON.stringify(frascos)) : []
     };
   }
@@ -13966,6 +15592,10 @@ function montarEventoBancada(tipo, dados) {
       regrasCasa = sanitizarRegrasCasa(snap.regrasCasa);
       if (typeof saveRegrasCasa === 'function') saveRegrasCasa();
     }
+    if (snap.editorOverrides && typeof snap.editorOverrides === 'object' && typeof EDITOR_OVERRIDES !== 'undefined') {
+      EDITOR_OVERRIDES = sanitizarEditorOverrides(snap.editorOverrides);
+      if (typeof saveEditorOverrides === 'function') saveEditorOverrides();
+    }
     if (Array.isArray(snap.frascos) && typeof frascos !== 'undefined') {
       frascos = sanitizarFrascos(snap.frascos);
       if (typeof saveFrascos === 'function') saveFrascos();
@@ -13979,6 +15609,7 @@ function montarEventoBancada(tipo, dados) {
     renderHomebrewLista();
     if (typeof renderCarteira === 'function') renderCarteira();
     if (typeof renderCaderno === 'function') renderCaderno();
+    if (typeof renderEditorUI === 'function') renderEditorUI();
     if (typeof renderRegrasCasa === 'function') renderRegrasCasa();
     if (typeof renderFrascos === 'function') renderFrascos();
   }
@@ -15064,7 +16695,7 @@ function montarEventoBancada(tipo, dados) {
     var soDesp = !!(encCriDespChk && encCriDespChk.checked);
     var despMap = mapaDespensaPorNome();
 
-    var todas = (typeof todasCriaturas === 'function' ? todasCriaturas() : CRIATURAS_SUGESTOES);
+    var todas = typeof todasCriaturasCatalogo === 'function' ? todasCriaturasCatalogo() : (typeof todasCriaturas === 'function' ? todasCriaturas() : CRIATURAS_SUGESTOES);
     var filtradas = todas.filter(function (cr) {
       if (fTipo && cr.tipo !== fTipo) return false;
       if (fTam && cr.tamanho !== fTam) return false;
@@ -15101,6 +16732,12 @@ function montarEventoBancada(tipo, dados) {
       tag.className = 'coz-grau';
       tag.textContent = (tamObj ? tamObj.nome : cr.tamanho) + ' · ' + cr.tipo;
       title.appendChild(tag);
+      if (cr.editado) {
+        var edCrTag = document.createElement('span');
+        edCrTag.className = 'ed-badge-edited';
+        edCrTag.textContent = 'Editado';
+        title.appendChild(edCrTag);
+      }
 
       var dInfo = despMap[normalizeSearch(cr.nome)];
       if (dInfo && (dInfo.porcoes == null || dInfo.porcoes > 0)) {
@@ -15159,6 +16796,18 @@ function montarEventoBancada(tipo, dados) {
         });
       });
 
+      if (typeof isModoEditorAtivo === 'function' && isModoEditorAtivo() && !cr.homebrew) {
+        var edCrBtn = document.createElement('button');
+        edCrBtn.type = 'button';
+        edCrBtn.className = 'ed-pencil-btn' + (cr.editado ? ' is-edited' : '');
+        edCrBtn.title = 'Editar ' + cr.nome + ' nesta mesa (Modo Editor)';
+        edCrBtn.setAttribute('aria-label', 'Editar ' + cr.nome);
+        edCrBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Editar</span>';
+        edCrBtn.addEventListener('click', function () {
+          if (typeof abrirModalEditorItem === 'function') abrirModalEditorItem('criaturas', cr.id);
+        });
+        acts.appendChild(edCrBtn);
+      }
       acts.appendChild(cozBtn);
       acts.appendChild(addDBtn);
       head.appendChild(title);
@@ -15183,7 +16832,8 @@ function montarEventoBancada(tipo, dados) {
     var q = encMutBusca ? normalizeSearch(encMutBusca.value || '') : '';
     var fGrau = encMutGrau ? encMutGrau.value : '';
     var fTipo = encMutTipo ? encMutTipo.value : '';
-    var lista = MUTACOES_DB.filter(function (m) {
+    var baseMut = typeof todasMutacoes === 'function' ? todasMutacoes() : MUTACOES_DB;
+    var lista = baseMut.filter(function (m) {
       if (fGrau && m.grau !== fGrau) return false;
       if (fTipo && m.tipo !== fTipo) return false;
       if (q && normalizeSearch(m.nome + ' ' + m.efeito + ' ' + (m.categoria || '')).indexOf(q) === -1) return false;
@@ -15209,7 +16859,25 @@ function montarEventoBancada(tipo, dados) {
       tag.className = 'coz-grau';
       tag.textContent = (GRAU_LABEL[m.grau] || m.grau) + ' · ' + (m.tipo === 'malefica' ? 'Maléfica' : 'Benéfica');
       title.appendChild(tag);
+      if (m.editado) {
+        var edMTag = document.createElement('span');
+        edMTag.className = 'ed-badge-edited';
+        edMTag.textContent = 'Editado';
+        title.appendChild(edMTag);
+      }
       head.appendChild(title);
+      if (typeof isModoEditorAtivo === 'function' && isModoEditorAtivo()) {
+        var edMBtn = document.createElement('button');
+        edMBtn.type = 'button';
+        edMBtn.className = 'ed-pencil-btn' + (m.editado ? ' is-edited' : '');
+        edMBtn.title = 'Editar ' + m.nome + ' nesta mesa (Modo Editor)';
+        edMBtn.setAttribute('aria-label', 'Editar ' + m.nome);
+        edMBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Editar</span>';
+        edMBtn.addEventListener('click', function () {
+          if (typeof abrirModalEditorItem === 'function') abrirModalEditorItem('mutacoes', m.id);
+        });
+        head.appendChild(edMBtn);
+      }
       card.appendChild(head);
       var desc = document.createElement('p');
       desc.className = 'coz-sel-desc';
@@ -15379,6 +17047,7 @@ function montarEventoBancada(tipo, dados) {
     if (m) {
       m.homebrewCriaturas = JSON.parse(JSON.stringify(homebrewCriaturas));
       m.regrasCasa = JSON.parse(JSON.stringify(regrasCasa));
+      if (typeof EDITOR_OVERRIDES !== 'undefined') m.editorOverrides = JSON.parse(JSON.stringify(EDITOR_OVERRIDES));
     }
     safeStorageSet(MESAS_KEY, JSON.stringify(mesas));
     safeStorageSet(PERSONAGENS_KEY, JSON.stringify(personagens));
@@ -15409,6 +17078,9 @@ function montarEventoBancada(tipo, dados) {
       p.mesaId = m.id;
       homebrewCriaturas = Array.isArray(m.homebrewCriaturas) ? JSON.parse(JSON.stringify(m.homebrewCriaturas)) : [];
       regrasCasa = sanitizarRegrasCasa(m.regrasCasa || regrasCasaPadrao());
+      if (typeof EDITOR_OVERRIDES !== 'undefined' && typeof sanitizarEditorOverrides === 'function') {
+        EDITOR_OVERRIDES = sanitizarEditorOverrides(m.editorOverrides || editorOverridesVazio());
+      }
     }
 
     saveState();
@@ -15422,6 +17094,7 @@ function montarEventoBancada(tipo, dados) {
     saveCaderno();
     if (typeof saveFrascos === 'function') saveFrascos();
     saveRegrasCasa();
+    if (typeof saveEditorOverrides === 'function') saveEditorOverrides();
     safeStorageSet(PERS_ATIVO_KEY, p.id);
     safeStorageSet(DIARIO_KEY, JSON.stringify(diario));
     if (sessaoAtiva) safeStorageSet(SESSAO_KEY, JSON.stringify(sessaoAtiva));
@@ -15438,6 +17111,7 @@ function montarEventoBancada(tipo, dados) {
     renderCaderno();
     if (typeof renderFrascos === 'function') renderFrascos();
     renderRegrasCasa();
+    if (typeof renderEditorUI === 'function') renderEditorUI();
     renderCampanhaUI();
   }
 
@@ -15461,7 +17135,7 @@ function montarEventoBancada(tipo, dados) {
     } catch (e) {}
 
     if (!Array.isArray(rawMesas) || !rawMesas.length) {
-      mesas = [criarMesaObj('Mesa Principal', homebrewCriaturas, regrasCasa)];
+      mesas = [criarMesaObj('Mesa Principal', homebrewCriaturas, regrasCasa, typeof EDITOR_OVERRIDES !== 'undefined' ? EDITOR_OVERRIDES : null)];
     } else {
       mesas = sanitizarMesas(rawMesas);
     }
@@ -15905,9 +17579,10 @@ function montarEventoBancada(tipo, dados) {
       title.textContent = m.nome + (isAtiva ? ' (vinculada)' : '');
       var hbN = isAtiva ? homebrewCriaturas.length : (m.homebrewCriaturas ? m.homebrewCriaturas.length : 0);
       var rcN = regrasCasaAlteradas(isAtiva ? regrasCasa : m.regrasCasa).length;
+      var edN = typeof contarEdicoesEditor === 'function' ? contarEdicoesEditor(isAtiva ? EDITOR_OVERRIDES : m.editorOverrides) : 0;
       var tag = document.createElement('span');
       tag.className = 'coz-grau';
-      tag.textContent = hbN + ' homebrew · ' + (rcN ? rcN + ' regra(s)' : 'Guia padrão');
+      tag.textContent = hbN + ' homebrew · ' + (rcN ? rcN + ' regra(s)' : 'Guia padrão') + (edN ? (' · ' + edN + ' ed.') : '');
       title.appendChild(tag);
 
       var acts = document.createElement('div');
@@ -16087,7 +17762,7 @@ function montarEventoBancada(tipo, dados) {
           var val = validarPacoteMesa(JSON.parse(String(reader.result || '')));
           if (!val.ok) { showToast(val.erro); return; }
           persistirCampanha();
-          var nova = criarMesaObj(val.nome, val.homebrewCriaturas, val.regrasCasa);
+          var nova = criarMesaObj(val.nome, val.homebrewCriaturas, val.regrasCasa, val.editorOverrides);
           mesas.push(nova);
           var pAt = personagemAtivo();
           if (pAt) pAt.mesaId = nova.id;
@@ -16772,6 +18447,8 @@ function montarEventoBancada(tipo, dados) {
     { nome: 'Abrir Modo Combate (Turno do Cozinheiro)', atalho: 'Alt+B', run: function () { if (typeof abrirCombate === 'function') abrirCombate(); } },
     { nome: 'Trocar Personagem ou Mesa', atalho: 'Alt+P', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('personagens'); } },
     { nome: 'Abrir Mesas locais (Homebrew e Regras)', atalho: '', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas'); } },
+    { nome: 'Abrir Modo Editor do Catálogo (editar itens do livro)', atalho: '', run: function () { if (typeof abrirModoEditorCatalogo === 'function') abrirModoEditorCatalogo(); } },
+    { nome: 'Abrir Guia visual (tutorial com prints)', atalho: '', run: function () { if (typeof abrirTutorial === 'function') abrirTutorial(0); } },
     { nome: 'Iniciar / Encerrar Modo Sessão', atalho: '', run: function () { if (typeof alternarModoSessao === 'function') alternarModoSessao(); } },
     { nome: 'Abrir Diário de Campanha', atalho: '', run: function () { abrirFicha('coz-diario-details'); } },
     { nome: 'Abrir Estatísticas do Cozinheiro', atalho: '', run: function () { abrirFicha('coz-stats-details'); } },
@@ -17041,6 +18718,7 @@ function montarEventoBancada(tipo, dados) {
   carteira = loadCarteira();
   caderno = loadCaderno();
   regrasCasa = loadRegrasCasa();
+  if (typeof loadEditorOverrides === 'function') loadEditorOverrides();
   frascos = loadFrascos();
   hydrateForm();
   renderCardapio();
@@ -17052,6 +18730,7 @@ function montarEventoBancada(tipo, dados) {
   renderCarteira();
   renderCaderno();
   renderRegrasCasa();
+  if (typeof renderEditorUI === 'function') renderEditorUI();
   renderFrascos();
   if (typeof loadCampanha === 'function') loadCampanha();
   checkSharedCardapio();
