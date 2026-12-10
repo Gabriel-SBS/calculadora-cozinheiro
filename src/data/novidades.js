@@ -6,12 +6,11 @@
   var NOVIDADES = [
     {
       versao: 'v4.2',
-      titulo: 'Modo Editor do Catálogo por mesa',
+      titulo: 'Modo Editor na Enciclopédia, Caderno formatado e Guia visual',
       novo: [
-        'Modo Editor dentro de Personagens & Mesas (aba Mesas) e na paleta Ctrl+K: ajuste grau, duração, tamanho, tipo, preço de tempero ou acrescente vantagens, desvantagens e efeitos extras em qualquer criatura, mutação ou tempero do livro, sem mudar o nome.',
-        'Restaurar padrão do livro em um clique (por item ou tudo da mesa), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.',
-        'Caderno da Cozinha com barra de formatação (negrito, itálico, tachado, código, títulos, listas com tópicos/numeradas, citações, divisor e quebra de linha), Enter inteligente em listas, atalhos Ctrl+B/Ctrl+I, botão Visualizar e Copiar notas.',
-        'Botão Guia no topo (e no Ctrl+K): tutorial visual com prints mostrando onde encontrar Mesas locais, Modo Editor, Caderno formatado, Combate, Enciclopédia e atalhos, com botão "Abrir agora" em cada passo.'
+        'Modo Editor por mesa: ligue na aba Mesas locais (dentro de Personagens & Mesas) para liberar um ícone de lápis em cada criatura e mutação da Enciclopédia. Dá para mudar grau, duração, preço de tempero ou acrescentar regras da mesa sem mudar o nome do livro, e restaurar ao padrão em um clique.',
+        'Caderno da Cozinha com barra de formatação (negrito, itálico, títulos, listas, citações e quebra de linha), Enter automático em listas, Ctrl+B/Ctrl+I, botão Visualizar e Copiar notas.',
+        'Botão Guia no topo (e no Ctrl+K): tutorial com prints mostrando onde fica cada recurso e um botão para ir direto até ele.'
       ],
       alterado: [
         'Cache offline atualizado para cozinheiro-v4-2.'
