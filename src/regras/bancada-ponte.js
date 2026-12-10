@@ -57,10 +57,16 @@ function validarPacoteBancada(data) {
 
   var cart = rawCart ? sanitizarCarteira(rawCart) : null;
   var est = rawRamos ? sanitizarRamos(rawRamos) : null;
-  var eco = rawEco && typeof rawEco === 'object' ? {
-    artesaoDescPct: Math.max(0, Math.min(50, Math.round(num(rawEco.artesaoDescPct, 20)))),
-    multEconomia: Math.max(0.5, Math.min(2, Math.round(num(rawEco.multEconomia, 1) * 20) / 20))
-  } : null;
+  // Backup do Forjador usa artesaoDesconto/economiaMult; o pacote da ponte usa os nomes daqui
+  var eco = null;
+  if (rawEco && typeof rawEco === 'object') {
+    var descRaw = rawEco.artesaoDescPct != null ? rawEco.artesaoDescPct : rawEco.artesaoDesconto;
+    var multRaw = rawEco.multEconomia != null ? rawEco.multEconomia : rawEco.economiaMult;
+    eco = {
+      artesaoDescPct: Math.max(0, Math.min(50, Math.round(num(descRaw, 20)))),
+      multEconomia: Math.max(0.5, Math.min(2, Math.round(num(multRaw, 1) * 20) / 20))
+    };
+  }
 
   var checksumOk = true;
   if (isPonte && data.checksum) {

@@ -150,9 +150,13 @@
       envolver('~~', '~~', 'tachado');
     } else if (acao === 'code') {
       envolver('`', '`', 'código');
+    } else if (acao === 'h1') {
+      prefixarLinhas(function (l) {
+        return /^#\s+/.test(l) ? l.replace(/^#\s+/, '') : ('# ' + (l.replace(/^#{2,3}\s+/, '') || 'Título'));
+      });
     } else if (acao === 'heading') {
       prefixarLinhas(function (l) {
-        return /^#{1,3}\s+/.test(l) ? l.replace(/^#{1,3}\s+/, '') : ('## ' + (l || 'Título'));
+        return /^#{2,3}\s+/.test(l) ? l.replace(/^#{2,3}\s+/, '') : ('## ' + (l.replace(/^#\s+/, '') || 'Subtítulo'));
       });
     } else if (acao === 'ul') {
       prefixarLinhas(function (l) {
