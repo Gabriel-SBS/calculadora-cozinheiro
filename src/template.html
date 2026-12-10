@@ -1229,6 +1229,10 @@
       </button>
     </header>
     <div class="nov-body">
+      <div class="ed-enc-banner" id="coz-enc-editor-banner" hidden>
+        <span><strong>✎ Modo Editor ativo</strong> — clique no ícone de lápis em qualquer criatura ou mutação para editar nesta mesa.</span>
+        <button type="button" class="btn-reset" id="coz-enc-editor-off-btn">Desligar</button>
+      </div>
       <div class="segmented" id="enc-tabs" role="tablist">
         <button type="button" class="seg-btn active" data-enc-tab="criaturas" role="tab" aria-selected="true">Criaturas (308+)</button>
         <button type="button" class="seg-btn" data-enc-tab="mutacoes" role="tab" aria-selected="false">Mutações (21)</button>
@@ -1427,33 +1431,36 @@
         <details class="mods" id="editor-catalogo-details">
           <summary class="mods-summary">Modo Editor do Catálogo <span class="mods-total" id="coz-ed-count">0 edições</span></summary>
           <div class="mods-body">
-            <p class="magicos-note">Ajuste itens oficiais do livro só para esta mesa (tamanho, tipo, grau, duração, preço ou vantagens/desvantagens extras). O nome continua travado; ao restaurar, volta exatamente ao padrão do Guia.</p>
-            <div class="coz-grid-2">
-              <div class="field-group">
-                <label for="coz-ed-cat">Categoria</label>
-                <select id="coz-ed-cat">
-                  <option value="mutacoes">Mutações (21)</option>
-                  <option value="temperos">Temperos Metamágicos (11)</option>
-                  <option value="criaturas">Criaturas do SRD</option>
-                </select>
+            <div class="ed-toggle-card">
+              <div class="ed-toggle-copy">
+                <p class="ed-toggle-title">Modo Editor na Enciclopédia <span class="ed-state-pill" id="coz-ed-mode-pill">Desligado</span></p>
+                <p class="mao-obra-note" style="margin:2px 0 0">Quando ligado, cada criatura e mutação na Enciclopédia ganha um ícone de lápis para ajustar valores e acrescentar regras só nesta mesa (sem mudar o nome do livro).</p>
               </div>
-              <div class="field-group">
-                <label for="coz-ed-busca">Filtrar item</label>
-                <input id="coz-ed-busca" type="text" placeholder="Ex.: Perícia, Essência, Dragão..." autocomplete="off" />
-              </div>
+              <button type="button" class="switch ed-switch" id="coz-ed-mode-switch" role="switch" aria-checked="false" aria-label="Habilitar Modo Editor na Enciclopédia"></button>
             </div>
-            <div class="field-group">
-              <label for="coz-ed-item">Item do livro (nome travado)</label>
-              <select id="coz-ed-item"></select>
-            </div>
-            <p class="mao-obra-note" id="coz-ed-orig"></p>
-            <div id="coz-ed-campos"></div>
-            <div class="coz-inline-actions">
-              <button type="button" class="btn-ghost" id="coz-ed-save-btn">Salvar edição</button>
-              <button type="button" class="btn-reset" id="coz-ed-restore-btn" hidden>Restaurar padrão do livro</button>
+            <div class="coz-inline-actions" style="margin:10px 0">
+              <button type="button" class="btn-ghost btn-strong" id="coz-ed-open-enc-btn">Abrir Enciclopédia</button>
               <button type="button" class="btn-reset" id="coz-ed-restore-all-btn" hidden>Restaurar tudo da mesa</button>
             </div>
-            <div class="coz-sel-list" id="coz-ed-list"></div>
+            <div class="ed-other-box">
+              <p class="mao-obra-note" style="margin:0 0 6px;font-weight:600">Abrir editor direto por catálogo (inclui Temperos):</p>
+              <div class="coz-grid-2">
+                <div class="field-group">
+                  <label for="coz-ed-cat">Catálogo</label>
+                  <select id="coz-ed-cat">
+                    <option value="temperos">Temperos Metamágicos (11)</option>
+                    <option value="mutacoes">Mutações (21)</option>
+                    <option value="criaturas">Criaturas do SRD</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="coz-ed-item">Item do Guia</label>
+                  <select id="coz-ed-item"></select>
+                </div>
+              </div>
+              <button type="button" class="btn-ghost li-open-btn" id="coz-ed-open-item-btn">✎ Abrir tela de edição</button>
+            </div>
+            <div class="coz-sel-list" id="coz-ed-list" style="margin-top:10px"></div>
           </div>
         </details>
       </div>
@@ -1529,6 +1536,38 @@
       </button>
     </header>
     <div class="nov-body" id="combate-body"></div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog editor-item-dialog" id="editor-item-dialog" aria-labelledby="coz-ed-dlg-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <div class="ed-dlg-pills">
+          <span class="ed-cat-pill" id="coz-ed-dlg-cat">Mutação</span>
+          <span class="ed-badge-edited" id="coz-ed-dlg-edited-pill" hidden>Editado nesta mesa</span>
+        </div>
+        <h2 id="coz-ed-dlg-title" class="ed-dlg-title-row">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="coz-ed-dlg-name">Item do Guia</span>
+        </h2>
+        <p class="nov-sub">O nome original do livro permanece travado. Campos em branco mantêm o valor do Guia.</p>
+      </div>
+      <button type="button" class="nov-close" id="coz-ed-dlg-close" aria-label="Fechar editor do item" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="ed-dlg-orig" id="coz-ed-orig"></div>
+      <div id="coz-ed-campos"></div>
+      <div class="ed-dlg-foot">
+        <button type="button" class="btn-reset ed-reset-danger" id="coz-ed-restore-btn" hidden>Restaurar padrão do livro</button>
+        <div class="coz-inline-actions" style="margin:0 0 0 auto">
+          <button type="button" class="btn-ghost li-open-btn" id="coz-ed-dlg-cancel">Cancelar</button>
+          <button type="button" class="btn-ghost btn-strong li-open-btn" id="coz-ed-save-btn">Salvar alterações</button>
+        </div>
+      </div>
+    </div>
   </div>
 </dialog>
 

@@ -291,24 +291,30 @@ async function runStage(nome, fn) {
   const persDepois = await page.locator('#pers-list .coz-sel-card').count();
   if (persDepois !== persAntes + 1) throw new Error('Duplicar personagem não criou cópia');
 
-  // 15b) v4.2: Modo Editor do Catálogo na aba Mesas (salvar edição + restaurar padrão do livro)
+  // 15b) v4.2: Modo Editor do Catálogo (toggle na Mesa -> lápis na Enciclopédia -> modal polido -> restaurar livro)
   await page.locator('#pers-tabs [data-pers-tab="mesas"]').click();
   await page.locator('#editor-catalogo-details > summary').click();
-  await page.selectOption('#coz-ed-cat', 'temperos');
-  await page.selectOption('#coz-ed-item', 'essencia_mutagenica');
-  await page.fill('#coz-ed-f-preco', '42');
+  await page.click('#coz-ed-mode-switch');
+  const cozPill = await page.textContent('#coz-ed-mode-pill');
+  if (cozPill !== 'Ativo') throw new Error('Toggle do Modo Editor (Cozinheiro) não ativou: ' + cozPill);
+  await page.click('#coz-ed-open-enc-btn');
+  await page.locator('#enciclopedia-dialog[open]').waitFor();
+  await page.locator('#enc-tabs [data-enc-tab="mutacoes"]').click();
+  await page.locator('#enc-mut-list .coz-sel-card', { hasText: 'Perícia Selvagem' }).locator('.ed-pencil-btn').click();
+  await page.locator('#editor-item-dialog[open]').waitFor();
+  await page.selectOption('#coz-ed-f-grau', 'medio');
   await page.fill('#coz-ed-f-vant', 'Bônus de teste da mesa');
   await page.click('#coz-ed-save-btn');
-  const edCountTxt = await page.locator('#coz-ed-count').textContent();
-  if (!/1 edição/.test(edCountTxt)) throw new Error('Modo Editor não contou edição salva: ' + edCountTxt);
-  const edListTxt = await page.locator('#coz-ed-list').textContent();
-  if (!/Essência Mutagênica/.test(edListTxt) || !/42 PO/.test(edListTxt)) throw new Error('Modo Editor não listou edição: ' + edListTxt);
+  await page.waitForFunction(() => !document.getElementById('editor-item-dialog').open);
+  const mutCardTxt = await page.locator('#enc-mut-list .coz-sel-card', { hasText: 'Perícia Selvagem' }).innerText();
+  if (!/editado/i.test(mutCardTxt) || !/Bônus de teste da mesa/.test(mutCardTxt)) throw new Error('Enciclopédia (Cozinheiro) não refletiu edição: ' + mutCardTxt);
+  await page.locator('#enc-mut-list .coz-sel-card', { hasText: 'Perícia Selvagem' }).locator('.ed-pencil-btn').click();
+  await page.locator('#editor-item-dialog[open]').waitFor();
   await page.click('#coz-ed-restore-btn');
-  const edCountZero = await page.locator('#coz-ed-count').textContent();
-  if (!/0 edições/.test(edCountZero)) throw new Error('Modo Editor não restaurou ao padrão do livro: ' + edCountZero);
-
-  await page.click('#personagens-close');
-  await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
+  await page.waitForFunction(() => !document.getElementById('editor-item-dialog').open);
+  await page.click('#coz-enc-editor-off-btn');
+  await page.click('#enciclopedia-close');
+  await page.waitForFunction(() => !document.getElementById('enciclopedia-dialog').open);
 
   // 15c) v4.2: Caderno formatado (barra B/I/lista, Enter inteligente e Visualizar/Editar)
   await page.click('#ficha-btn');
