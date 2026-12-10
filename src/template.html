@@ -57,6 +57,9 @@
           <span>Novidades</span>
           <span class="nov-btn-ver" id="novidades-ver">v4.2</span>
         </button>
+        <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
+          <span>Guia</span>
+        </button>
         <button type="button" class="nov-btn rc-badge" id="regras-casa-badge" hidden></button>
       </div>
       <p class="sub" id="hero-sub">Refeições Mágicas, Petiscos, Mutações e Temperos Metamágicos do Guia de Xyleff Sualky (p. 28–42).</p>
@@ -1526,6 +1529,38 @@
       </button>
     </header>
     <div class="nov-body" id="combate-body"></div>
+  </div>
+</dialog>
+
+<dialog class="nov-dialog tutorial-dialog" id="tutorial-dialog" aria-labelledby="tut-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="tut-title">Guia da Cozinha do Cozinheiro</h2>
+        <p class="nov-sub">Onde encontrar cada ferramenta e como usar no dia a dia da mesa</p>
+      </div>
+      <button type="button" class="nov-close" id="tutorial-close" aria-label="Fechar guia" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="tut-nav" id="tut-nav" role="navigation" aria-label="Capítulos do guia"></div>
+      <div class="tut-head-row">
+        <h3 id="tut-step-title" class="tut-step-title"></h3>
+        <span class="mao-obra-note" id="tut-step-lbl" style="margin:0">1 de 7</span>
+      </div>
+      <p class="tut-onde" id="tut-onde"></p>
+      <div class="tut-img-wrap" id="tut-img-wrap">
+        <img id="tut-img" class="tut-img" src="./assets/tutorial/01-cozinha.jpg" alt="Tela inicial da Cozinha do Cozinheiro com as 3 abas e montagem de prato" loading="lazy" />
+        <p id="tut-img-fallback" class="mao-obra-note tut-img-fallback" hidden>Imagem disponível na versão online (GitHub Pages) ou com a pasta <code>assets/tutorial/</code> junto ao arquivo.</p>
+      </div>
+      <p class="tut-texto" id="tut-texto"></p>
+      <div class="tut-foot">
+        <button type="button" class="btn-ghost li-open-btn" id="tut-prev-btn">← Anterior</button>
+        <button type="button" class="btn-ghost btn-strong li-open-btn" id="tut-go-btn">Abrir agora</button>
+        <button type="button" class="btn-ghost li-open-btn" id="tut-next-btn">Próximo →</button>
+      </div>
+    </div>
   </div>
 </dialog>
 

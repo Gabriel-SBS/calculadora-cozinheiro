@@ -2799,6 +2799,69 @@
     opacity: 0.7;
     font-style: italic;
   }
+  .tutorial-dialog .nov-card {
+    max-width: 780px;
+  }
+  .tut-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .tut-head-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .tut-step-title {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .tut-onde {
+    margin: 0 0 10px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .tut-img-wrap {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    margin-bottom: 10px;
+  }
+  .tut-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 390px;
+    object-fit: contain;
+    background: var(--surface-2);
+  }
+  .tut-img-fallback {
+    padding: 18px 14px;
+    margin: 0;
+    text-align: center;
+  }
+  .tut-texto {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .tut-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
   .cad-ck-list {
     list-style: none;
     margin: 0;
@@ -3332,6 +3395,9 @@
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
           <span class="nov-btn-ver" id="novidades-ver">v4.2</span>
+        </button>
+        <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
+          <span>Guia</span>
         </button>
         <button type="button" class="nov-btn rc-badge" id="regras-casa-badge" hidden></button>
       </div>
@@ -4805,6 +4871,38 @@
   </div>
 </dialog>
 
+<dialog class="nov-dialog tutorial-dialog" id="tutorial-dialog" aria-labelledby="tut-title">
+  <div class="nov-card">
+    <header class="nov-head">
+      <div>
+        <h2 id="tut-title">Guia da Cozinha do Cozinheiro</h2>
+        <p class="nov-sub">Onde encontrar cada ferramenta e como usar no dia a dia da mesa</p>
+      </div>
+      <button type="button" class="nov-close" id="tutorial-close" aria-label="Fechar guia" title="Fechar">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="nov-body">
+      <div class="tut-nav" id="tut-nav" role="navigation" aria-label="Capítulos do guia"></div>
+      <div class="tut-head-row">
+        <h3 id="tut-step-title" class="tut-step-title"></h3>
+        <span class="mao-obra-note" id="tut-step-lbl" style="margin:0">1 de 7</span>
+      </div>
+      <p class="tut-onde" id="tut-onde"></p>
+      <div class="tut-img-wrap" id="tut-img-wrap">
+        <img id="tut-img" class="tut-img" src="./assets/tutorial/01-cozinha.jpg" alt="Tela inicial da Cozinha do Cozinheiro com as 3 abas e montagem de prato" loading="lazy" />
+        <p id="tut-img-fallback" class="mao-obra-note tut-img-fallback" hidden>Imagem disponível na versão online (GitHub Pages) ou com a pasta <code>assets/tutorial/</code> junto ao arquivo.</p>
+      </div>
+      <p class="tut-texto" id="tut-texto"></p>
+      <div class="tut-foot">
+        <button type="button" class="btn-ghost li-open-btn" id="tut-prev-btn">← Anterior</button>
+        <button type="button" class="btn-ghost btn-strong li-open-btn" id="tut-go-btn">Abrir agora</button>
+        <button type="button" class="btn-ghost li-open-btn" id="tut-next-btn">Próximo →</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
 <div class="pwa-update-bar" id="pwa-update-bar" role="status" hidden>
   <span>Saiu atualização nova da calculadora.</span>
   <button type="button" class="btn-ghost btn-strong" id="pwa-update-btn">Atualizar</button>
@@ -5351,7 +5449,8 @@
       novo: [
         'Modo Editor dentro de Personagens & Mesas (aba Mesas) e na paleta Ctrl+K: ajuste grau, duração, tamanho, tipo, preço de tempero ou acrescente vantagens, desvantagens e efeitos extras em qualquer criatura, mutação ou tempero do livro, sem mudar o nome.',
         'Restaurar padrão do livro em um clique (por item ou tudo da mesa), sempre com Desfazer. Cada mesa guarda as próprias edições e tudo entra no Backup .json e no Pacote da Mesa.',
-        'Caderno da Cozinha com barra de formatação (negrito, itálico, tachado, código, títulos, listas com tópicos/numeradas, citações, divisor e quebra de linha), Enter inteligente em listas, atalhos Ctrl+B/Ctrl+I, botão Visualizar e Copiar notas.'
+        'Caderno da Cozinha com barra de formatação (negrito, itálico, tachado, código, títulos, listas com tópicos/numeradas, citações, divisor e quebra de linha), Enter inteligente em listas, atalhos Ctrl+B/Ctrl+I, botão Visualizar e Copiar notas.',
+        'Botão Guia no topo (e no Ctrl+K): tutorial visual com prints mostrando onde encontrar Mesas locais, Modo Editor, Caderno formatado, Combate, Enciclopédia e atalhos, com botão "Abrir agora" em cada passo.'
       ],
       alterado: [
         'Cache offline atualizado para cozinheiro-v4-2.'
@@ -14978,6 +15077,166 @@ function montarEventoBancada(tipo, dados) {
       if (ev.target === dialog) fechar();
     });
   })();
+  // Guia visual interativo com prints das funcionalidades da Cozinha do Cozinheiro
+  var TUT_PASSOS = [
+    {
+      curto: '1. Cozinha',
+      titulo: 'As 3 abas no topo',
+      onde: 'Abas do topo: Cozinha · Temperos e Despensa · Especialidades',
+      img: './assets/tutorial/01-cozinha.jpg',
+      alt: 'Tela inicial da Cozinha do Cozinheiro com as 3 abas e montagem de prato',
+      texto: 'Alterne entre Cozinha, Temperos e Despensa e Especialidades pelas abas no topo (ou teclas 1 a 3). Escolha a criatura, adicione mutações e temperos, veja a CD de degustação e gere o Cartão PNG ou Cardápio da sessão.',
+      acaoLabel: 'Ir para a Cozinha',
+      acao: function () { if (typeof setOficina === 'function') setOficina('cozinha'); }
+    },
+    {
+      curto: '2. Personagens',
+      titulo: 'Múltiplos Personagens e transferências',
+      onde: 'Barra do personagem → seletor de nome (Alt+P)',
+      img: './assets/tutorial/02-personagens.jpg',
+      alt: 'Janela Personagens e Mesas mostrando a aba Personagens',
+      texto: 'Cada Cozinheiro tem a própria Carteira, Despensa, Estoque de Ramos, Cardápio, Frascos e Caderno. Clique no nome do personagem na barra superior (ou aperte Alt+P) para criar perfis, duplicar ou transferir ouro, pratos e frascos entre eles.',
+      acaoLabel: 'Abrir Personagens',
+      acao: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('personagens'); }
+    },
+    {
+      curto: '3. Mesas & Editor',
+      titulo: 'Regras da Casa, Homebrew e Modo Editor',
+      onde: 'Personagens & Mesas (Alt+P) → aba Mesas locais',
+      img: './assets/tutorial/03-mesas-editor.jpg',
+      alt: 'Aba Mesas locais com Regras da Casa, Criaturas Homebrew e Modo Editor do Catálogo',
+      texto: 'As configurações da campanha ficam dentro da aba Mesas locais. Lá você ajusta Regras da Casa, cadastra Criaturas Homebrew e usa o Modo Editor para mudar grau, duração, preço de temperos ou acrescentar vantagens e desvantagens em qualquer item do livro (com restauração em um clique).',
+      acaoLabel: 'Abrir Mesas e Modo Editor',
+      acao: function () {
+        if (typeof abrirModoEditorCatalogo === 'function') abrirModoEditorCatalogo();
+        else if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas');
+      }
+    },
+    {
+      curto: '4. Ficha & Carteira',
+      titulo: 'Ficha do Cozinheiro, Carteira e Grupo',
+      onde: 'Barra do personagem → botão Ficha (Alt+F)',
+      img: './assets/tutorial/04-ficha-carteira.jpg',
+      alt: 'Janela Ficha do Cozinheiro com Carteira, Grupo e Tabela 1 a 20',
+      texto: 'O botão Ficha já mostra quanto ouro você tem e reúne Carteira (PO, PP e PC com histórico e Desfazer), Efeitos Ativos no Grupo, Economia de Ação, Estatísticas e a tabela completa dos níveis 1 a 20.',
+      acaoLabel: 'Abrir Ficha',
+      acao: function () { if (typeof abrirFicha === 'function') abrirFicha(); }
+    },
+    {
+      curto: '5. Caderno & Diário',
+      titulo: 'Caderno Formatado e Diário de Campanha',
+      onde: 'Ficha (Alt+F) → Caderno da Cozinha / Modo Sessão & Diário',
+      img: './assets/tutorial/05-caderno-diario.jpg',
+      alt: 'Caderno da Cozinha com barra de formatação e pré-visualização',
+      texto: 'Use a barra de formatação (ou Ctrl+B, Ctrl+I e Enter automático em listas) para anotar monstros, receitas e pedidos do grupo com títulos, tópicos e quebras de linha. Abaixo fica o Diário de Campanha com os resumos das sessões prontos para o Discord.',
+      acaoLabel: 'Abrir Caderno',
+      acao: function () { if (typeof abrirFicha === 'function') abrirFicha('coz-caderno-details'); }
+    },
+    {
+      curto: '6. Combate & Encic.',
+      titulo: 'Modo Combate e Enciclopédia',
+      onde: 'Barra do personagem → Combate (Alt+B) e Enciclopédia',
+      img: './assets/tutorial/06-enciclopedia-combate.jpg',
+      alt: 'Enciclopédia de Criaturas e Mutações do Cozinheiro',
+      texto: 'No Modo Combate (Alt+B) você usa Frascos Prontos e Petiscos com um clique durante o turno. Na Enciclopédia você consulta todas as criaturas do SRD (308+) e as 21 mutações com busca rápida.',
+      acaoLabel: 'Abrir Enciclopédia',
+      acao: function () { var b = document.getElementById('enciclopedia-btn'); if (b) b.click(); }
+    },
+    {
+      curto: '7. Busca & Backup',
+      titulo: 'Busca Rápida (Ctrl+K), Backup e Ponte',
+      onde: 'Ícone de lupa no canto superior direito (Ctrl+K) e rodapé',
+      img: './assets/tutorial/07-paleta-backup.jpg',
+      alt: 'Paleta de comandos Ctrl+K aberta no topo da página',
+      texto: 'Aperte Ctrl+K (ou toque na lupa no topo) para ir direto a qualquer tela sem procurar nos menus. No rodapé ficam o Backup .json e o Diagnóstico, onde você também troca ouro e ramos com a Oficina do Forjador.',
+      acaoLabel: 'Abrir Busca (Ctrl+K)',
+      acao: function () { var b = document.getElementById('paleta-btn'); if (b) b.click(); }
+    }
+  ];
+
+  var tutBtn = document.getElementById('tutorial-btn');
+  var tutDlg = document.getElementById('tutorial-dialog');
+  var tutClose = document.getElementById('tutorial-close');
+  var tutNav = document.getElementById('tut-nav');
+  var tutStepLbl = document.getElementById('tut-step-lbl');
+  var tutTitleEl = document.getElementById('tut-step-title');
+  var tutOndeEl = document.getElementById('tut-onde');
+  var tutImgEl = document.getElementById('tut-img');
+  var tutImgFallback = document.getElementById('tut-img-fallback');
+  var tutTextoEl = document.getElementById('tut-texto');
+  var tutPrevBtn = document.getElementById('tut-prev-btn');
+  var tutNextBtn = document.getElementById('tut-next-btn');
+  var tutGoBtn = document.getElementById('tut-go-btn');
+  var tutIdx = 0;
+
+  function renderTutorialPasso(i) {
+    tutIdx = Math.max(0, Math.min(TUT_PASSOS.length - 1, i));
+    var p = TUT_PASSOS[tutIdx];
+    if (tutStepLbl) tutStepLbl.textContent = (tutIdx + 1) + ' de ' + TUT_PASSOS.length;
+    if (tutTitleEl) tutTitleEl.textContent = p.titulo;
+    if (tutOndeEl) tutOndeEl.textContent = 'Onde fica: ' + p.onde;
+    if (tutTextoEl) tutTextoEl.textContent = p.texto;
+    if (tutGoBtn) tutGoBtn.textContent = p.acaoLabel || 'Abrir agora';
+    if (tutPrevBtn) tutPrevBtn.disabled = tutIdx === 0;
+    if (tutNextBtn) tutNextBtn.disabled = tutIdx === TUT_PASSOS.length - 1;
+    if (tutImgEl && tutImgFallback) {
+      tutImgFallback.hidden = true;
+      tutImgEl.hidden = false;
+      tutImgEl.alt = p.alt;
+      tutImgEl.src = p.img;
+    }
+    if (tutNav) {
+      var btns = tutNav.querySelectorAll('button');
+      btns.forEach(function (b, bi) {
+        var on = bi === tutIdx;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-current', on ? 'step' : 'false');
+      });
+    }
+  }
+
+  function abrirTutorial(passoIdx) {
+    if (!tutDlg) return;
+    if (tutNav && !tutNav.childElementCount) {
+      TUT_PASSOS.forEach(function (p, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-chip';
+        b.textContent = p.curto;
+        b.addEventListener('click', function () { renderTutorialPasso(idx); });
+        tutNav.appendChild(b);
+      });
+    }
+    renderTutorialPasso(typeof passoIdx === 'number' ? passoIdx : tutIdx);
+    if (!tutDlg.open) tutDlg.showModal();
+  }
+
+  function fecharTutorial() {
+    if (tutDlg && tutDlg.open) tutDlg.close();
+  }
+
+  if (tutImgEl) {
+    tutImgEl.addEventListener('error', function () {
+      tutImgEl.hidden = true;
+      if (tutImgFallback) tutImgFallback.hidden = false;
+    });
+  }
+  if (tutBtn) tutBtn.addEventListener('click', function () { abrirTutorial(0); });
+  if (tutClose) tutClose.addEventListener('click', fecharTutorial);
+  if (tutDlg) {
+    tutDlg.addEventListener('click', function (ev) {
+      if (ev.target === tutDlg) fecharTutorial();
+    });
+  }
+  if (tutPrevBtn) tutPrevBtn.addEventListener('click', function () { renderTutorialPasso(tutIdx - 1); });
+  if (tutNextBtn) tutNextBtn.addEventListener('click', function () { renderTutorialPasso(tutIdx + 1); });
+  if (tutGoBtn) {
+    tutGoBtn.addEventListener('click', function () {
+      var p = TUT_PASSOS[tutIdx];
+      fecharTutorial();
+      if (p && typeof p.acao === 'function') p.acao();
+    });
+  }
   // Backup completo (.json) v2, Ponto de Recuperação automático e modal Diagnóstico
   var ULTIMO_BACKUP_KEY = 'cozinheiro-ultimo-backup-v1';
   var AUTOSNAP_KEY = 'cozinheiro-autosnapshot-v1';
@@ -17861,6 +18120,7 @@ function montarEventoBancada(tipo, dados) {
     { nome: 'Trocar Personagem ou Mesa', atalho: 'Alt+P', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('personagens'); } },
     { nome: 'Abrir Mesas locais (Homebrew e Regras)', atalho: '', run: function () { if (typeof abrirPersonagens === 'function') abrirPersonagens('mesas'); } },
     { nome: 'Abrir Modo Editor do Catálogo (editar itens do livro)', atalho: '', run: function () { if (typeof abrirModoEditorCatalogo === 'function') abrirModoEditorCatalogo(); } },
+    { nome: 'Abrir Guia visual (tutorial com prints)', atalho: '', run: function () { if (typeof abrirTutorial === 'function') abrirTutorial(0); } },
     { nome: 'Iniciar / Encerrar Modo Sessão', atalho: '', run: function () { if (typeof alternarModoSessao === 'function') alternarModoSessao(); } },
     { nome: 'Abrir Diário de Campanha', atalho: '', run: function () { abrirFicha('coz-diario-details'); } },
     { nome: 'Abrir Estatísticas do Cozinheiro', atalho: '', run: function () { abrirFicha('coz-stats-details'); } },
