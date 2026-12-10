@@ -384,21 +384,21 @@
         grupo: typeof grupo !== 'undefined' ? grupo : [],
         frascos: typeof frascos !== 'undefined' ? frascos : []
       });
-      baixarArquivo('ficha-cozinheiro-' + dataArquivoHoje() + '.md', md, 'text/markdown;charset=utf-8');
+      baixarArquivo(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'ficha-cozinheiro-' + dataArquivoHoje() + '.md');
       showToast('Ficha .md exportada.');
     });
   }
   if (listaCsvBtn) {
     listaCsvBtn.addEventListener('click', function () {
       if (!cardapio || !cardapio.length) { showToast('O Cardápio está vazio.'); return; }
-      baixarArquivo('cardapio-cozinheiro-' + dataArquivoHoje() + '.csv', gerarCsvCardapio(cardapio), 'text/csv;charset=utf-8');
+      baixarArquivo(new Blob([gerarCsvCardapio(cardapio)], { type: 'text/csv;charset=utf-8' }), 'cardapio-cozinheiro-' + dataArquivoHoje() + '.csv');
       showToast('Cardápio exportado em CSV.');
     });
   }
   if (despCsvBtn) {
     despCsvBtn.addEventListener('click', function () {
       if (!despensa || !despensa.length) { showToast('A Despensa está vazia.'); return; }
-      baixarArquivo('despensa-cozinheiro-' + dataArquivoHoje() + '.csv', gerarCsvDespensa(despensa), 'text/csv;charset=utf-8');
+      baixarArquivo(new Blob([gerarCsvDespensa(despensa)], { type: 'text/csv;charset=utf-8' }), 'despensa-cozinheiro-' + dataArquivoHoje() + '.csv');
       showToast('Despensa exportada em CSV.');
     });
   }

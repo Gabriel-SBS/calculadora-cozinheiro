@@ -812,7 +812,7 @@
       persistirCampanha();
       var m = mesaAtiva();
       var pkt = montarPacoteMesa(m);
-      baixarArquivo('pacote-mesa-' + normalizeSearch(m.nome).replace(/[^a-z0-9]+/g, '-') + '.json', JSON.stringify(pkt, null, 2), 'application/json;charset=utf-8');
+      baixarArquivo(new Blob([JSON.stringify(pkt, null, 2)], { type: 'application/json;charset=utf-8' }), 'pacote-mesa-' + normalizeSearch(m.nome).replace(/[^a-z0-9]+/g, '-') + '.json');
       showToast('Pacote da Mesa exportado: ' + m.nome);
     });
   }
@@ -917,7 +917,7 @@
     campanhaExportBtn.addEventListener('click', function () {
       persistirCampanha();
       var pkt = montarPacoteCampanha(personagens, mesas, personagemAtivoId);
-      baixarArquivo('campanha-cozinheiro-' + Date.now().toString(36) + '.json', JSON.stringify(pkt, null, 2), 'application/json;charset=utf-8');
+      baixarArquivo(new Blob([JSON.stringify(pkt, null, 2)], { type: 'application/json;charset=utf-8' }), 'campanha-cozinheiro-' + Date.now().toString(36) + '.json');
       showToast('Pacote Completo de Campanha exportado (' + personagens.length + ' personagem(ns), ' + mesas.length + ' mesa(s)).');
     });
   }

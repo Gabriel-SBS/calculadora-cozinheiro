@@ -3572,7 +3572,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v4.2.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.2.2</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -5657,9 +5657,17 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.2.1';
+  var NOVIDADES_VERSAO = 'v4.2.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.2.2',
+      titulo: 'Downloads voltando a funcionar',
+      alterado: [
+        'Sete botões de baixar arquivo davam erro e não baixavam nada: o pacote da Ponte, a ficha em .md, os CSVs do Cardápio e da Despensa, o JSON do prato para VTT, o pacote da Mesa e o pacote da Campanha. Agora os sete baixam normalmente.',
+        'Cache offline atualizado para cozinheiro-v4-2-2.'
+      ]
+    },
     {
       versao: 'v4.2.1',
       titulo: 'Ponte com o Forjador lendo as Regras da Casa certas',
@@ -12575,21 +12583,21 @@ function montarEventoBancada(tipo, dados) {
         grupo: typeof grupo !== 'undefined' ? grupo : [],
         frascos: typeof frascos !== 'undefined' ? frascos : []
       });
-      baixarArquivo('ficha-cozinheiro-' + dataArquivoHoje() + '.md', md, 'text/markdown;charset=utf-8');
+      baixarArquivo(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'ficha-cozinheiro-' + dataArquivoHoje() + '.md');
       showToast('Ficha .md exportada.');
     });
   }
   if (listaCsvBtn) {
     listaCsvBtn.addEventListener('click', function () {
       if (!cardapio || !cardapio.length) { showToast('O Cardápio está vazio.'); return; }
-      baixarArquivo('cardapio-cozinheiro-' + dataArquivoHoje() + '.csv', gerarCsvCardapio(cardapio), 'text/csv;charset=utf-8');
+      baixarArquivo(new Blob([gerarCsvCardapio(cardapio)], { type: 'text/csv;charset=utf-8' }), 'cardapio-cozinheiro-' + dataArquivoHoje() + '.csv');
       showToast('Cardápio exportado em CSV.');
     });
   }
   if (despCsvBtn) {
     despCsvBtn.addEventListener('click', function () {
       if (!despensa || !despensa.length) { showToast('A Despensa está vazia.'); return; }
-      baixarArquivo('despensa-cozinheiro-' + dataArquivoHoje() + '.csv', gerarCsvDespensa(despensa), 'text/csv;charset=utf-8');
+      baixarArquivo(new Blob([gerarCsvDespensa(despensa)], { type: 'text/csv;charset=utf-8' }), 'despensa-cozinheiro-' + dataArquivoHoje() + '.csv');
       showToast('Despensa exportada em CSV.');
     });
   }
@@ -15992,7 +16000,7 @@ function montarEventoBancada(tipo, dados) {
   if (ponteExportBtn) {
     ponteExportBtn.addEventListener('click', function () {
       var pkt = montarPacoteBancada({ carteira: carteira, estoqueRamos: estoqueRamos, regrasCasa: regrasCasa });
-      baixarArquivo('bancada-pacote-cozinheiro-' + Date.now().toString(36) + '.json', JSON.stringify(pkt, null, 2), 'application/json;charset=utf-8');
+      baixarArquivo(new Blob([JSON.stringify(pkt, null, 2)], { type: 'application/json;charset=utf-8' }), 'bancada-pacote-cozinheiro-' + Date.now().toString(36) + '.json');
       showToast('Pacote da Ponte Bancada (.json) exportado.');
     });
   }
@@ -16647,7 +16655,7 @@ function montarEventoBancada(tipo, dados) {
     cartaoVttBtn.addEventListener('click', function () {
       var st = cartaoStateRef || state;
       var json = JSON.stringify(gerarJsonVttPrato(st, calcCozinha(st)), null, 2);
-      baixarArquivo('prato-vtt-' + Date.now().toString(36) + '.json', json, 'application/json;charset=utf-8');
+      baixarArquivo(new Blob([json], { type: 'application/json;charset=utf-8' }), 'prato-vtt-' + Date.now().toString(36) + '.json');
       showToast('JSON (VTT) exportado.');
     });
   }
@@ -17764,7 +17772,7 @@ function montarEventoBancada(tipo, dados) {
       persistirCampanha();
       var m = mesaAtiva();
       var pkt = montarPacoteMesa(m);
-      baixarArquivo('pacote-mesa-' + normalizeSearch(m.nome).replace(/[^a-z0-9]+/g, '-') + '.json', JSON.stringify(pkt, null, 2), 'application/json;charset=utf-8');
+      baixarArquivo(new Blob([JSON.stringify(pkt, null, 2)], { type: 'application/json;charset=utf-8' }), 'pacote-mesa-' + normalizeSearch(m.nome).replace(/[^a-z0-9]+/g, '-') + '.json');
       showToast('Pacote da Mesa exportado: ' + m.nome);
     });
   }
@@ -17869,7 +17877,7 @@ function montarEventoBancada(tipo, dados) {
     campanhaExportBtn.addEventListener('click', function () {
       persistirCampanha();
       var pkt = montarPacoteCampanha(personagens, mesas, personagemAtivoId);
-      baixarArquivo('campanha-cozinheiro-' + Date.now().toString(36) + '.json', JSON.stringify(pkt, null, 2), 'application/json;charset=utf-8');
+      baixarArquivo(new Blob([JSON.stringify(pkt, null, 2)], { type: 'application/json;charset=utf-8' }), 'campanha-cozinheiro-' + Date.now().toString(36) + '.json');
       showToast('Pacote Completo de Campanha exportado (' + personagens.length + ' personagem(ns), ' + mesas.length + ' mesa(s)).');
     });
   }

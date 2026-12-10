@@ -442,7 +442,7 @@
   if (ponteExportBtn) {
     ponteExportBtn.addEventListener('click', function () {
       var pkt = montarPacoteBancada({ carteira: carteira, estoqueRamos: estoqueRamos, regrasCasa: regrasCasa });
-      baixarArquivo('bancada-pacote-cozinheiro-' + Date.now().toString(36) + '.json', JSON.stringify(pkt, null, 2), 'application/json;charset=utf-8');
+      baixarArquivo(new Blob([JSON.stringify(pkt, null, 2)], { type: 'application/json;charset=utf-8' }), 'bancada-pacote-cozinheiro-' + Date.now().toString(36) + '.json');
       showToast('Pacote da Ponte Bancada (.json) exportado.');
     });
   }

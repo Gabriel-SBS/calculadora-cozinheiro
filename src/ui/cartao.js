@@ -515,7 +515,7 @@
     cartaoVttBtn.addEventListener('click', function () {
       var st = cartaoStateRef || state;
       var json = JSON.stringify(gerarJsonVttPrato(st, calcCozinha(st)), null, 2);
-      baixarArquivo('prato-vtt-' + Date.now().toString(36) + '.json', json, 'application/json;charset=utf-8');
+      baixarArquivo(new Blob([json], { type: 'application/json;charset=utf-8' }), 'prato-vtt-' + Date.now().toString(36) + '.json');
       showToast('JSON (VTT) exportado.');
     });
   }

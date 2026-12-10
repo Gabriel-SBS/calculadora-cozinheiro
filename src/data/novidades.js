@@ -1,9 +1,17 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.2.1';
+  var NOVIDADES_VERSAO = 'v4.2.2';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.2.2',
+      titulo: 'Downloads voltando a funcionar',
+      alterado: [
+        'Sete botões de baixar arquivo davam erro e não baixavam nada: o pacote da Ponte, a ficha em .md, os CSVs do Cardápio e da Despensa, o JSON do prato para VTT, o pacote da Mesa e o pacote da Campanha. Agora os sete baixam normalmente.',
+        'Cache offline atualizado para cozinheiro-v4-2-2.'
+      ]
+    },
     {
       versao: 'v4.2.1',
       titulo: 'Ponte com o Forjador lendo as Regras da Casa certas',
