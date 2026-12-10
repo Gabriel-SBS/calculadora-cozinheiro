@@ -19,7 +19,20 @@ Bugs urgentes que aparecerem no meio do caminho entram como patch (`3.6.1`, `3.7
 
 ---
 
-## Ciclo atual: `v3.1` até `v4.0`
+## Ciclo atual: `v4.1` até `v5.0`
+
+- [x] **v4.1 — Topo e barra do personagem alinhados com o Forjador**
+  Lupa (`Ctrl+K`) ao lado do tema, botão Ficha mostrando o saldo da Carteira e barra do personagem sempre visível abaixo das abas, na mesma ordem do Forjador.
+
+- [x] **v4.2 — Modo Editor na Enciclopédia, Caderno formatado e Guia visual**
+  Modo Editor do Catálogo por mesa (lápis em cada criatura e mutação da Enciclopédia, sem mudar o nome do livro), Caderno com barra de formatação e Copiar notas, e botão Guia com tutorial em prints.
+  - [x] **v4.2.1 (patch)** — Importar backup do Forjador pela ponte passa a trazer o desconto do Artesão e a Economia da campanha (antes voltavam para 20% e 1×). Botão `##` do Caderno igual ao do Forjador. Cache `cozinheiro-v4-2-1`.
+
+As próximas versões do ciclo (`v4.3` a `v5.0`) ainda estão a definir.
+
+---
+
+## Ciclo anterior: `v3.1` até `v4.0`
 
 ### Entregas anteriores do ciclo (`v3.1` a `v3.5`)
 

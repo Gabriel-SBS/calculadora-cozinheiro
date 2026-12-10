@@ -968,6 +968,14 @@ test('v3.7: Ponte Bancada Multiversal (bancada-pacote-v1 + backup do Forjador, m
   assert.equal(valForj.carteira.po, 100);
   assert.equal(valForj.estoqueRamos.verde, 4);
 
+  // Regras da Casa do backup do Forjador vêm com os nomes de lá (artesaoDesconto/economiaMult)
+  const valForjRc = app.validarPacoteBancada({
+    app: 'forjador',
+    regrasCasa: { artesaoDesconto: 35, economiaMult: 1.5 }
+  });
+  assert.equal(valForjRc.regrasEconomia.artesaoDescPct, 35);
+  assert.equal(valForjRc.regrasEconomia.multEconomia, 1.5);
+
   // Mesclar soma moedas e ramos; Substituir troca
   const atual = {
     carteira: { po: 20, pp: 0, pc: 0, historico: [] },

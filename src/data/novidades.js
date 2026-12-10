@@ -1,9 +1,18 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.2';
+  var NOVIDADES_VERSAO = 'v4.2.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.2.1',
+      titulo: 'Ponte com o Forjador lendo as Regras da Casa certas',
+      alterado: [
+        'Importar um backup do Forjador pela ponte agora traz o desconto do Artesão e a Economia da campanha que estavam nele. Antes os dois voltavam para o padrão do Guia (20% e 1×) sem avisar.',
+        'O botão ## do Caderno agora transforma um título # em subtítulo ##, igual à Oficina do Forjador.',
+        'Cache offline atualizado para cozinheiro-v4-2-1.'
+      ]
+    },
     {
       versao: 'v4.2',
       titulo: 'Modo Editor na Enciclopédia, Caderno formatado e Guia visual',

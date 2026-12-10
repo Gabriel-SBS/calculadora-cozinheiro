@@ -3572,7 +3572,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v4.2</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.2.1</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -5657,9 +5657,18 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.2';
+  var NOVIDADES_VERSAO = 'v4.2.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.2.1',
+      titulo: 'Ponte com o Forjador lendo as Regras da Casa certas',
+      alterado: [
+        'Importar um backup do Forjador pela ponte agora traz o desconto do Artesão e a Economia da campanha que estavam nele. Antes os dois voltavam para o padrão do Guia (20% e 1×) sem avisar.',
+        'O botão ## do Caderno agora transforma um título # em subtítulo ##, igual à Oficina do Forjador.',
+        'Cache offline atualizado para cozinheiro-v4-2-1.'
+      ]
+    },
     {
       versao: 'v4.2',
       titulo: 'Modo Editor na Enciclopédia, Caderno formatado e Guia visual',
@@ -7611,10 +7620,16 @@ function validarPacoteBancada(data) {
 
   var cart = rawCart ? sanitizarCarteira(rawCart) : null;
   var est = rawRamos ? sanitizarRamos(rawRamos) : null;
-  var eco = rawEco && typeof rawEco === 'object' ? {
-    artesaoDescPct: Math.max(0, Math.min(50, Math.round(num(rawEco.artesaoDescPct, 20)))),
-    multEconomia: Math.max(0.5, Math.min(2, Math.round(num(rawEco.multEconomia, 1) * 20) / 20))
-  } : null;
+  // Backup do Forjador usa artesaoDesconto/economiaMult; o pacote da ponte usa os nomes daqui
+  var eco = null;
+  if (rawEco && typeof rawEco === 'object') {
+    var descRaw = rawEco.artesaoDescPct != null ? rawEco.artesaoDescPct : rawEco.artesaoDesconto;
+    var multRaw = rawEco.multEconomia != null ? rawEco.multEconomia : rawEco.economiaMult;
+    eco = {
+      artesaoDescPct: Math.max(0, Math.min(50, Math.round(num(descRaw, 20)))),
+      multEconomia: Math.max(0.5, Math.min(2, Math.round(num(multRaw, 1) * 20) / 20))
+    };
+  }
 
   var checksumOk = true;
   if (isPonte && data.checksum) {
@@ -9431,9 +9446,13 @@ function montarEventoBancada(tipo, dados) {
       envolver('~~', '~~', 'tachado');
     } else if (acao === 'code') {
       envolver('`', '`', 'código');
+    } else if (acao === 'h1') {
+      prefixarLinhas(function (l) {
+        return /^#\s+/.test(l) ? l.replace(/^#\s+/, '') : ('# ' + (l.replace(/^#{2,3}\s+/, '') || 'Título'));
+      });
     } else if (acao === 'heading') {
       prefixarLinhas(function (l) {
-        return /^#{1,3}\s+/.test(l) ? l.replace(/^#{1,3}\s+/, '') : ('## ' + (l || 'Título'));
+        return /^#{2,3}\s+/.test(l) ? l.replace(/^#{2,3}\s+/, '') : ('## ' + (l.replace(/^#\s+/, '') || 'Subtítulo'));
       });
     } else if (acao === 'ul') {
       prefixarLinhas(function (l) {
