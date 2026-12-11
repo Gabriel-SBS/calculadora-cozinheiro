@@ -1879,7 +1879,7 @@
       will-change: auto;
     }
     .btn-ghost.is-morphing { filter: none; }
-    .seg-btn:active, .btn-ghost:active, .btn-chip:active, .btn-remove:active, .theme-btn:active, .toast-btn:active, .btn-info:active, .btn-reset:active, .mods-summary:active, .magicos-summary:active, .explain > summary:active, .switch:active, .cost-bar:active, .coz-pip:active, .coz-caos-row:active { transform: none; }
+    .seg-btn:active, .btn-ghost:active, .btn-chip:active, .btn-remove:active, .theme-btn:active, .toast-btn:active, .btn-info:active, .btn-reset:active, .mods-summary:active, .magicos-summary:active, .explain > summary:active, .switch:active, .cost-bar:active, .coz-pip:active, .coz-caos-row:active, .pers-pill-btn:active, .cartao-cor-btn:active { transform: none; }
     .mat-clear-btn:active { transform: translateY(-50%); }
     .theme-btn svg { transform: none !important; }
     .toast, .toast.show { transform: translate(-50%, 0); }
@@ -2736,9 +2736,11 @@
     cursor: pointer;
     line-height: 1;
   }
-  .notas-fmt-btn:hover:not(:disabled) {
-    border-color: var(--accent);
-    color: var(--accent);
+  @media (hover: hover) and (pointer: fine) { 
+    .notas-fmt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
   }
   .notas-fmt-btn:disabled {
     opacity: 0.45;
@@ -3102,7 +3104,7 @@
     cursor: pointer;
     transition: border-color var(--t-fast), background-color var(--t-fast);
   }
-  .msel-btn:hover { border-color: var(--border-strong); }
+  @media (hover: hover) and (pointer: fine) { .msel-btn:hover { border-color: var(--border-strong); } }
   .msel.is-aberto .msel-btn { border-color: var(--accent); }
   .msel-txt {
     overflow: hidden;
@@ -3114,7 +3116,7 @@
     height: 16px;
     flex-shrink: 0;
     color: var(--text-dim);
-    transition: transform var(--t-fast);
+    transition: transform var(--t-fast) var(--ease-out);
   }
   .msel.is-aberto .msel-seta { transform: rotate(180deg); }
   .msel-menu {
@@ -3281,7 +3283,9 @@
     background: var(--c);
     cursor: pointer;
     padding: 0;
+    transition: border-color var(--t-fast), transform var(--t-press) var(--ease-out);
   }
+  .cartao-cor-btn:active { transform: scale(0.92); }
   .cartao-cor-btn.active {
     border-color: var(--text);
     box-shadow: 0 0 0 2px var(--surface);
@@ -3332,13 +3336,15 @@
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform var(--t-press) var(--ease-out);
   }
-  .pers-pill-btn:hover {
-    border-color: var(--accent);
-    box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 18%, transparent);
+  @media (hover: hover) and (pointer: fine) { 
+    .pers-pill-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
   }
-  .pers-pill-btn:active { transform: translateY(1px); }
+  .pers-pill-btn:active { transform: scale(0.97); }
   .pers-pill-btn:focus-visible {
     outline: none;
     border-color: var(--accent);
@@ -3397,7 +3403,7 @@
     flex-shrink: 0;
     transition: color 160ms ease;
   }
-  .pers-pill-btn:hover .pers-pill-seta { color: var(--accent); }
+  @media (hover: hover) and (pointer: fine) { .pers-pill-btn:hover .pers-pill-seta { color: var(--accent); } }
   .coz-quick-perfil {
     gap: 8px 12px;
     padding: 10px 14px;
@@ -3495,7 +3501,7 @@
     text-decoration: none;
     border-bottom: 1px dotted var(--border-strong);
   }
-  .foot-credit a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  @media (hover: hover) and (pointer: fine) { .foot-credit a:hover { color: var(--accent); border-bottom-color: var(--accent); } }
   [data-theme="light"] #sessao-btn.is-active {
     color: #22543d;
     border-color: rgba(34, 84, 61, 0.5);
