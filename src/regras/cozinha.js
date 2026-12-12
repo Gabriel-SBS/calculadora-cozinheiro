@@ -95,8 +95,9 @@
       });
     }
 
-    // Arquétipo Extra (nv. 4+, repetível, p. 211): libera a habilidade de nv. 3 de outro(s) arquétipo(s)
-    if (nv >= 4 && Array.isArray(s.arquetiposExtras)) {
+    // Arquétipo Extra (nível 4 de personagem, repetível, p. 211): libera a habilidade de nv. 3 de outro(s) arquétipo(s).
+    // O app só sabe o nível de Cozinheiro; basta ter arquétipo próprio (nv. 3), o nível de personagem fica com a ficha.
+    if (Array.isArray(s.arquetiposExtras)) {
       s.arquetiposExtras.forEach(function (ex) {
         if (ex && ex !== principal && arquetipoById(ex)) {
           mapa[ex + ':3'] = true;

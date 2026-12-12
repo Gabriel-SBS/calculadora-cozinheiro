@@ -3594,7 +3594,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v4.3</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.3.1</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -3711,12 +3711,12 @@
           <div class="field-group" id="coz-invocacao-wrap">
             <label class="toggle-row" for="coz-invocacao-chk" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
               <input type="checkbox" id="coz-invocacao-chk" />
-              <span>Cozinheiro de Invocação (nv. 4+ · p. 212)</span>
+              <span>Cozinheiro de Invocação (nível 4 de personagem · p. 212)</span>
             </label>
             <p class="magicos-note">+1 em Constituição (até 20) e permite criar refeições de Cozinheiro usando criaturas invocadas.</p>
           </div>
           <div class="field-group" id="coz-arq-extras-wrap">
-            <span class="label">Arquétipo Extra (nv. 4+ · repetível · p. 211)</span>
+            <span class="label">Arquétipo Extra (nível 4 de personagem · repetível · p. 211)</span>
             <p class="magicos-note">Concede apenas a primeira habilidade (nv. 3) de cada arquétipo extra marcado.</p>
             <div class="coz-tipos-chips" id="coz-arq-extras-chips"></div>
           </div>
@@ -5678,9 +5678,16 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.3';
+  var NOVIDADES_VERSAO = 'v4.3.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.3.1',
+      titulo: 'Talentos pelo nível de personagem',
+      alterado: [
+        'Arquétipo Extra e Cozinheiro de Invocação pedem nível 4 de personagem, não de Cozinheiro (p. 211-212). Quem é multiclasse já pode marcar: Invocação a partir do 1º nível de Cozinheiro, Arquétipo Extra assim que tiver arquétipo (3º). O nível total você confere na ficha.'
+      ]
+    },
     {
       versao: 'v4.3',
       titulo: 'Ramos iguais nas três, com Forragear e Herbolário',
@@ -6901,7 +6908,7 @@ function gerarResumoMestre(ctx) {
     '• **CD de Degustação:** ' + calc.cd + ' (BP +' + prog.bp + ' · CON ' + (con >= 0 ? '+' : '') + con + ')',
     '• **Carteira:** ' + fmtMoeda(carteiraTotalPo(cart)) + ' (' + cart.po + ' PO, ' + cart.pp + ' PP, ' + cart.pc + ' PC)'
   ];
-  if (st.cozInvocacao && nv >= 4) {
+  if (st.cozInvocacao) {
     linhas.push('• **Talento:** Cozinheiro de Invocação (p. 212 — pode cozinhar com criaturas invocadas)');
   }
 
@@ -8049,8 +8056,9 @@ function montarEventoBancada(tipo, dados) {
       });
     }
 
-    // Arquétipo Extra (nv. 4+, repetível, p. 211): libera a habilidade de nv. 3 de outro(s) arquétipo(s)
-    if (nv >= 4 && Array.isArray(s.arquetiposExtras)) {
+    // Arquétipo Extra (nível 4 de personagem, repetível, p. 211): libera a habilidade de nv. 3 de outro(s) arquétipo(s).
+    // O app só sabe o nível de Cozinheiro; basta ter arquétipo próprio (nv. 3), o nível de personagem fica com a ficha.
+    if (Array.isArray(s.arquetiposExtras)) {
       s.arquetiposExtras.forEach(function (ex) {
         if (ex && ex !== principal && arquetipoById(ex)) {
           mapa[ex + ':3'] = true;
@@ -10489,9 +10497,12 @@ function montarEventoBancada(tipo, dados) {
   function renderTalentosArquetipo() {
     if (!talentosArqDetails) return;
     var nv = clampNivel(state.nivel);
-    var show = !state.iniciado && nv >= 4;
+    // Invocação e Extra pedem nível 4 de personagem (p. 211-212), que pode vir de multiclasse
+    var show = !state.iniciado;
     talentosArqDetails.hidden = !show;
     if (!show) return;
+    var extrasWrap = document.getElementById('coz-arq-extras-wrap');
+    if (extrasWrap) extrasWrap.hidden = nv < 3;
 
     var principal = state.arquetipo || '';
     if (!Array.isArray(state.arquetiposExtras)) state.arquetiposExtras = [];
@@ -10499,7 +10510,7 @@ function montarEventoBancada(tipo, dados) {
       state.arquetipoVersatil = { '6': '', '10': '', '14': '' };
     }
 
-    // 1. Arquétipo Extra (nv. 4+, repetível)
+    // 1. Arquétipo Extra (nível 4 de personagem, repetível)
     if (arqExtrasChipsEl) {
       arqExtrasChipsEl.innerHTML = '';
       ARQUETIPOS_DB.forEach(function (a) {

@@ -1,9 +1,16 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.3';
+  var NOVIDADES_VERSAO = 'v4.3.1';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.3.1',
+      titulo: 'Talentos pelo nível de personagem',
+      alterado: [
+        'Arquétipo Extra e Cozinheiro de Invocação pedem nível 4 de personagem, não de Cozinheiro (p. 211-212). Quem é multiclasse já pode marcar: Invocação a partir do 1º nível de Cozinheiro, Arquétipo Extra assim que tiver arquétipo (3º). O nível total você confere na ficha.'
+      ]
+    },
     {
       versao: 'v4.3',
       titulo: 'Ramos iguais nas três, com Forragear e Herbolário',

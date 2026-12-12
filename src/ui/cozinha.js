@@ -699,9 +699,12 @@
   function renderTalentosArquetipo() {
     if (!talentosArqDetails) return;
     var nv = clampNivel(state.nivel);
-    var show = !state.iniciado && nv >= 4;
+    // Invocação e Extra pedem nível 4 de personagem (p. 211-212), que pode vir de multiclasse
+    var show = !state.iniciado;
     talentosArqDetails.hidden = !show;
     if (!show) return;
+    var extrasWrap = document.getElementById('coz-arq-extras-wrap');
+    if (extrasWrap) extrasWrap.hidden = nv < 3;
 
     var principal = state.arquetipo || '';
     if (!Array.isArray(state.arquetiposExtras)) state.arquetiposExtras = [];
@@ -709,7 +712,7 @@
       state.arquetipoVersatil = { '6': '', '10': '', '14': '' };
     }
 
-    // 1. Arquétipo Extra (nv. 4+, repetível)
+    // 1. Arquétipo Extra (nível 4 de personagem, repetível)
     if (arqExtrasChipsEl) {
       arqExtrasChipsEl.innerHTML = '';
       ARQUETIPOS_DB.forEach(function (a) {

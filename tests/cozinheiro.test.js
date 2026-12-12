@@ -411,7 +411,7 @@ test('Talentos de Arquétipo: Extra (p. 211), Versátil (p. 211) e Duplo (p. 214
   const h2 = app.habilidadesArquetipoAtivas(estado({ nivel: 2, arquetipo: 'mixologista' }));
   assert.deepEqual([...h2.arquetipos], []);
 
-  // Arquétipo Extra (nv. 4+): Açougueiro nv. 6 pega Mixologista e Exótico como extras -> só nv. 3 de cada
+  // Arquétipo Extra: Açougueiro nv. 6 pega Mixologista e Exótico como extras -> só nv. 3 de cada
   const sExtra = estado({ nivel: 6, arquetipo: 'acougueiro', arquetiposExtras: ['mixologista', 'exotico'] });
   const hExtra = app.habilidadesArquetipoAtivas(sExtra);
   assert.equal(hExtra.tem('acougueiro', 3), true);
@@ -420,6 +420,9 @@ test('Talentos de Arquétipo: Extra (p. 211), Versátil (p. 211) e Duplo (p. 214
   assert.equal(hExtra.tem('mixologista', 6), false); // Extra só dá nv. 3
   assert.equal(hExtra.tem('exotico', 3), true);
   assert.equal(hExtra.tem('exotico', 6), false);
+  // Pré-requisito é nível 4 de personagem (multiclasse): Cozinheiro nv. 3 já pode; nv. 2 não tem arquétipo
+  assert.equal(app.habilidadesArquetipoAtivas(estado({ nivel: 3, arquetipo: 'acougueiro', arquetiposExtras: ['mixologista'] })).tem('mixologista', 3), true);
+  assert.equal(app.habilidadesArquetipoAtivas(estado({ nivel: 2, arquetipo: 'acougueiro', arquetiposExtras: ['mixologista'] })).tem('mixologista', 3), false);
   assert.deepEqual([...hExtra.arquetipos], ['acougueiro', 'exotico', 'mixologista']);
 
   // Arquétipo Versátil (nv. 6+): Exótico nv. 14 troca Gororoba (nv. 14) por Mixologia/Bebidas Mágicas (nv. 10)
