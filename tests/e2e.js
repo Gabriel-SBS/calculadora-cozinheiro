@@ -16,6 +16,10 @@ async function runStage(nome, fn) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
+  // botão guardado no menu "Mais": o clique abre o menu antes, como a pessoa faria
+  const clicarOrig = page.click.bind(page);
+  const abrirMais = (sel) => page.evaluate((s) => { const d = document.querySelector(s); const m = d && d.closest('details.mais-acoes'); if (m) m.open = true; }, sel).catch(() => {});
+  page.click = async (sel, ...r) => { await abrirMais(sel); return clicarOrig(sel, ...r); };
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (msg) => {

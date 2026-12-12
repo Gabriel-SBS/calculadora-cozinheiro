@@ -55,7 +55,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v4.4</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.5</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -831,11 +831,16 @@
     <div class="result-props" id="result-props"></div>
     <div class="result-actions">
       <button type="button" class="btn-ghost btn-strong" id="add-lista-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Adicionar ao cardápio</button>
-      <button type="button" class="btn-ghost" id="copy-btn">Copiar prato</button>
-      <button type="button" class="btn-ghost" id="cartao-prato-btn">Cartão PNG</button>
-      <button type="button" class="btn-ghost" id="banquete-btn">Banquete</button>
-      <button type="button" class="btn-ghost" id="comparar-btn">Comparar A vs B</button>
-      <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
+      <details class="mais-acoes">
+          <summary class="btn-ghost">Mais <svg class="ico mais-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="mais-menu" role="group" aria-label="Mais ações">
+            <button type="button" class="btn-ghost" id="copy-btn">Copiar prato</button>
+            <button type="button" class="btn-ghost" id="cartao-prato-btn">Cartão PNG</button>
+            <button type="button" class="btn-ghost" id="banquete-btn">Banquete</button>
+            <button type="button" class="btn-ghost" id="comparar-btn">Comparar A vs B</button>
+            <button type="button" class="btn-ghost" id="share-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg> Copiar link</button>
+          </div>
+        </details>
     </div>
     <div class="receipt">
       <h3 class="receipt-title">Resumo do prato</h3>

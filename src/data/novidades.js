@@ -1,9 +1,24 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.4';
+  var NOVIDADES_VERSAO = 'v4.5';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.5',
+      titulo: 'Botões que respondem e menos coisa na tela',
+      novo: [
+        'Ao salvar, anotar ou adicionar algo, o botão dá um pulso e fica verde por um instante, para você saber que gravou.',
+        'A Ficha, as Novidades e as outras janelas crescem a partir do botão que você tocou. Atrás delas o fundo escurece e fica borrado. Abrindo pelo teclado, a janela aparece direto, sem animação.',
+        'No fim da página a rolagem estica um pouco e volta, em vez de parar seca.',
+        'Copiar resultado, Cartão PNG, Banquete, Comparar e Copiar link foram para o botão Mais. Adicionar ao cardápio continua à vista.'
+      ],
+      alterado: [
+        'Troca de aba e itens da lista aparecem na hora, sem animação, porque você usa isso o tempo todo.',
+        'No celular, os botões de + e − e as caixinhas de marcar ficaram com área de toque maior.',
+        'O ícone de Copiado e o do tema claro e escuro trocam com um leve desfoque.'
+      ]
+    },
     {
       versao: 'v4.4',
       titulo: 'Menu do Caos e petiscos com dado, e rolagem para o Discord',
