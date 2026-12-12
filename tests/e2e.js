@@ -374,6 +374,27 @@ async function runStage(nome, fn) {
     await page.waitForFunction(() => !document.getElementById('personagens-dialog').open);
   });
 
+  // Menu do Caos: o d12 rolado no app marca a linha e copia o tempero para o Discord
+  await runStage('dados', async () => {
+    await page.evaluate(() => { window._copiado = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window._copiado = t; return Promise.resolve(); } } }); });
+    await page.fill('#coz-nivel', '10');
+    await page.dispatchEvent('#coz-nivel', 'input');
+    await page.selectOption('#coz-arquetipo', 'exotico', { force: true });
+    await page.click('#tab-especialidades');
+    await page.click('#coz-sec-caos-box [data-rolar="coz-caos-ref-d12"]');
+    const d12 = Number(await page.inputValue('#coz-caos-ref-d12'));
+    if (!(d12 >= 1 && d12 <= 12)) throw new Error('d12 do Menu do Caos fora da faixa: ' + d12);
+    const res = await page.locator('#coz-caos-result').textContent();
+    if (!res.includes('d12 = ' + d12)) throw new Error('Rolar não marcou a linha do Caos: ' + res);
+    await page.waitForFunction(() => window._copiado);
+    const txt = await page.evaluate(() => window._copiado);
+    if (!/^🎲 \*\*Menu do Caos\*\*: 1d12 = \*\*\d+\*\* → .+/.test(txt)) throw new Error('Texto copiado do Caos: ' + txt);
+    await page.click('#tab-cozinha');
+    await page.fill('#coz-nivel', '5');
+    await page.dispatchEvent('#coz-nivel', 'input');
+    await page.selectOption('#coz-arquetipo', 'mixologista', { force: true });
+  });
+
   const embedPage = await context.newPage();
   embedPage.on('pageerror', (e) => errors.push('EMBED: ' + e.message));
   await embedPage.goto(fileUrl + '?embed=1');

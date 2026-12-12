@@ -3594,7 +3594,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v4.3.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.4</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -3868,6 +3868,11 @@
         </div>
         <div class="field-group" id="coz-caos-select-wrap" hidden>
           <label for="coz-caos-select">Resultado do Menu do Caos (custo 0 PO)</label>
+          <div class="ramos-mesa-linha">
+            <label class="sr-only" for="coz-caos-d12">Resultado do d12 do Menu do Caos</label>
+            <input type="number" id="coz-caos-d12" min="1" max="12" step="1" inputmode="numeric" placeholder="d12">
+            <button type="button" class="btn-ghost btn-dado" data-rolar="coz-caos-d12" data-rotulo="Menu do Caos" aria-label="Rolar 1d12 no app"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg> Rolar</button>
+          </div>
           <select id="coz-caos-select"></select>
         </div>
       </div>
@@ -4300,7 +4305,7 @@
         <header class="section-head">
           <div>
             <h2 id="coz-sec-caos">Menu do Caos (1d12) e Gororoba</h2>
-            <p>Clique no número rolado no d12 na mesa/Discord para consultar o tempero grátis (p. 36)</p>
+            <p>Toque no número que saiu no d12 da mesa, digite ou role aqui para ver o tempero grátis (p. 36)</p>
           </div>
         </header>
         <div class="coz-inline-actions" style="margin-bottom:8px">
@@ -4308,6 +4313,11 @@
         </div>
         <div id="coz-exotico-sug-out" hidden></div>
         <div class="coz-caos-result" id="coz-caos-result" hidden></div>
+        <div class="ramos-mesa-linha" style="margin-bottom:8px">
+          <label for="coz-caos-ref-d12">d12</label>
+          <input type="number" id="coz-caos-ref-d12" min="1" max="12" step="1" inputmode="numeric">
+          <button type="button" class="btn-ghost btn-dado" data-rolar="coz-caos-ref-d12" data-rotulo="Menu do Caos" aria-label="Rolar 1d12 no app"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg> Rolar</button>
+        </div>
         <div class="coz-caos-grid" id="coz-caos-grid"></div>
         <p class="mao-obra-note" id="coz-caos-hist" hidden></p>
       </section>
@@ -5678,9 +5688,18 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.3.1';
+  var NOVIDADES_VERSAO = 'v4.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.4',
+      titulo: 'Menu do Caos e petiscos com dado, e rolagem para o Discord',
+      novo: [
+        'Menu do Caos (d12): role aqui ou digite o número, na refeição e na consulta das Especialidades. O tempero sorteado já fica marcado; no 12 você escolhe qualquer um.',
+        'Petiscos fracionados: botão Rolar ao lado do contador soma os d4 e anota quantos petiscos rendeu.',
+        'Todo botão Rolar copia o resultado pronto para colar no Discord, com cada dado e o total (ex.: 🎲 Menu do Caos: 1d12 = 7 → Essência Curativa). O botão mostra Copiado por um instante.'
+      ]
+    },
     {
       versao: 'v4.3.1',
       titulo: 'Talentos pelo nível de personagem',
@@ -6136,17 +6155,58 @@
     return 1 + (a[0] % lados);
   }
 
-  // Botão [data-rolar="id id2"] preenche cada campo com 1 até o max dele.
+  // "3d100" -> { total, dados: [..] }; null se não for nesse formato
+  function rolarFormula(f) {
+    var m = /^(\d+)d(\d+)$/.exec(String(f || '').trim());
+    if (!m) return null;
+    var dados = [];
+    for (var i = 0; i < +m[1]; i++) dados.push(rolarDado(+m[2]));
+    return { total: dados.reduce(function (t, x) { return t + x; }, 0), dados: dados };
+  }
+
+  function rotuloCampo(inp) {
+    var l = (document.querySelector('label[for="' + inp.id + '"]') || {}).textContent || inp.getAttribute('aria-label') || 'Rolagem';
+    return l.replace(/\s+/g, ' ').trim();
+  }
+
+  // Botão [data-rolar="id id2"] preenche cada campo: soma os dados de data-dados="2d8"
+  // se o campo tiver, senão 1 até o max dele. Dispara input e change, como quem digitou,
+  // e copia o resultado num texto pronto para colar no Discord.
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-rolar]');
     if (!b) return;
-    b.getAttribute('data-rolar').split(' ').forEach(function (id) {
+    var ids = b.getAttribute('data-rolar'), nome = b.getAttribute('data-rotulo');
+    var lista = ids.split(' '), partes = [];
+    lista.forEach(function (id) {
       var inp = document.getElementById(id);
       if (!inp) return;
-      inp.value = rolarDado(Number(inp.max) || 20);
+      var f = inp.getAttribute('data-dados') || ('1d' + (Number(inp.max) || 20));
+      var r = rolarFormula(f);
+      inp.value = r.total;
+      partes.push((nome && lista.length === 1 ? '' : rotuloCampo(inp) + ': ') + f + (r.dados.length > 1 ? ' (' + r.dados.join(' + ') + ')' : '') + ' = **' + r.total + '**');
+      inp.removeAttribute('data-resultado');
       inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+      // quem trata o campo pode dizer o que o número significa (cor do ramo, tempero...)
+      if (inp.getAttribute('data-resultado')) partes[partes.length - 1] += ' → ' + inp.getAttribute('data-resultado');
     });
+    if (!partes.length) return;
+    copiarRolagem(b, '🎲 ' + (nome ? '**' + nome + '**' + (lista.length === 1 ? ': ' : ' · ') : '') + partes.join(' · '),
+      function () { return document.querySelector('[data-rolar="' + ids + '"]'); });
   });
+
+  // Copia o texto da rolagem e mostra "Copiado" no botão. achar(): o botão de novo, se a tela redesenhou.
+  function copiarRolagem(b, txt, achar) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    var html = b.innerHTML, aria = b.getAttribute('aria-label');
+    navigator.clipboard.writeText(txt).then(function () {
+      if (!b.isConnected && achar) b = achar();
+      if (!b) return;
+      b.innerHTML = ICO_DADO + ' Copiado';
+      b.setAttribute('aria-label', 'Rolagem copiada para colar no Discord');
+      setTimeout(function () { b.innerHTML = html; if (aria) b.setAttribute('aria-label', aria); else b.removeAttribute('aria-label'); }, 1500);
+    }, function () {});
+  }
 
   function ramoDoD20(n) {
     for (var i = 0; i < RAMOS_DB.length; i++) {
@@ -6157,8 +6217,9 @@
 
   var ICO_DADO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>';
 
-  function botaoDado(ids, rotulo, aria) {
-    return '<button type="button" class="btn-ghost btn-dado" data-rolar="' + ids + '" aria-label="' + aria + '">' + ICO_DADO + ' ' + rotulo + '</button>';
+  // nome: como a rolagem aparece no texto copiado para o Discord
+  function botaoDado(ids, rotulo, aria, nome) {
+    return '<button type="button" class="btn-ghost btn-dado" data-rolar="' + ids + '" aria-label="' + aria + '"' + (nome ? ' data-rotulo="' + nome + '"' : '') + '>' + ICO_DADO + ' ' + rotulo + '</button>';
   }
 
   // Tabela dos 8 Ramos (p. 148): faixa do d20, preço e venda.
@@ -6187,7 +6248,7 @@
           '<div class="ramos-mesa-linha">' +
             '<label class="sr-only" for="rm-forr">Resultado do d20 do forrageamento</label>' +
             '<input type="number" id="rm-forr" min="1" max="20" step="1" inputmode="numeric" placeholder="d20">' +
-            botaoDado('rm-forr', 'Rolar', 'Rolar 1d20 no app') +
+            botaoDado('rm-forr', 'Rolar', 'Rolar 1d20 no app', 'Forragear') +
             '<button type="button" class="btn-ghost btn-strong" id="rm-forr-ok" disabled>Somar ' + qtd + ' ramos</button>' +
           '</div>' +
           '<p class="ramos-mesa-res" id="rm-forr-res" aria-live="polite">Role o d20 na mesa e digite, ou role aqui.</p>' +
@@ -6205,7 +6266,7 @@
             '<input type="number" id="rm-herb-cor" min="1" max="20" step="1" inputmode="numeric">' +
             '<label for="rm-herb-qtd">Qtd. (d4)</label>' +
             '<input type="number" id="rm-herb-qtd" min="1" max="4" step="1" inputmode="numeric">' +
-            botaoDado('rm-herb-cor rm-herb-qtd', 'Rolar', 'Rolar 1d20 e 1d4 no app') +
+            botaoDado('rm-herb-cor rm-herb-qtd', 'Rolar', 'Rolar 1d20 e 1d4 no app', 'Herbolário') +
             '<button type="button" class="btn-ghost" id="rm-herb-ok">Anotar lote</button>' +
           '</div>' +
           '<ul class="ramos-loja" id="rm-loja" aria-live="polite"></ul>' +
@@ -6226,7 +6287,13 @@
       var n = lerD(forr, 20);
       var r = n && ramoDoD20(n);
       forrOk.disabled = !r;
+      if (r) forr.setAttribute('data-resultado', 'Ramo ' + r.nome);
       forrRes.innerHTML = r ? 'Saiu ' + n + ': <span class="ramo-dot ramo-' + r.id + '"></span> <strong>Ramo ' + r.nome + '</strong>.' : 'Digite um número de 1 a 20.';
+    });
+    var herbCorEl = raiz.querySelector('#rm-herb-cor');
+    herbCorEl.addEventListener('input', function () {
+      var r = ramoDoD20(lerD(herbCorEl, 20));
+      if (r) herbCorEl.setAttribute('data-resultado', 'Ramo ' + r.nome);
     });
     forrOk.addEventListener('click', function () {
       var r = ramoDoD20(lerD(forr, 20));
@@ -6251,8 +6318,14 @@
     raiz.querySelector('#rm-loja-rolar').addEventListener('click', function () {
       var n = Math.max(1, Math.min(20, Math.round(Number(raiz.querySelector('#rm-lotes').value)) || 4));
       loja = {};
-      for (var i = 0; i < n; i++) anotar(rolarDado(20), rolarDado(4));
+      var lotes = [];
+      for (var i = 0; i < n; i++) {
+        var c = rolarDado(20), q = rolarDado(4);
+        anotar(c, q);
+        lotes.push('d20 ' + c + ' → ' + ramoDoD20(c).nome + ' ×' + q);
+      }
       desenharLoja();
+      copiarRolagem(this, '🎲 **Herbolário do dia** (' + n + ' lotes): ' + lotes.join(' · '));
     });
     raiz.querySelector('#rm-herb-ok').addEventListener('click', function () {
       var c = raiz.querySelector('#rm-herb-cor'), q = raiz.querySelector('#rm-herb-qtd');
@@ -10938,6 +11011,21 @@ function montarEventoBancada(tipo, dados) {
       update();
     });
   }
+  // d12 digitado ou rolado escolhe a linha; o 12 deixa você escolher qualquer tempero
+  var caosD12El = document.getElementById('coz-caos-d12');
+  if (caosD12El && caosSelectEl) caosD12El.addEventListener('change', function () {
+    var n = Math.floor(Number(caosD12El.value));
+    var row = MENU_CAOS_DB.filter(function (r) { return r.d12 === n; })[0];
+    if (!row) return;
+    caosD12El.setAttribute('data-resultado', row.nome);
+    if (row.temperoId) {
+      caosSelectEl.value = row.temperoId;
+      caosSelectEl.dispatchEvent(new Event('change'));
+    } else {
+      showToast('d12 = 12: escolha qualquer tempero da lista.');
+      caosSelectEl.focus();
+    }
+  });
   if (defumadorSwitchEl) {
     defumadorSwitchEl.addEventListener('click', function () {
       state.defumadorAtivo = !state.defumadorAtivo;
@@ -14158,23 +14246,32 @@ function montarEventoBancada(tipo, dados) {
       n.textContent = row.nome;
       btn.appendChild(d);
       btn.appendChild(n);
-      btn.addEventListener('click', function () {
-        ultimoCaosD12 = row.d12;
-        caosHistorico.unshift('d12=' + row.d12 + ' (' + row.nome + ')');
-        if (caosHistorico.length > 5) caosHistorico.length = 5;
-        if (caosHistEl) {
-          caosHistEl.hidden = false;
-          caosHistEl.textContent = 'Últimos do Caos: ' + caosHistorico.join(' · ');
-        }
-        var t = row.temperoId ? temperoById(row.temperoId) : null;
-        caosResultEl.hidden = false;
-        caosResultEl.innerHTML = '<strong>d12 = ' + row.d12 + ' · ' + row.nome + '</strong>' +
-          (t ? '<br>' + t.efeitoRefeicao : '<br>Você escolhe qualquer um dos 11 temperos sem custo de ingredientes.');
-        renderMenuCaos();
-      });
+      btn.addEventListener('click', function () { escolherCaos(row); });
       caosGridEl.appendChild(btn);
     });
   }
+
+  function escolherCaos(row) {
+    ultimoCaosD12 = row.d12;
+    caosHistorico.unshift('d12=' + row.d12 + ' (' + row.nome + ')');
+    if (caosHistorico.length > 5) caosHistorico.length = 5;
+    if (caosHistEl) {
+      caosHistEl.hidden = false;
+      caosHistEl.textContent = 'Últimos do Caos: ' + caosHistorico.join(' · ');
+    }
+    var t = row.temperoId ? temperoById(row.temperoId) : null;
+    caosResultEl.hidden = false;
+    caosResultEl.innerHTML = '<strong>d12 = ' + row.d12 + ' · ' + row.nome + '</strong>' +
+      (t ? '<br>' + t.efeitoRefeicao : '<br>Você escolhe qualquer um dos 11 temperos sem custo de ingredientes.');
+    renderMenuCaos();
+  }
+  // d12 digitado ou rolado: mesmo efeito de tocar na linha
+  var caosRefD12 = document.getElementById('coz-caos-ref-d12');
+  if (caosRefD12) caosRefD12.addEventListener('change', function () {
+    var n = Math.floor(Number(caosRefD12.value));
+    var row = MENU_CAOS_DB.filter(function (r) { return r.d12 === n; })[0];
+    if (row) { caosRefD12.setAttribute('data-resultado', row.nome); escolherCaos(row); }
+  });
 
   function textoMiniChefDiscord() {
     var mc = calcMiniChef(state.nivel);
@@ -15021,7 +15118,7 @@ function montarEventoBancada(tipo, dados) {
           if (cardapio[idx].snapshot) cardapio[idx].snapshot.formato = 'petisco';
           saveCardapio();
           renderCardapio();
-          showToast('Fracionada em ' + dados + 'd4 petiscos (ajuste o total rolado na mesa; 1 espaço liberado).', 'Desfazer', function () {
+          showToast('Fracionada em ' + dados + 'd4 petiscos (role ou digite o total; 1 espaço liberado).', 'Desfazer', function () {
             cardapio[idx] = prevItem;
             saveCardapio();
             renderCardapio();
@@ -15038,7 +15135,7 @@ function montarEventoBancada(tipo, dados) {
         top.appendChild(tag24);
         var ammoWrap = document.createElement('span');
         ammoWrap.className = 'coz-petisco-ammo';
-        ammoWrap.title = 'Petiscos restantes (digite o total rolado na mesa e clique − ao usar)';
+        ammoWrap.title = 'Petiscos restantes (digite o total rolado na mesa ou role aqui, e clique − ao usar)';
         var aMinus = document.createElement('button');
         aMinus.type = 'button';
         aMinus.className = 'li-qty-btn';
@@ -15051,6 +15148,9 @@ function montarEventoBancada(tipo, dados) {
         aIn.placeholder = 'qtd';
         aIn.value = it.petiscosRestantes != null ? String(it.petiscosRestantes) : '';
         aIn.setAttribute('aria-label', 'Petiscos restantes');
+        aIn.id = 'coz-pet-' + idx;
+        var mPet = /(\d+)d4/.exec(it.rende || '');
+        if (mPet) aIn.setAttribute('data-dados', mPet[1] + 'd4');
         aMinus.addEventListener('click', function () {
           var cur = Math.max(0, Math.floor(num(cardapio[idx].petiscosRestantes, 1)));
           cardapio[idx].petiscosRestantes = Math.max(0, cur - 1);
@@ -15068,6 +15168,7 @@ function montarEventoBancada(tipo, dados) {
         ammoWrap.appendChild(aMinus);
         ammoWrap.appendChild(aIn);
         ammoWrap.appendChild(aLbl);
+        if (mPet) ammoWrap.insertAdjacentHTML('beforeend', botaoDado(aIn.id, '', 'Rolar ' + mPet[1] + 'd4 petiscos no app', ('Petiscos de ' + (it.nome || 'refeição')).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; })));
         top.appendChild(ammoWrap);
       }
       var subEl = document.createElement('div');

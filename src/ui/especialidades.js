@@ -626,23 +626,32 @@
       n.textContent = row.nome;
       btn.appendChild(d);
       btn.appendChild(n);
-      btn.addEventListener('click', function () {
-        ultimoCaosD12 = row.d12;
-        caosHistorico.unshift('d12=' + row.d12 + ' (' + row.nome + ')');
-        if (caosHistorico.length > 5) caosHistorico.length = 5;
-        if (caosHistEl) {
-          caosHistEl.hidden = false;
-          caosHistEl.textContent = 'Últimos do Caos: ' + caosHistorico.join(' · ');
-        }
-        var t = row.temperoId ? temperoById(row.temperoId) : null;
-        caosResultEl.hidden = false;
-        caosResultEl.innerHTML = '<strong>d12 = ' + row.d12 + ' · ' + row.nome + '</strong>' +
-          (t ? '<br>' + t.efeitoRefeicao : '<br>Você escolhe qualquer um dos 11 temperos sem custo de ingredientes.');
-        renderMenuCaos();
-      });
+      btn.addEventListener('click', function () { escolherCaos(row); });
       caosGridEl.appendChild(btn);
     });
   }
+
+  function escolherCaos(row) {
+    ultimoCaosD12 = row.d12;
+    caosHistorico.unshift('d12=' + row.d12 + ' (' + row.nome + ')');
+    if (caosHistorico.length > 5) caosHistorico.length = 5;
+    if (caosHistEl) {
+      caosHistEl.hidden = false;
+      caosHistEl.textContent = 'Últimos do Caos: ' + caosHistorico.join(' · ');
+    }
+    var t = row.temperoId ? temperoById(row.temperoId) : null;
+    caosResultEl.hidden = false;
+    caosResultEl.innerHTML = '<strong>d12 = ' + row.d12 + ' · ' + row.nome + '</strong>' +
+      (t ? '<br>' + t.efeitoRefeicao : '<br>Você escolhe qualquer um dos 11 temperos sem custo de ingredientes.');
+    renderMenuCaos();
+  }
+  // d12 digitado ou rolado: mesmo efeito de tocar na linha
+  var caosRefD12 = document.getElementById('coz-caos-ref-d12');
+  if (caosRefD12) caosRefD12.addEventListener('change', function () {
+    var n = Math.floor(Number(caosRefD12.value));
+    var row = MENU_CAOS_DB.filter(function (r) { return r.d12 === n; })[0];
+    if (row) { caosRefD12.setAttribute('data-resultado', row.nome); escolherCaos(row); }
+  });
 
   function textoMiniChefDiscord() {
     var mc = calcMiniChef(state.nivel);

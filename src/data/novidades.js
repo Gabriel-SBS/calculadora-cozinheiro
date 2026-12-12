@@ -1,9 +1,18 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.3.1';
+  var NOVIDADES_VERSAO = 'v4.4';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.4',
+      titulo: 'Menu do Caos e petiscos com dado, e rolagem para o Discord',
+      novo: [
+        'Menu do Caos (d12): role aqui ou digite o número, na refeição e na consulta das Especialidades. O tempero sorteado já fica marcado; no 12 você escolhe qualquer um.',
+        'Petiscos fracionados: botão Rolar ao lado do contador soma os d4 e anota quantos petiscos rendeu.',
+        'Todo botão Rolar copia o resultado pronto para colar no Discord, com cada dado e o total (ex.: 🎲 Menu do Caos: 1d12 = 7 → Essência Curativa). O botão mostra Copiado por um instante.'
+      ]
+    },
     {
       versao: 'v4.3.1',
       titulo: 'Talentos pelo nível de personagem',

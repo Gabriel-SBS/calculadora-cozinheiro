@@ -55,7 +55,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v4.3.1</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.4</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -329,6 +329,11 @@
         </div>
         <div class="field-group" id="coz-caos-select-wrap" hidden>
           <label for="coz-caos-select">Resultado do Menu do Caos (custo 0 PO)</label>
+          <div class="ramos-mesa-linha">
+            <label class="sr-only" for="coz-caos-d12">Resultado do d12 do Menu do Caos</label>
+            <input type="number" id="coz-caos-d12" min="1" max="12" step="1" inputmode="numeric" placeholder="d12">
+            <button type="button" class="btn-ghost btn-dado" data-rolar="coz-caos-d12" data-rotulo="Menu do Caos" aria-label="Rolar 1d12 no app"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg> Rolar</button>
+          </div>
           <select id="coz-caos-select"></select>
         </div>
       </div>
@@ -761,7 +766,7 @@
         <header class="section-head">
           <div>
             <h2 id="coz-sec-caos">Menu do Caos (1d12) e Gororoba</h2>
-            <p>Clique no número rolado no d12 na mesa/Discord para consultar o tempero grátis (p. 36)</p>
+            <p>Toque no número que saiu no d12 da mesa, digite ou role aqui para ver o tempero grátis (p. 36)</p>
           </div>
         </header>
         <div class="coz-inline-actions" style="margin-bottom:8px">
@@ -769,6 +774,11 @@
         </div>
         <div id="coz-exotico-sug-out" hidden></div>
         <div class="coz-caos-result" id="coz-caos-result" hidden></div>
+        <div class="ramos-mesa-linha" style="margin-bottom:8px">
+          <label for="coz-caos-ref-d12">d12</label>
+          <input type="number" id="coz-caos-ref-d12" min="1" max="12" step="1" inputmode="numeric">
+          <button type="button" class="btn-ghost btn-dado" data-rolar="coz-caos-ref-d12" data-rotulo="Menu do Caos" aria-label="Rolar 1d12 no app"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg> Rolar</button>
+        </div>
         <div class="coz-caos-grid" id="coz-caos-grid"></div>
         <p class="mao-obra-note" id="coz-caos-hist" hidden></p>
       </section>

@@ -1140,6 +1140,21 @@
       update();
     });
   }
+  // d12 digitado ou rolado escolhe a linha; o 12 deixa você escolher qualquer tempero
+  var caosD12El = document.getElementById('coz-caos-d12');
+  if (caosD12El && caosSelectEl) caosD12El.addEventListener('change', function () {
+    var n = Math.floor(Number(caosD12El.value));
+    var row = MENU_CAOS_DB.filter(function (r) { return r.d12 === n; })[0];
+    if (!row) return;
+    caosD12El.setAttribute('data-resultado', row.nome);
+    if (row.temperoId) {
+      caosSelectEl.value = row.temperoId;
+      caosSelectEl.dispatchEvent(new Event('change'));
+    } else {
+      showToast('d12 = 12: escolha qualquer tempero da lista.');
+      caosSelectEl.focus();
+    }
+  });
   if (defumadorSwitchEl) {
     defumadorSwitchEl.addEventListener('click', function () {
       state.defumadorAtivo = !state.defumadorAtivo;

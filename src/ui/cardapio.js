@@ -321,7 +321,7 @@
           if (cardapio[idx].snapshot) cardapio[idx].snapshot.formato = 'petisco';
           saveCardapio();
           renderCardapio();
-          showToast('Fracionada em ' + dados + 'd4 petiscos (ajuste o total rolado na mesa; 1 espaço liberado).', 'Desfazer', function () {
+          showToast('Fracionada em ' + dados + 'd4 petiscos (role ou digite o total; 1 espaço liberado).', 'Desfazer', function () {
             cardapio[idx] = prevItem;
             saveCardapio();
             renderCardapio();
@@ -338,7 +338,7 @@
         top.appendChild(tag24);
         var ammoWrap = document.createElement('span');
         ammoWrap.className = 'coz-petisco-ammo';
-        ammoWrap.title = 'Petiscos restantes (digite o total rolado na mesa e clique − ao usar)';
+        ammoWrap.title = 'Petiscos restantes (digite o total rolado na mesa ou role aqui, e clique − ao usar)';
         var aMinus = document.createElement('button');
         aMinus.type = 'button';
         aMinus.className = 'li-qty-btn';
@@ -351,6 +351,9 @@
         aIn.placeholder = 'qtd';
         aIn.value = it.petiscosRestantes != null ? String(it.petiscosRestantes) : '';
         aIn.setAttribute('aria-label', 'Petiscos restantes');
+        aIn.id = 'coz-pet-' + idx;
+        var mPet = /(\d+)d4/.exec(it.rende || '');
+        if (mPet) aIn.setAttribute('data-dados', mPet[1] + 'd4');
         aMinus.addEventListener('click', function () {
           var cur = Math.max(0, Math.floor(num(cardapio[idx].petiscosRestantes, 1)));
           cardapio[idx].petiscosRestantes = Math.max(0, cur - 1);
@@ -368,6 +371,7 @@
         ammoWrap.appendChild(aMinus);
         ammoWrap.appendChild(aIn);
         ammoWrap.appendChild(aLbl);
+        if (mPet) ammoWrap.insertAdjacentHTML('beforeend', botaoDado(aIn.id, '', 'Rolar ' + mPet[1] + 'd4 petiscos no app', ('Petiscos de ' + (it.nome || 'refeição')).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; })));
         top.appendChild(ammoWrap);
       }
       var subEl = document.createElement('div');
