@@ -4,7 +4,7 @@ Fiz esta ferramenta para mesas de D&D 5e que usam a classe O Cozinheiro, do *Gui
 
 Usar online: https://gabriel-sbs.github.io/calculadora-cozinheiro/
 
-É um único arquivo `index.html`, sem instalação nem dependências externas. Dá para abrir direto do computador ou usar no GitHub Pages. Depois da primeira visita, o `sw.js` e o `manifest.webmanifest` guardam a página para abrir sem internet e avisam quando sai versão nova. As rolagens ficam na mesa, na vista do Mestre. A exceção são os Ramos: o Forragear e o Herbolário do dia têm um botão para rolar no app, e aceitam o número tirado na mesa.
+É um único arquivo `index.html`, sem instalação nem dependências externas. Dá para abrir direto do computador ou usar no GitHub Pages. Depois da primeira visita, o `sw.js` e o `manifest.webmanifest` guardam a página para abrir sem internet e avisam quando sai versão nova. Cada dado pode ser rolado no app ou digitado com o número da mesa: o Menu do Caos, os petiscos fracionados, o Forragear e o Herbolário do dia. Rolando no app, o resultado já vai copiado com cada dado e o total, pronto para colar no Discord.
 
 ## O que tem na página
 

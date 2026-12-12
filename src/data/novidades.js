@@ -10,7 +10,7 @@
       novo: [
         'Ao salvar, anotar ou adicionar algo, o botão dá um pulso e fica verde por um instante, para você saber que gravou.',
         'A Ficha, as Novidades e as outras janelas crescem a partir do botão que você tocou. Atrás delas o fundo escurece e fica borrado. Abrindo pelo teclado, a janela aparece direto, sem animação.',
-        'No fim da página a rolagem estica um pouco e volta, em vez de parar seca.',
+        'No fim da página a rolagem estica um pouco e volta.',
         'Copiar resultado, Cartão PNG, Banquete, Comparar e Copiar link foram para o botão Mais. Adicionar ao cardápio continua à vista.'
       ],
       alterado: [
@@ -225,7 +225,7 @@
       versao: 'v2.8',
       titulo: 'Ficha do Cozinheiro (Alt+F), Paleta Ctrl+K, menus e celular',
       novo: [
-        'Janela Ficha do Cozinheiro no topo (atalho Alt+F, ou Alt+C direto na Carteira) reunindo Carteira, Efeitos no Grupo, Caderno, Economia de Ação e Tabela 1–20 — deixando a aba Cozinha mais limpa para montar pratos.',
+        'Janela Ficha do Cozinheiro no topo (atalho Alt+F, ou Alt+C direto na Carteira) com Carteira, Efeitos no Grupo, Caderno, Economia de Ação e Tabela 1–20. A aba Cozinha ficou só para montar pratos.',
         'Paleta de comandos (Ctrl+K) para navegar entre abas, abrir blocos da Ficha, copiar Resumo p/ Mestre ou rodar descansos sem tirar a mão do teclado.',
         'Atalhos de teclado (1, 2, 3, /, Alt+F, Alt+C, Alt+R, Ctrl+K) e janela de consulta no rodapé ou teclando ?.'
       ],

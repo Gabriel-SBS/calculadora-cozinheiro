@@ -4648,7 +4648,7 @@
       <details class="mods" id="coz-grupo-details">
         <summary class="mods-summary">Efeitos Ativos no Grupo <span class="mods-total" id="coz-grupo-count">0 aliados</span></summary>
         <div class="mods-body">
-          <p class="magicos-note" id="coz-grupo-note">Quem está sob efeito de qual prato agora — a 2ª refeição substitui a 1ª (p. 31).</p>
+          <p class="magicos-note" id="coz-grupo-note">Quem está sob efeito de qual prato agora. A 2ª refeição substitui a 1ª (p. 31).</p>
           <div class="coz-inline-form">
             <input id="coz-grupo-nome" type="text" placeholder="Nome do aliado (ex.: Guerreiro, Mago)" autocomplete="off" />
             <button type="button" class="btn-ghost" id="coz-grupo-add-btn">Adicionar aliado</button>
@@ -4702,7 +4702,7 @@
             <button type="button" class="btn-ghost btn-strong" id="coz-sessao-toggle-btn">Iniciar sessão</button>
           </div>
           <div class="coz-inline-form">
-            <input id="coz-diario-titulo" type="text" placeholder="Título do registro (ex.: Sessão 12 — Caverna do Dragão)" autocomplete="off" />
+            <input id="coz-diario-titulo" type="text" placeholder="Título do registro (ex.: Sessão 12: Caverna do Dragão)" autocomplete="off" />
             <input id="coz-diario-notas" type="text" placeholder="Nota curta (opcional)" autocomplete="off" />
             <button type="button" class="btn-ghost" id="coz-diario-add-btn">Registrar</button>
           </div>
@@ -5763,7 +5763,7 @@
       novo: [
         'Ao salvar, anotar ou adicionar algo, o botão dá um pulso e fica verde por um instante, para você saber que gravou.',
         'A Ficha, as Novidades e as outras janelas crescem a partir do botão que você tocou. Atrás delas o fundo escurece e fica borrado. Abrindo pelo teclado, a janela aparece direto, sem animação.',
-        'No fim da página a rolagem estica um pouco e volta, em vez de parar seca.',
+        'No fim da página a rolagem estica um pouco e volta.',
         'Copiar resultado, Cartão PNG, Banquete, Comparar e Copiar link foram para o botão Mais. Adicionar ao cardápio continua à vista.'
       ],
       alterado: [
@@ -5978,7 +5978,7 @@
       versao: 'v2.8',
       titulo: 'Ficha do Cozinheiro (Alt+F), Paleta Ctrl+K, menus e celular',
       novo: [
-        'Janela Ficha do Cozinheiro no topo (atalho Alt+F, ou Alt+C direto na Carteira) reunindo Carteira, Efeitos no Grupo, Caderno, Economia de Ação e Tabela 1–20 — deixando a aba Cozinha mais limpa para montar pratos.',
+        'Janela Ficha do Cozinheiro no topo (atalho Alt+F, ou Alt+C direto na Carteira) com Carteira, Efeitos no Grupo, Caderno, Economia de Ação e Tabela 1–20. A aba Cozinha ficou só para montar pratos.',
         'Paleta de comandos (Ctrl+K) para navegar entre abas, abrir blocos da Ficha, copiar Resumo p/ Mestre ou rodar descansos sem tirar a mão do teclado.',
         'Atalhos de teclado (1, 2, 3, /, Alt+F, Alt+C, Alt+R, Ctrl+K) e janela de consulta no rodapé ou teclando ?.'
       ],
@@ -12591,7 +12591,7 @@ function montarEventoBancada(tipo, dados) {
     if (grupoNoteEl) {
       grupoNoteEl.textContent = sommelier
         ? 'Sommelier ativo (nv. 14+): cada aliado pode manter 1 Refeição/Petisco e 1 Bebida Mágica ao mesmo tempo (p. 38).'
-        : 'Quem está sob efeito de qual prato agora — a 2ª refeição substitui a 1ª (p. 31).';
+        : 'Quem está sob efeito de qual prato agora. A 2ª refeição substitui a 1ª (p. 31).';
     }
     grupoListEl.innerHTML = '';
     if (!grupo.length) {
@@ -13154,7 +13154,7 @@ function montarEventoBancada(tipo, dados) {
       },
       group: function (c) { return { key: c.tipo || 'Criaturas' }; },
       meta: function (c) { return (c.nd != null ? 'ND ' + c.nd : '') + (c.tamanho ? ' · ' + c.tamanho : ''); },
-      emptyText: 'Criatura fora do catálogo — você pode clicar em Guardar mesmo assim.',
+      emptyText: 'Criatura fora do catálogo. Dá para guardar mesmo assim.',
       selectOnFocus: true,
       openOnFocus: true,
       openEmpty: true,

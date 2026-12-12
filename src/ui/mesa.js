@@ -326,7 +326,7 @@
     if (grupoNoteEl) {
       grupoNoteEl.textContent = sommelier
         ? 'Sommelier ativo (nv. 14+): cada aliado pode manter 1 Refeição/Petisco e 1 Bebida Mágica ao mesmo tempo (p. 38).'
-        : 'Quem está sob efeito de qual prato agora — a 2ª refeição substitui a 1ª (p. 31).';
+        : 'Quem está sob efeito de qual prato agora. A 2ª refeição substitui a 1ª (p. 31).';
     }
     grupoListEl.innerHTML = '';
     if (!grupo.length) {

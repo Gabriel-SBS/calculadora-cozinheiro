@@ -45,7 +45,7 @@
       },
       group: function (c) { return { key: c.tipo || 'Criaturas' }; },
       meta: function (c) { return (c.nd != null ? 'ND ' + c.nd : '') + (c.tamanho ? ' · ' + c.tamanho : ''); },
-      emptyText: 'Criatura fora do catálogo — você pode clicar em Guardar mesmo assim.',
+      emptyText: 'Criatura fora do catálogo. Dá para guardar mesmo assim.',
       selectOnFocus: true,
       openOnFocus: true,
       openEmpty: true,
