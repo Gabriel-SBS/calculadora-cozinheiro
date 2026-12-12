@@ -8,7 +8,7 @@ const vm = require('node:vm');
 
 const SRC = path.join(__dirname, '..', 'src');
 const ARQUIVOS = [
-  'data/ramos.js',
+  'core/ramos.js',
   'data/classe.js',
   'data/criaturas.js',
   'data/temperos.js',
@@ -287,10 +287,10 @@ test('Núcleo compartilhado não cita nada específico de Cozinheiro nem de Forj
     'src/core/combo.js',
     'src/core/campo-moeda.js',
     'src/core/menu-sel.js',
-    'src/data/ramos.js',
+    'src/core/ramos.js',
     'src/regras/comum.js',
-    'src/ui/controles.js',
-    'src/ui/tema.js',
+    'src/core/controles.js',
+    'src/core/tema.js',
   ];
   for (const rel of compartilhados) {
     const raw = fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');

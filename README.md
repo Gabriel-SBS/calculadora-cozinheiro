@@ -30,9 +30,11 @@ O `build.py` junta os módulos de `src/` no `index.html` único (`data/`, `core/
 
 ```bash
 python build.py
-node --test tests/cozinheiro.test.js
+node --test tests/*.test.js
 node tests/e2e.js
 ```
+
+O que está em `src/core/` é igual nas três calculadoras e no molde. Para mudar algo ali, edite numa delas e rode `python tools/sincronizar.py --aplicar`, que copia para as outras e refaz o `index.html` de cada uma. O teste `nucleo.test.js` falha se alguma cópia ficar diferente. Os prints do Guia saem de `node tools/prints-guia.js`.
 
 ---
 

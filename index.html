@@ -24,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
+  /* Cores e medidas da Cozinha do Cozinheiro: uma paleta por aba. */
   :root {
     accent-color: var(--accent);
     /* Cores do tema claro (Aba Cozinha: Azul Azulejo / Porcelana) */
@@ -225,6 +226,7 @@
     --ember-hot: #f2b1d1;
   }
 
+  /* Telas desta calculadora. As cores ficam em tema.css; o que é igual nas três, em core/comum.css. */
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { color-scheme: light dark; }
@@ -3548,6 +3550,9 @@
     padding: 13px 15px;
   }
 
+
+  /* Regras deste app que ficavam junto do bloco comum */
+  .li-qty-btn-wide { width: auto; padding-inline: 8px; }
   /* Ramos: Forragear e Herbolário do dia (igual nas três calculadoras) */
   .ramos-mesa { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
   .ramos-mesa-bloco { border-top: 1px solid var(--border); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }
@@ -3561,7 +3566,6 @@
   .ramos-loja li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
   .ramos-loja .ramo-dot { margin-right: 6px; }
   .ramos-tabela-gaveta { margin-top: var(--sp-3); }
-  .li-qty-btn-wide { width: auto; padding-inline: 8px; }
   .ramos-mesa .ramo-dot { display: inline-block; vertical-align: -1px; margin-right: 6px; }
 
   /* ===== Movimento (igual nas três calculadoras) =====
@@ -15756,9 +15760,9 @@ function montarEventoBancada(tipo, dados) {
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   });
-  // Modal "O que tem de novo" — histórico de versões fora das 3 abas
+  // Janela "O que tem de novo": histórico de versões. Cada app guarda o que já viu na chave do seu APP_ID
   (function initNovidades() {
-    var KEY_VISTO = 'cozinheiro-novidades-visto';
+    var KEY_VISTO = APP_ID + '-novidades-visto';
     var dialog = document.getElementById('novidades-dialog');
     var body = document.getElementById('novidades-body');
     var btnTop = document.getElementById('novidades-btn');

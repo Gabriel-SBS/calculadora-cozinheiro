@@ -17,7 +17,7 @@ SRC = ROOT / "src"
 #   regras/ contas puras sobre o estado; são estas que os testes chamam
 #   ui/     cada aba lê a tela, chama regras/ e desenha o resultado
 APP_PARTS = [
-    SRC / "data" / "ramos.js",
+    SRC / "core" / "ramos.js",
     SRC / "data" / "classe.js",
     SRC / "data" / "criaturas.js",
     SRC / "data" / "temperos.js",
@@ -53,7 +53,7 @@ APP_PARTS = [
     SRC / "ui" / "especialidades.js",
     SRC / "ui" / "cardapio.js",
     SRC / "ui" / "oficinas.js",
-    SRC / "ui" / "novidades.js",
+    SRC / "core" / "novidades.js",
     SRC / "ui" / "tutorial.js",
     SRC / "ui" / "backup.js",
     SRC / "ui" / "regras-casa.js",
@@ -68,16 +68,20 @@ APP_PARTS = [
 ]
 
 
+# CSS: cores da classe, telas do app e o bloco igual nas três (core/comum.css)
+CSS_PARTS = ["tema.css", "styles.css", "core/comum.css"]
+
+
 def read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
 def build() -> Path:
     template = read(SRC / "template.html")
-    styles = read(SRC / "styles.css")
+    styles = "".join(read(SRC / p) for p in CSS_PARTS)
     app_js = "\n".join(read(p).rstrip("\n") for p in APP_PARTS)
-    controles_js = read(SRC / "ui" / "controles.js").rstrip("\n")
-    tema_js = read(SRC / "ui" / "tema.js").rstrip("\n")
+    controles_js = read(SRC / "core" / "controles.js").rstrip("\n")
+    tema_js = read(SRC / "core" / "tema.js").rstrip("\n")
     particulas_js = read(SRC / "ui" / "particulas.js").rstrip("\n")
 
     out = (
