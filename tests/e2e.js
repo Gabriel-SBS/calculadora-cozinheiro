@@ -213,8 +213,8 @@ async function runStage(nome, fn) {
   const frCnt = await page.locator('#coz-frascos-counter').textContent();
   if (!/2 frascos/.test(frCnt)) throw new Error('Frasco não foi adicionado: ' + frCnt);
   await page.click('#tab-despensa');
-  await page.locator('#panel-despensa details > summary').first().click();
-  await page.locator('#coz-ramos-grid button', { hasText: '+1 forrageado' }).first().click();
+  await page.fill('#rm-forr', '1');
+  await page.click('#rm-forr-ok');
   await page.click('#tab-cozinha');
 
   // 11) v3.2: Planejador de Banquete (enviar pro Cardápio + Desfazer) e Comparador A vs B

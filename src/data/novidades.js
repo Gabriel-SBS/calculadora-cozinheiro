@@ -1,9 +1,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.2.3';
+  var NOVIDADES_VERSAO = 'v4.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.3',
+      titulo: 'Ramos iguais nas três, com Forragear e Herbolário',
+      novo: [
+        'Estoque dos 8 Ramos aberto, igual nas três calculadoras, com a Tabela dos 8 numa gaveta logo abaixo.',
+        'Forragear: digite o d20 que tirou na mesa ou role no app, veja a cor e some 2 ramos no estoque, com Desfazer.',
+        'Herbolário do dia: role a loja (cada lote é um d20 para a cor e um d4 para a quantidade) ou anote os lotes tirados na mesa. Comprei leva o lote para o estoque; o pagamento você lança na Carteira.',
+        'O +1 forrageado da tabela virou +2 em cada cor do estoque, como manda o Guia (p. 148).',
+        'Fermento Arcanogástrico nos níveis 1 a 4: libera só uma mutação Média, como diz o livro (p. 32). Antes o app abria o grau Médio inteiro.'
+      ]
+    },
     {
       versao: 'v4.2.3',
       titulo: 'Ícone e instalação no celular',

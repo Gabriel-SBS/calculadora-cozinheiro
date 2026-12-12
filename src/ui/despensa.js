@@ -104,54 +104,21 @@
     });
   });
 
-  // Tabela dos 8 Ramos (p. 148)
-  function renderCozRamosTable() {
-    if (!cozRamosGrid) return;
-    cozRamosGrid.innerHTML = '';
-    RAMOS_DB.forEach(function (r) {
-      var row = document.createElement('div');
-      row.className = 'ramo-row';
-      var top = document.createElement('div');
-      top.className = 'ramo-row-top';
-      var nm = document.createElement('span');
-      nm.className = 'ramo-row-name';
-      var dot = document.createElement('span');
-      dot.className = 'ramo-dot ramo-' + r.id;
-      nm.appendChild(dot);
-      nm.appendChild(document.createTextNode('Ramo ' + r.nome));
-      var meta = document.createElement('span');
-      meta.className = 'ramo-row-meta';
-      meta.textContent = 'd20: ' + (r.min === r.max ? r.min : r.min + '–' + r.max) + ' · ' + fmtMoeda(r.preco) + ' (venda ' + fmtMoeda(r.preco / 2) + ')';
-      var forrBtn = document.createElement('button');
-      forrBtn.type = 'button';
-      forrBtn.className = 'btn-ghost li-open-btn';
-      forrBtn.textContent = '+1 forrageado';
-      forrBtn.title = 'Forragear (1h · CD 14 Sobrevivência/Natureza · p. 148) e somar ao estoque';
-      forrBtn.addEventListener('click', function () {
-        var prev = Object.assign({}, estoqueRamos);
-        estoqueRamos[r.id] = (estoqueRamos[r.id] || 0) + 1;
-        saveEstoqueRamos();
-        renderEstoqueRamos();
-        if (typeof updateCozinha === 'function') updateCozinha();
-        showToast('+1 Ramo ' + r.nome + ' forrageado e salvo no estoque.', 'Desfazer', function () {
-          estoqueRamos = prev;
-          saveEstoqueRamos();
-          renderEstoqueRamos();
-          if (typeof updateCozinha === 'function') updateCozinha();
-        });
-      });
-      top.appendChild(nm);
-      top.appendChild(meta);
-      top.appendChild(forrBtn);
-      var desc = document.createElement('p');
-      desc.className = 'ramo-row-desc';
-      desc.textContent = r.desc;
-      row.appendChild(top);
-      row.appendChild(desc);
-      cozRamosGrid.appendChild(row);
+  // Tabela dos 8 Ramos (p. 148), Forragear e Herbolário do dia
+  if (cozRamosGrid) desenharTabelaRamos(cozRamosGrid);
+  montarRamosMesa(document.getElementById('coz-ramos-mesa'), function (lista, texto) {
+    var prev = Object.assign({}, estoqueRamos);
+    lista.forEach(function (x) { estoqueRamos[x.id] = (estoqueRamos[x.id] || 0) + x.qtd; });
+    saveEstoqueRamos();
+    renderEstoqueRamos();
+    if (typeof updateCozinha === 'function') updateCozinha();
+    showToast(texto + '.', 'Desfazer', function () {
+      estoqueRamos = prev;
+      saveEstoqueRamos();
+      renderEstoqueRamos();
+      if (typeof updateCozinha === 'function') updateCozinha();
     });
-  }
-  renderCozRamosTable();
+  });
 
   var despTempCombo = createCombo({
     placeholder: 'Buscar tempero (ex.: fermento, néctar, pimenta, persistente)',
@@ -627,9 +594,21 @@
         saveEstoqueRamos();
         renderEstoqueRamos();
       });
+      var forr = document.createElement('button');
+      forr.type = 'button';
+      forr.className = 'li-qty-btn li-qty-btn-wide';
+      forr.textContent = '+2';
+      forr.title = 'Forragear: +2 ramos por sucesso (CD 14, p. 148)';
+      forr.setAttribute('aria-label', 'Forragear +2 ramos ' + r.nome);
+      forr.addEventListener('click', function () {
+        estoqueRamos[r.id] = (estoqueRamos[r.id] || 0) + 2;
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+      });
       ctrl.appendChild(minus);
       ctrl.appendChild(val);
       ctrl.appendChild(plus);
+      ctrl.appendChild(forr);
 
       row.appendChild(nm);
       row.appendChild(ctrl);

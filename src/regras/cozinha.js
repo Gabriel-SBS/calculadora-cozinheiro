@@ -235,6 +235,8 @@
       totalMax: totalMax,
       grauMax: grauMax,
       maxFortes: maxFortes,
+      // Fermento nos níveis 1–4 (p. 32): libera só UMA mutação média; null = sem limite próprio
+      maxMedias: temFermento && prog.grauMax === 'fraco' ? 1 : null,
       bonusMutagenica: temMutagenica ? 1 : 0,
       bonusExotico: bonusExotico,
       temFermento: temFermento,
@@ -248,6 +250,7 @@
     var lista = Array.isArray(s.mutacoes) ? s.mutacoes : [];
     var usadas = 0;
     var fortes = 0;
+    var medias = 0;
     var creme = 0;
     var erros = [];
 
@@ -265,6 +268,7 @@
       }
       usadas++;
       if (grau === 'forte') fortes++;
+      if (grau === 'medio') medias++;
       if ((GRAU_ORDEM[grau] || 1) > (GRAU_ORDEM[lim.grauMax] || 1)) {
         erros.push('Mutação de grau ' + grau + ' acima do limite atual (' + lim.grauMax + ').');
       }
@@ -272,6 +276,9 @@
 
     if (usadas > lim.totalMax) {
       erros.push('Limite de ' + lim.totalMax + (lim.totalMax === 1 ? ' mutação' : ' mutações') + ' excedido (' + usadas + '/' + lim.totalMax + ').');
+    }
+    if (lim.maxMedias !== null && medias > lim.maxMedias) {
+      erros.push('Nos níveis 1 a 4 o Fermento Arcanogástrico libera só 1 mutação Média (p. 32).');
     }
     if (fortes > lim.maxFortes) {
       erros.push('Máximo de ' + lim.maxFortes + (lim.maxFortes === 1 ? ' mutação Forte' : ' mutações Fortes') + ' neste prato.');

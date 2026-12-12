@@ -130,6 +130,10 @@ test('Limites de mutações nos níveis 1, 4, 5, 11, 12, 13, 18 e 20 com Essênc
 
   // Fermento Arcanogástrico (nv 1–4 -> Médio; nv 5–12 -> Forte; nv 13+ -> 2 Fortes)
   assert.equal(app.limitesMutacoes(estado({ nivel: 4, temperos: ['fermento_arcanogastrico'] })).grauMax, 'medio');
+  assert.equal(app.limitesMutacoes(estado({ nivel: 4, temperos: ['fermento_arcanogastrico'] })).maxMedias, 1, 'só 1 Média (p. 32)');
+  assert.equal(app.limitesMutacoes(estado({ nivel: 12, temperos: ['fermento_arcanogastrico'] })).maxMedias, null);
+  const duasMedias = app.avaliarMutacoes(estado({ nivel: 4, temperos: ['fermento_arcanogastrico'], mutacoes: [{ id: 'resistencia_dano' }, { id: 'pele_escamosa' }] }));
+  assert.ok(duasMedias.erros.some((e) => /só 1 mutação Média/.test(e)));
   const f12 = app.limitesMutacoes(estado({ nivel: 12, temperos: ['fermento_arcanogastrico'] }));
   assert.equal(f12.grauMax, 'forte');
   assert.equal(f12.maxFortes, 1);

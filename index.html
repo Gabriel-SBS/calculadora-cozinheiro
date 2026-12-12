@@ -3548,6 +3548,22 @@
     padding: 13px 15px;
   }
 
+  /* Ramos: Forragear e Herbolário do dia (igual nas três calculadoras) */
+  .ramos-mesa { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
+  .ramos-mesa-bloco { border-top: 1px solid var(--border); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }
+  .ramos-mesa-tit { margin: 0; font-weight: 700; }
+  .ramos-mesa-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+  .ramos-mesa-linha input[type="number"] { width: 5.5em; }
+  .ramos-mesa-res { margin: 0; color: var(--text-dim); font-size: var(--fs-sm); }
+  .btn-dado { display: inline-flex; align-items: center; gap: 6px; }
+  .btn-dado .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .ramos-loja { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .ramos-loja li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+  .ramos-loja .ramo-dot { margin-right: 6px; }
+  .ramos-tabela-gaveta { margin-top: var(--sp-3); }
+  .li-qty-btn-wide { width: auto; padding-inline: 8px; }
+  .ramos-mesa .ramo-dot { display: inline-block; vertical-align: -1px; margin-right: 6px; }
+
 </style>
 </head>
 <body>
@@ -3578,7 +3594,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v4.2.3</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.3</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -4105,6 +4121,11 @@
         </div>
         <div id="coz-compras-body"></div>
       </div>
+      <div id="coz-ramos-mesa"></div>
+      <details class="magicos ramos-tabela-gaveta" id="coz-ramos-details">
+        <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
+        <div class="magicos-body"><div class="ramos-grid" id="coz-ramos-grid"></div></div>
+      </details>
     </section>
 
     <section class="form-section" aria-labelledby="coz-sec-despensa">
@@ -4162,12 +4183,6 @@
       <div class="coz-sel-list" id="coz-desp-list"></div>
     </section>
 
-    <details class="magicos" id="coz-ramos-details">
-      <summary class="magicos-summary">Tabela dos 8 Ramos <span class="magicos-sub">(p. 148 · venda pela metade do preço)</span></summary>
-      <div class="magicos-body">
-        <div class="ramos-grid" id="coz-ramos-grid"></div>
-      </div>
-    </details>
   </section>
 
   <!-- Aba 3: Especialidades -->
@@ -5663,9 +5678,20 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.2.3';
+  var NOVIDADES_VERSAO = 'v4.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.3',
+      titulo: 'Ramos iguais nas três, com Forragear e Herbolário',
+      novo: [
+        'Estoque dos 8 Ramos aberto, igual nas três calculadoras, com a Tabela dos 8 numa gaveta logo abaixo.',
+        'Forragear: digite o d20 que tirou na mesa ou role no app, veja a cor e some 2 ramos no estoque, com Desfazer.',
+        'Herbolário do dia: role a loja (cada lote é um d20 para a cor e um d4 para a quantidade) ou anote os lotes tirados na mesa. Comprei leva o lote para o estoque; o pagamento você lança na Carteira.',
+        'O +1 forrageado da tabela virou +2 em cada cor do estoque, como manda o Guia (p. 148).',
+        'Fermento Arcanogástrico nos níveis 1 a 4: libera só uma mutação Média, como diz o livro (p. 32). Antes o app abria o grau Médio inteiro.'
+      ]
+    },
     {
       versao: 'v4.2.3',
       titulo: 'Ícone e instalação no celular',
@@ -6095,6 +6121,153 @@
   var ICON_WARN = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5 21.5 20h-19zM12 10v4.5M12 17.2v.3"/></svg>';
   var ICON_MINUS = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>';
   var ICON_CHECK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  // Dados: rola no app ou você digita o que saiu na mesa. O campo de digitar sempre vale.
+  // Arquivo igual nas três calculadoras (Curandeiro, Forjador e Cozinheiro).
+  function rolarDado(lados) {
+    var a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return 1 + (a[0] % lados);
+  }
+
+  // Botão [data-rolar="id id2"] preenche cada campo com 1 até o max dele.
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-rolar]');
+    if (!b) return;
+    b.getAttribute('data-rolar').split(' ').forEach(function (id) {
+      var inp = document.getElementById(id);
+      if (!inp) return;
+      inp.value = rolarDado(Number(inp.max) || 20);
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
+
+  function ramoDoD20(n) {
+    for (var i = 0; i < RAMOS_DB.length; i++) {
+      if (n >= RAMOS_DB[i].min && n <= RAMOS_DB[i].max) return RAMOS_DB[i];
+    }
+    return null;
+  }
+
+  var ICO_DADO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>';
+
+  function botaoDado(ids, rotulo, aria) {
+    return '<button type="button" class="btn-ghost btn-dado" data-rolar="' + ids + '" aria-label="' + aria + '">' + ICO_DADO + ' ' + rotulo + '</button>';
+  }
+
+  // Tabela dos 8 Ramos (p. 148): faixa do d20, preço e venda.
+  function desenharTabelaRamos(el) {
+    el.innerHTML = RAMOS_DB.map(function (r) {
+      return '<div class="ramo-row"><div class="ramo-row-top"><span class="ramo-row-name"><span class="ramo-dot ramo-' + r.id + '"></span>Ramo ' + r.nome + '</span>' +
+        '<span class="ramo-row-meta">d20: ' + (r.min === r.max ? r.min : r.min + '–' + r.max) + ' · ' + fmtMoeda(r.preco) + ' (venda ' + fmtMoeda(r.preco / 2) + ')</span></div>' +
+        '<p class="ramo-row-desc">' + r.desc + '</p></div>';
+    }).join('');
+  }
+
+  // Forragear e Herbolário do dia (p. 148).
+  // somar([{ id, qtd }], texto, forrageio) guarda no estoque do app e cuida do Desfazer;
+  // se devolver um texto, ele entra no fim do aviso do forrageio (a Raiz do Curandeiro usa isso).
+  // op.qtd: ramos por forrageio (2 no Guia, 4 no Curandeiro, p. 45); op.teste: perícias do teste.
+  function montarRamosMesa(raiz, somar, op) {
+    op = op || {};
+    var qtd = op.qtd || 2;
+    var teste = op.teste || 'Natureza ou Sobrevivência';
+    var loja = {}; // id -> quantidade à venda hoje
+    raiz.innerHTML =
+      '<div class="ramos-mesa">' +
+        '<div class="ramos-mesa-bloco">' +
+          '<p class="ramos-mesa-tit">Forragear <span class="magicos-sub">1 hora fora da cidade, teste de ' + teste + ' contra CD 14 (ou a do Mestre) · deu certo: ' + qtd + ' ramos da cor do d20' + (op.pagina ? ' (p. ' + op.pagina + ')' : ' (p. 148)') + '</span></p>' +
+          (op.qtd ? '' : '<p class="magicos-note">Só forrageia quem tem proficiência em Kit de Herbalismo, Natureza ou Sobrevivência.</p>') +
+          '<div class="ramos-mesa-linha">' +
+            '<label class="sr-only" for="rm-forr">Resultado do d20 do forrageamento</label>' +
+            '<input type="number" id="rm-forr" min="1" max="20" step="1" inputmode="numeric" placeholder="d20">' +
+            botaoDado('rm-forr', 'Rolar', 'Rolar 1d20 no app') +
+            '<button type="button" class="btn-ghost btn-strong" id="rm-forr-ok" disabled>Somar ' + qtd + ' ramos</button>' +
+          '</div>' +
+          '<p class="ramos-mesa-res" id="rm-forr-res" aria-live="polite">Role o d20 na mesa e digite, ou role aqui.</p>' +
+        '</div>' +
+        '<div class="ramos-mesa-bloco">' +
+          '<p class="ramos-mesa-tit">Herbolário do dia</p>' +
+          '<p class="magicos-note">O Guia diz que o Mestre rola 1d20 para as cores disponíveis e 1d4 para a quantidade de cada, e que o estoque se renova todo dia (p. 148). Ele não diz quantas vezes rolar, então aqui cada lote é um d20 na Tabela para a cor e um d4 para a quantidade. Amarelo e Verde saem fácil, Branco e Preto só no 19 e no 20, cor repetida soma e cor que não saiu fica fora da loja. Combine com o Mestre quantos lotes usar. Compra pelo preço da Tabela, venda pela metade.</p>' +
+          '<div class="ramos-mesa-linha">' +
+            '<label for="rm-lotes">Lotes</label>' +
+            '<input type="number" id="rm-lotes" min="1" max="20" step="1" inputmode="numeric" value="4">' +
+            '<button type="button" class="btn-ghost btn-dado" id="rm-loja-rolar">' + ICO_DADO + ' Rolar a loja</button>' +
+          '</div>' +
+          '<div class="ramos-mesa-linha">' +
+            '<label for="rm-herb-cor">Cor (d20)</label>' +
+            '<input type="number" id="rm-herb-cor" min="1" max="20" step="1" inputmode="numeric">' +
+            '<label for="rm-herb-qtd">Qtd. (d4)</label>' +
+            '<input type="number" id="rm-herb-qtd" min="1" max="4" step="1" inputmode="numeric">' +
+            botaoDado('rm-herb-cor rm-herb-qtd', 'Rolar', 'Rolar 1d20 e 1d4 no app') +
+            '<button type="button" class="btn-ghost" id="rm-herb-ok">Anotar lote</button>' +
+          '</div>' +
+          '<ul class="ramos-loja" id="rm-loja" aria-live="polite"></ul>' +
+        '</div>' +
+      '</div>';
+
+    var forr = raiz.querySelector('#rm-forr');
+    var forrOk = raiz.querySelector('#rm-forr-ok');
+    var forrRes = raiz.querySelector('#rm-forr-res');
+    var elLoja = raiz.querySelector('#rm-loja');
+
+    function lerD(inp, lados) {
+      var n = Math.round(Number(inp.value));
+      return n >= 1 && n <= lados ? n : 0;
+    }
+
+    forr.addEventListener('input', function () {
+      var n = lerD(forr, 20);
+      var r = n && ramoDoD20(n);
+      forrOk.disabled = !r;
+      forrRes.innerHTML = r ? 'Saiu ' + n + ': <span class="ramo-dot ramo-' + r.id + '"></span> <strong>Ramo ' + r.nome + '</strong>.' : 'Digite um número de 1 a 20.';
+    });
+    forrOk.addEventListener('click', function () {
+      var r = ramoDoD20(lerD(forr, 20));
+      if (!r) return;
+      var extra = somar([{ id: r.id, qtd: qtd }], 'Forrageou ' + qtd + ' Ramo ' + r.nome, true);
+      forr.value = '';
+      forrOk.disabled = true;
+      forrRes.textContent = qtd + ' Ramo ' + r.nome + ' foram para o estoque.' + (extra || '');
+    });
+
+    function desenharLoja() {
+      var ids = RAMOS_DB.filter(function (r) { return loja[r.id]; });
+      elLoja.innerHTML = ids.length ? ids.map(function (r) {
+        return '<li><span><span class="ramo-dot ramo-' + r.id + '"></span>' + loja[r.id] + '× Ramo ' + r.nome + ' <span class="magicos-sub">' + fmtMoeda(r.preco) + ' cada</span></span>' +
+          '<button type="button" class="btn-ghost li-open-btn" data-loja="' + r.id + '">Comprei</button></li>';
+      }).join('') + '<li><button type="button" class="btn-reset" data-loja-limpar>limpar a loja</button></li>' : '';
+    }
+    function anotar(cor, qtd) {
+      var r = ramoDoD20(cor);
+      if (r) loja[r.id] = (loja[r.id] || 0) + qtd;
+    }
+    raiz.querySelector('#rm-loja-rolar').addEventListener('click', function () {
+      var n = Math.max(1, Math.min(20, Math.round(Number(raiz.querySelector('#rm-lotes').value)) || 4));
+      loja = {};
+      for (var i = 0; i < n; i++) anotar(rolarDado(20), rolarDado(4));
+      desenharLoja();
+    });
+    raiz.querySelector('#rm-herb-ok').addEventListener('click', function () {
+      var c = raiz.querySelector('#rm-herb-cor'), q = raiz.querySelector('#rm-herb-qtd');
+      var cor = lerD(c, 20), qtd = lerD(q, 4);
+      if (!cor || !qtd) { (cor ? q : c).focus(); return; }
+      anotar(cor, qtd);
+      c.value = ''; q.value = '';
+      desenharLoja();
+    });
+    elLoja.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-loja]');
+      if (b) {
+        var id = b.getAttribute('data-loja'), r = RAMOS_DB.filter(function (x) { return x.id === id; })[0];
+        somar([{ id: id, qtd: loja[id] }], 'Comprou ' + loja[id] + ' Ramo ' + r.nome + ' no herbolário');
+        delete loja[id];
+        desenharLoja();
+      } else if (ev.target.closest('[data-loja-limpar]')) {
+        loja = {};
+        desenharLoja();
+      }
+    });
+  }
   var APP_ID = 'cozinheiro';
   var APP_LINK_V = 1;
 
@@ -8016,6 +8189,8 @@ function montarEventoBancada(tipo, dados) {
       totalMax: totalMax,
       grauMax: grauMax,
       maxFortes: maxFortes,
+      // Fermento nos níveis 1–4 (p. 32): libera só UMA mutação média; null = sem limite próprio
+      maxMedias: temFermento && prog.grauMax === 'fraco' ? 1 : null,
       bonusMutagenica: temMutagenica ? 1 : 0,
       bonusExotico: bonusExotico,
       temFermento: temFermento,
@@ -8029,6 +8204,7 @@ function montarEventoBancada(tipo, dados) {
     var lista = Array.isArray(s.mutacoes) ? s.mutacoes : [];
     var usadas = 0;
     var fortes = 0;
+    var medias = 0;
     var creme = 0;
     var erros = [];
 
@@ -8046,6 +8222,7 @@ function montarEventoBancada(tipo, dados) {
       }
       usadas++;
       if (grau === 'forte') fortes++;
+      if (grau === 'medio') medias++;
       if ((GRAU_ORDEM[grau] || 1) > (GRAU_ORDEM[lim.grauMax] || 1)) {
         erros.push('Mutação de grau ' + grau + ' acima do limite atual (' + lim.grauMax + ').');
       }
@@ -8053,6 +8230,9 @@ function montarEventoBancada(tipo, dados) {
 
     if (usadas > lim.totalMax) {
       erros.push('Limite de ' + lim.totalMax + (lim.totalMax === 1 ? ' mutação' : ' mutações') + ' excedido (' + usadas + '/' + lim.totalMax + ').');
+    }
+    if (lim.maxMedias !== null && medias > lim.maxMedias) {
+      erros.push('Nos níveis 1 a 4 o Fermento Arcanogástrico libera só 1 mutação Média (p. 32).');
     }
     if (fortes > lim.maxFortes) {
       erros.push('Máximo de ' + lim.maxFortes + (lim.maxFortes === 1 ? ' mutação Forte' : ' mutações Fortes') + ' neste prato.');
@@ -12720,54 +12900,21 @@ function montarEventoBancada(tipo, dados) {
     });
   });
 
-  // Tabela dos 8 Ramos (p. 148)
-  function renderCozRamosTable() {
-    if (!cozRamosGrid) return;
-    cozRamosGrid.innerHTML = '';
-    RAMOS_DB.forEach(function (r) {
-      var row = document.createElement('div');
-      row.className = 'ramo-row';
-      var top = document.createElement('div');
-      top.className = 'ramo-row-top';
-      var nm = document.createElement('span');
-      nm.className = 'ramo-row-name';
-      var dot = document.createElement('span');
-      dot.className = 'ramo-dot ramo-' + r.id;
-      nm.appendChild(dot);
-      nm.appendChild(document.createTextNode('Ramo ' + r.nome));
-      var meta = document.createElement('span');
-      meta.className = 'ramo-row-meta';
-      meta.textContent = 'd20: ' + (r.min === r.max ? r.min : r.min + '–' + r.max) + ' · ' + fmtMoeda(r.preco) + ' (venda ' + fmtMoeda(r.preco / 2) + ')';
-      var forrBtn = document.createElement('button');
-      forrBtn.type = 'button';
-      forrBtn.className = 'btn-ghost li-open-btn';
-      forrBtn.textContent = '+1 forrageado';
-      forrBtn.title = 'Forragear (1h · CD 14 Sobrevivência/Natureza · p. 148) e somar ao estoque';
-      forrBtn.addEventListener('click', function () {
-        var prev = Object.assign({}, estoqueRamos);
-        estoqueRamos[r.id] = (estoqueRamos[r.id] || 0) + 1;
-        saveEstoqueRamos();
-        renderEstoqueRamos();
-        if (typeof updateCozinha === 'function') updateCozinha();
-        showToast('+1 Ramo ' + r.nome + ' forrageado e salvo no estoque.', 'Desfazer', function () {
-          estoqueRamos = prev;
-          saveEstoqueRamos();
-          renderEstoqueRamos();
-          if (typeof updateCozinha === 'function') updateCozinha();
-        });
-      });
-      top.appendChild(nm);
-      top.appendChild(meta);
-      top.appendChild(forrBtn);
-      var desc = document.createElement('p');
-      desc.className = 'ramo-row-desc';
-      desc.textContent = r.desc;
-      row.appendChild(top);
-      row.appendChild(desc);
-      cozRamosGrid.appendChild(row);
+  // Tabela dos 8 Ramos (p. 148), Forragear e Herbolário do dia
+  if (cozRamosGrid) desenharTabelaRamos(cozRamosGrid);
+  montarRamosMesa(document.getElementById('coz-ramos-mesa'), function (lista, texto) {
+    var prev = Object.assign({}, estoqueRamos);
+    lista.forEach(function (x) { estoqueRamos[x.id] = (estoqueRamos[x.id] || 0) + x.qtd; });
+    saveEstoqueRamos();
+    renderEstoqueRamos();
+    if (typeof updateCozinha === 'function') updateCozinha();
+    showToast(texto + '.', 'Desfazer', function () {
+      estoqueRamos = prev;
+      saveEstoqueRamos();
+      renderEstoqueRamos();
+      if (typeof updateCozinha === 'function') updateCozinha();
     });
-  }
-  renderCozRamosTable();
+  });
 
   var despTempCombo = createCombo({
     placeholder: 'Buscar tempero (ex.: fermento, néctar, pimenta, persistente)',
@@ -13243,9 +13390,21 @@ function montarEventoBancada(tipo, dados) {
         saveEstoqueRamos();
         renderEstoqueRamos();
       });
+      var forr = document.createElement('button');
+      forr.type = 'button';
+      forr.className = 'li-qty-btn li-qty-btn-wide';
+      forr.textContent = '+2';
+      forr.title = 'Forragear: +2 ramos por sucesso (CD 14, p. 148)';
+      forr.setAttribute('aria-label', 'Forragear +2 ramos ' + r.nome);
+      forr.addEventListener('click', function () {
+        estoqueRamos[r.id] = (estoqueRamos[r.id] || 0) + 2;
+        saveEstoqueRamos();
+        renderEstoqueRamos();
+      });
       ctrl.appendChild(minus);
       ctrl.appendChild(val);
       ctrl.appendChild(plus);
+      ctrl.appendChild(forr);
 
       row.appendChild(nm);
       row.appendChild(ctrl);

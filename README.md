@@ -4,7 +4,7 @@ Fiz esta ferramenta para mesas de D&D 5e que usam a classe O Cozinheiro, do *Gui
 
 Usar online: https://gabriel-sbs.github.io/calculadora-cozinheiro/
 
-É um único arquivo `index.html`, sem instalação nem dependências externas. Dá para abrir direto do computador ou usar no GitHub Pages. Depois da primeira visita, o `sw.js` e o `manifest.webmanifest` guardam a página para abrir sem internet e avisam quando sai versão nova. Nenhum botão rola dados sozinho, para manter as rolagens na vista do Mestre.
+É um único arquivo `index.html`, sem instalação nem dependências externas. Dá para abrir direto do computador ou usar no GitHub Pages. Depois da primeira visita, o `sw.js` e o `manifest.webmanifest` guardam a página para abrir sem internet e avisam quando sai versão nova. As rolagens ficam na mesa, na vista do Mestre. A exceção são os Ramos: o Forragear e o Herbolário do dia têm um botão para rolar no app, e aceitam o número tirado na mesa.
 
 ## O que tem na página
 

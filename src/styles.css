@@ -3521,3 +3521,19 @@
     gap: 8px;
     padding: 13px 15px;
   }
+
+  /* Ramos: Forragear e Herbolário do dia (igual nas três calculadoras) */
+  .ramos-mesa { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
+  .ramos-mesa-bloco { border-top: 1px solid var(--border); padding-top: var(--sp-3); display: grid; gap: var(--sp-2); }
+  .ramos-mesa-tit { margin: 0; font-weight: 700; }
+  .ramos-mesa-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+  .ramos-mesa-linha input[type="number"] { width: 5.5em; }
+  .ramos-mesa-res { margin: 0; color: var(--text-dim); font-size: var(--fs-sm); }
+  .btn-dado { display: inline-flex; align-items: center; gap: 6px; }
+  .btn-dado .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .ramos-loja { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .ramos-loja li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+  .ramos-loja .ramo-dot { margin-right: 6px; }
+  .ramos-tabela-gaveta { margin-top: var(--sp-3); }
+  .li-qty-btn-wide { width: auto; padding-inline: 8px; }
+  .ramos-mesa .ramo-dot { display: inline-block; vertical-align: -1px; margin-right: 6px; }
