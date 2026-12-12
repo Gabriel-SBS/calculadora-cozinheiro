@@ -17,9 +17,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cozinheiro">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5488'/%3E%3Cg fill='none' stroke='%23f6faff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 30h32v10a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10V30z'/%3E%3Cpath d='M11 30h5M48 30h5M25 22c0-3 2-4 2-6M37 22c0-3 2-4 2-6'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5488'/%3E%3Cg fill='none' stroke='%23f6faff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 30h32v10a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10V30z'/%3E%3Cpath d='M11 30h5M48 30h5M25 22c0-3 2-4 2-6M37 22c0-3 2-4 2-6'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -3578,7 +3578,7 @@
         <button type="button" class="nov-btn" id="novidades-btn" title="Ver o que mudou em cada versão">
           <span class="nov-dot" aria-hidden="true"></span>
           <span>Novidades</span>
-          <span class="nov-btn-ver" id="novidades-ver">v4.2.2</span>
+          <span class="nov-btn-ver" id="novidades-ver">v4.2.3</span>
         </button>
         <button type="button" class="nov-btn tut-btn" id="tutorial-btn" title="Guia visual com prints mostrando onde fica cada função">
           <span>Guia</span>
@@ -5663,9 +5663,16 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.2.2';
+  var NOVIDADES_VERSAO = 'v4.2.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.2.3',
+      titulo: 'Ícone e instalação no celular',
+      alterado: [
+        'Agora dá para instalar no celular pelo Chrome (Instalar app), não só criar atalho. O app ganhou ícone próprio na tela inicial, na aba do navegador e no iPhone.'
+      ]
+    },
     {
       versao: 'v4.2.2',
       titulo: 'Downloads voltando a funcionar',

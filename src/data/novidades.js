@@ -1,9 +1,16 @@
   // Histórico de atualizações exibido no modal "O que tem de novo".
   // Ao lançar uma nova versão, basta adicionar um objeto no topo desta lista
   // e atualizar NOVIDADES_VERSAO — o selo e o aviso de novidade mudam sozinhos.
-  var NOVIDADES_VERSAO = 'v4.2.2';
+  var NOVIDADES_VERSAO = 'v4.2.3';
 
   var NOVIDADES = [
+    {
+      versao: 'v4.2.3',
+      titulo: 'Ícone e instalação no celular',
+      alterado: [
+        'Agora dá para instalar no celular pelo Chrome (Instalar app), não só criar atalho. O app ganhou ícone próprio na tela inicial, na aba do navegador e no iPhone.'
+      ]
+    },
     {
       versao: 'v4.2.2',
       titulo: 'Downloads voltando a funcionar',
